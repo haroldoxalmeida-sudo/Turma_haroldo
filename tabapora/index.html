@@ -3,313 +3,315 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Seletivo Tabaporã/MT 2026 · Haroldo Concurso</title>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<title>Seletivo Tabaporã/MT 2026 · Material de estudo · Haroldo Concurso</title>
+<meta name="description" content="Material de estudo para o Processo Seletivo 001/2026 de Tabaporã/MT (banca AIGLE): questões comentadas em mini aula, por cargo.">
+<meta property="og:title" content="Seletivo Tabaporã/MT 2026 · Haroldo Concurso">
+<meta property="og:description" content="Questões comentadas em mini aula, feitas em cima do edital do seu cargo. Veja a amostra grátis.">
+<meta property="og:image" content="amostras/pt-capa.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{--azul:#0f2a5f;--azul2:#1d4596;--ouro:#f2a900;--fundo:#f3f5f9;--texto:#172033;--suave:#5d6880;--linha:#e2e7f0;--verde:#16804a;--verde2:#1fa35c;--vermelho:#c0392b}
+:root{--azul:#0f2a5f;--azul2:#1d4596;--ouro:#f2b200;--fundo:#f4f6fa;--texto:#172033;--suave:#5b6680;--linha:#e3e8f0;--verde:#138a4a;--verde2:#0f7a40;--wa:#25d366}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
-body{margin:0;font-family:Inter,system-ui,sans-serif;background:var(--fundo);color:var(--texto);line-height:1.5;font-size:15px;padding-bottom:70px}
-.wrap{max-width:960px;margin:0 auto;padding:0 16px}
+html,body{overflow-x:hidden}
+body{margin:0;font-family:Inter,system-ui,-apple-system,sans-serif;background:var(--fundo);color:var(--texto);line-height:1.5;font-size:16px;padding-bottom:76px}
+.wrap{max-width:980px;margin:0 auto;padding:0 18px}
 a{color:inherit}
-/* HERO */
-.hero{background:radial-gradient(circle at 88% 8%,#2c5cbc 0,transparent 42%),radial-gradient(circle at 5% 100%,#173a80 0,transparent 40%),linear-gradient(140deg,var(--azul),var(--azul2));color:#fff;padding:26px 0 40px;overflow:hidden}
-.topo{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px}
-.marca{font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:var(--ouro);font-weight:900}
-.topo a{font-size:13px;font-weight:700;text-decoration:none;opacity:.85}
-.hero-grid{display:grid;grid-template-columns:1.25fr .75fr;gap:26px;align-items:center}
-.selo{display:inline-block;background:rgba(242,169,0,.16);border:1px solid rgba(242,169,0,.5);color:var(--ouro);font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:5px 11px;border-radius:99px}
-.hero h1{font-size:34px;line-height:1.1;margin:12px 0 12px;font-weight:900}
-.hero h1 span{color:var(--ouro)}
-.hero p.lead{margin:0 0 18px;opacity:.92;font-size:16px;max-width:560px}
-.chips{display:flex;flex-wrap:wrap;gap:8px}
-.chip{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);border-radius:999px;padding:6px 12px;font-size:13px;font-weight:600}
-.chip b{color:var(--ouro)}
-.ctas{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
-.btn{display:inline-block;text-align:center;font:inherit;font-weight:800;border:0;border-radius:12px;padding:14px 20px;cursor:pointer;text-decoration:none}
-.btn-ouro{background:var(--ouro);color:#1b1400;box-shadow:0 8px 22px rgba(242,169,0,.35)}
-.btn-vidro{background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.3)}
-.contador{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);border-radius:20px;padding:20px;text-align:center;backdrop-filter:blur(6px)}
-.contador small{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.1em;font-weight:700;opacity:.85}
-.contador .num{font-size:64px;font-weight:900;line-height:1;color:var(--ouro);margin:8px 0 2px}
-.contador .data{font-weight:700}
-.contador .alerta{margin-top:12px;background:rgba(192,57,43,.25);border:1px solid rgba(255,120,100,.4);border-radius:10px;padding:8px;font-size:13px;font-weight:700}
-/* CONFIANÇA */
-.confianca{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-top:-22px;position:relative}
-.conf{background:#fff;border-radius:14px;padding:14px 12px;box-shadow:0 8px 22px rgba(15,42,95,.10);text-align:center;font-size:13px;font-weight:700;color:var(--azul)}
-.conf i{display:block;font-style:normal;font-size:22px;margin-bottom:4px}
-section{padding:34px 0 6px}
-h2{font-size:24px;margin:0 0 6px;line-height:1.2}
-.sub{color:var(--suave);margin:0 0 18px}
-/* DESTAQUE FUNDAMENTAL */
-.destaque{background:#fff;border:2px solid var(--ouro);border-radius:22px;overflow:hidden;box-shadow:0 14px 36px rgba(15,42,95,.10)}
-.dest-top{background:linear-gradient(90deg,#fff6dc,#fff);padding:12px 20px;font-size:12px;font-weight:900;letter-spacing:.1em;text-transform:uppercase;color:#8a6200;display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px}
-.dest-grid{display:grid;grid-template-columns:.9fr 1.1fr;gap:24px;padding:22px}
-.capas{position:relative;height:300px}
-.capas img{position:absolute;width:56%;border-radius:8px;box-shadow:0 12px 30px rgba(15,42,95,.28);border:1px solid var(--linha);background:#fff;cursor:pointer;transition:transform .15s}
-.capas img:hover{transform:translateY(-4px)}
-.capas img:nth-child(1){left:0;top:26px;transform:rotate(-6deg)}
-.capas img:nth-child(2){left:22%;top:0;z-index:2}
-.capas img:nth-child(3){right:0;top:26px;transform:rotate(6deg)}
-.dest-grid h3{font-size:22px;margin:0 0 4px;line-height:1.2}
-.total{display:flex;align-items:baseline;gap:8px;margin:6px 0 14px}
-.total b{font-size:40px;font-weight:900;color:var(--azul);line-height:1}
-.total span{font-weight:700;color:var(--suave)}
-.cadernos{display:grid;gap:8px;margin-bottom:14px}
-.cad{display:flex;gap:12px;align-items:center;background:#f5f7fc;border-radius:12px;padding:10px 12px}
-.cad .n{flex:none;min-width:52px;text-align:center;font-weight:900;font-size:18px;color:var(--azul2)}
-.cad b{display:block;font-size:14.5px}
-.cad span{font-size:13px;color:var(--suave)}
-.vale{display:flex;flex-wrap:wrap;gap:5px;margin:4px 0 16px}
-.vale span{font-size:12px;background:#eef2fa;color:var(--azul);border-radius:6px;padding:3px 8px;font-weight:600}
-.compra{display:flex;align-items:center;gap:14px;flex-wrap:wrap;border-top:1px dashed var(--linha);padding-top:16px}
-.preco{font-size:30px;font-weight:900;color:var(--verde)}
-.preco small{display:block;font-size:12px;color:var(--suave);font-weight:700}
-.btn-comprar{background:var(--verde);color:#fff;box-shadow:0 8px 20px rgba(22,128,74,.28)}
+img{max-width:100%}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;text-align:center;font:inherit;font-weight:700;border:0;border-radius:12px;padding:14px 18px;cursor:pointer;text-decoration:none;line-height:1.2}
+.btn-comprar{background:var(--verde);color:#fff;box-shadow:0 6px 16px rgba(19,138,74,.25)}
 .btn-comprar:hover{background:var(--verde2)}
-.btn-comprar.off{background:#c9d1df;color:#4b5568;box-shadow:none;pointer-events:none}
-.btn-leve{background:#e8edf7;color:var(--azul)}
-/* RECURSOS */
-.recursos{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
-.rec{background:#fff;border:1px solid var(--linha);border-radius:16px;padding:16px}
-.rec i{font-style:normal;font-size:24px}
-.rec b{display:block;margin:6px 0 4px}
-.rec p{margin:0;font-size:14px;color:var(--suave)}
-/* CARGOS */
-.busca{width:100%;font:inherit;padding:13px 15px;border-radius:13px;border:1px solid var(--linha);margin-bottom:6px;background:#fff}
-.nivel-tit{display:flex;align-items:center;gap:10px;margin:22px 0 10px;font-size:13px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;color:var(--azul2)}
-.nivel-tit::after{content:"";flex:1;height:1px;background:var(--linha)}
-.grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
-.card{background:#fff;border:1px solid var(--linha);border-radius:18px;overflow:hidden;display:flex;flex-direction:column;transition:transform .12s,box-shadow .12s}
-.card:hover{transform:translateY(-3px);box-shadow:0 12px 28px rgba(15,42,95,.14)}
-.criativo{position:relative;background:radial-gradient(circle at 92% 0,#2c5cbc 0,transparent 55%),linear-gradient(135deg,var(--azul),var(--azul2));color:#fff;padding:14px 16px 16px;min-height:118px;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden}
-.criativo .emo{position:absolute;right:10px;top:6px;font-size:50px;opacity:.95;filter:drop-shadow(0 4px 8px rgba(0,0,0,.25))}
-.criativo .mini{font-size:10.5px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--ouro);margin-bottom:4px}
-.criativo h4{margin:0;font-size:19px;line-height:1.15;font-weight:900;max-width:78%;text-shadow:0 2px 6px rgba(0,0,0,.2)}
-.card.fund .criativo{background:radial-gradient(circle at 92% 0,#ffd45c 0,transparent 55%),linear-gradient(135deg,#0f2a5f,#174a9b)}
-.card.fund{border:2px solid var(--ouro)}
-.card.alvo{outline:4px solid var(--ouro);outline-offset:3px}
-.corpo{padding:12px 16px 16px;display:flex;flex-direction:column;flex:1}
-.pronto{align-self:flex-start;font-size:10.5px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;background:var(--verde);color:#fff;border-radius:6px;padding:3px 8px;margin-bottom:8px}
-.card .info{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
-.card .info span{font-size:12px;font-weight:700;background:#f2f4f9;color:var(--suave);border-radius:6px;padding:3px 8px}
-.card .info span.cr{background:#fff3d6;color:#8a6200}
-.card .preco{font-size:22px;margin-top:auto;margin-bottom:10px}
-.card .acoes{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.card .btn{padding:11px 8px;font-size:14px}
-/* PASSOS */
+.btn-leve{background:#fff;color:var(--azul);border:1.5px solid #cfd8e8}
+.btn-leve:hover{border-color:var(--azul2)}
+.btn-wa{background:var(--wa);color:#063b1c}
+.btn-ouro{background:var(--ouro);color:#1d1600}
+.btn-claro{background:rgba(255,255,255,.12);color:#fff;border:1.5px solid rgba(255,255,255,.35)}
+/* TOPO */
+.barra{background:var(--azul);color:#fff}
+.barra .wrap{display:flex;justify-content:space-between;align-items:center;height:52px}
+.marca{font-weight:800;letter-spacing:.12em;font-size:13px;text-transform:uppercase}
+.marca span{color:var(--ouro)}
+.barra a{font-size:14px;font-weight:600;text-decoration:none;opacity:.9}
+/* HERO */
+.hero{background:linear-gradient(160deg,var(--azul) 0%,var(--azul2) 100%);color:#fff;padding:28px 0 34px}
+.hero-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:34px;align-items:center}
+.hero-grid>*{min-width:0}
+.selo{display:inline-block;background:rgba(242,178,0,.15);color:var(--ouro);font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;padding:5px 10px;border-radius:6px}
+.hero h1{font-size:36px;line-height:1.12;margin:14px 0 12px;font-weight:800;letter-spacing:-.01em}
+.hero h1 span{color:var(--ouro)}
+.lead{margin:0 0 18px;opacity:.92;font-size:17px}
+.fatos{display:flex;flex-wrap:wrap;gap:0;margin:0 0 20px;padding:0;list-style:none;font-size:14px}
+.fatos li{padding:2px 14px 2px 0;margin-right:14px;border-right:1px solid rgba(255,255,255,.25);opacity:.95}
+.fatos li:last-child{border:0}
+.fatos b{color:var(--ouro)}
+.seletor{background:#fff;border-radius:14px;padding:14px;color:var(--texto)}
+.seletor label{display:block;font-weight:700;font-size:15px;margin-bottom:8px;color:var(--azul)}
+.seletor-linha{display:flex;gap:8px}
+.seletor select{flex:1;min-width:0;font:inherit;font-size:16px;padding:12px;border-radius:10px;border:1.5px solid #cfd8e8;background:#fff;color:var(--texto)}
+.hero-sec{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.hero-sec .btn{padding:12px 16px;font-size:15px}
+.vitrine{position:relative;height:330px}
+.vitrine img{position:absolute;width:58%;border-radius:8px;box-shadow:0 18px 40px rgba(0,0,0,.35);cursor:pointer}
+.vitrine img:nth-child(1){left:0;top:30px;transform:rotate(-5deg)}
+.vitrine img:nth-child(2){left:21%;top:0;z-index:2}
+.vitrine img:nth-child(3){right:0;top:30px;transform:rotate(5deg)}
+.prazo{display:flex;gap:10px;margin-top:16px}
+.prazo div{flex:1;background:rgba(255,255,255,.1);border-radius:10px;padding:10px 12px}
+.prazo b{display:block;font-size:24px;line-height:1.1;color:var(--ouro)}
+.prazo span{font-size:12px;opacity:.85}
+/* CONFIANÇA */
+.confia{background:#fff;border-bottom:1px solid var(--linha)}
+.confia ul{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 18px;list-style:none;margin:0;padding:14px 0;font-size:14px;font-weight:600;color:var(--azul)}
+.confia li::before{content:"✓";color:var(--verde);font-weight:800;margin-right:6px}
+section{padding:40px 0 0}
+h2{font-size:26px;line-height:1.2;margin:0 0 6px;letter-spacing:-.01em}
+.sub{color:var(--suave);margin:0 0 20px}
+/* BUSCA */
+.busca{width:100%;font:inherit;font-size:16px;padding:13px 14px;border-radius:12px;border:1.5px solid #cfd8e8;background:#fff;margin-bottom:18px}
+.grupo-tit{font-size:13px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--azul2);margin:26px 0 12px;display:flex;align-items:center;gap:10px}
+.grupo-tit::after{content:"";flex:1;height:1px;background:var(--linha)}
+/* CARTÃO FUNDAMENTAL */
+.fund{background:#fff;border:2px solid var(--ouro);border-radius:18px;overflow:hidden;box-shadow:0 10px 30px rgba(15,42,95,.08)}
+.fund-top{background:#fff7dd;padding:10px 18px;font-size:13px;font-weight:700;color:#7a5600;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.fund-corpo{display:grid;grid-template-columns:1fr 1fr;gap:24px;padding:20px 18px}
+.fund h3{font-size:22px;margin:0 0 2px;line-height:1.2}
+.total{display:flex;align-items:baseline;gap:8px;margin:4px 0 14px}
+.total b{font-size:40px;font-weight:800;color:var(--azul);line-height:1}
+.total span{font-weight:600;color:var(--suave)}
+.cads{list-style:none;margin:0 0 14px;padding:0;border:1px solid var(--linha);border-radius:12px;overflow:hidden}
+.cads li{display:flex;gap:12px;align-items:center;padding:10px 12px;border-bottom:1px solid var(--linha)}
+.cads li:last-child{border:0}
+.cads .n{flex:none;width:46px;text-align:center;font-weight:800;color:var(--azul2);font-size:18px}
+.cads b{display:block;font-size:15px}
+.cads span{font-size:13px;color:var(--suave)}
+details.vale{margin:0 0 14px;font-size:14px}
+details.vale summary{cursor:pointer;font-weight:700;color:var(--azul2)}
+.vale-lista{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.vale-lista span{font-size:13px;background:#eef2f9;color:var(--azul);border-radius:6px;padding:4px 8px}
+.capas{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.capas img{width:100%;border-radius:6px;border:1px solid var(--linha);cursor:pointer;box-shadow:0 4px 12px rgba(15,42,95,.12)}
+.acoes{display:grid;gap:8px}
+.acoes .dupla{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.seguro{font-size:13px;color:var(--suave);text-align:center}
+/* CARTÕES DE CARGO */
+.grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}
+.card{background:#fff;border:1px solid var(--linha);border-radius:16px;padding:18px;display:flex;flex-direction:column;transition:box-shadow .15s}
+.card:hover{box-shadow:0 10px 26px rgba(15,42,95,.10)}
+.card.alvo,.fund.alvo,.linha.alvo{outline:3px solid var(--ouro);outline-offset:3px}
+.card-top{display:flex;gap:12px;align-items:center;margin-bottom:10px}
+.ico{flex:none;width:44px;height:44px;border-radius:12px;background:#eef2f9;display:grid;place-items:center;font-size:22px}
+.card h4{margin:0;font-size:18px;line-height:1.2}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
+.tag{font-size:12px;font-weight:600;border-radius:6px;padding:2px 8px;background:#f0f3f8;color:var(--suave)}
+.tag.ok{background:#e3f5ea;color:var(--verde2)}
+.inclui{list-style:none;padding:0;margin:4px 0 16px;font-size:14px;color:#2a3550}
+.inclui li{padding:3px 0 3px 22px;position:relative}
+.inclui li::before{content:"✓";position:absolute;left:2px;color:var(--verde);font-weight:800}
+.card .acoes{margin-top:auto}
+.card .btn{padding:12px 10px;font-size:15px}
+/* LISTA SOB ENCOMENDA */
+.lista{background:#fff;border:1px solid var(--linha);border-radius:16px;overflow:hidden}
+.linha{display:flex;align-items:center;gap:12px;padding:12px 14px;border-bottom:1px solid var(--linha)}
+.linha:last-child{border:0}
+.linha .nome{flex:1;min-width:0}
+.linha .nome b{display:block;font-size:15px;font-weight:600}
+.linha .nome span{font-size:13px;color:var(--suave)}
+.linha .btn{padding:9px 12px;font-size:14px;white-space:nowrap}
+.nota-lista{font-size:14px;color:var(--suave);margin:10px 2px 0}
+/* POR DENTRO */
+.dentro{display:grid;grid-template-columns:.9fr 1.1fr;gap:28px;align-items:center}
+.dentro-img{position:relative;border-radius:12px;overflow:hidden;box-shadow:0 14px 34px rgba(15,42,95,.18);max-height:460px;cursor:pointer}
+.dentro-img img{display:block;width:100%}
+.dentro-img::after{content:"";position:absolute;left:0;right:0;bottom:0;height:90px;background:linear-gradient(transparent,#fff)}
+.dentro-img .ver{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);z-index:2;background:var(--azul);color:#fff;font-size:14px;font-weight:700;padding:8px 14px;border-radius:99px;white-space:nowrap}
+.itens{list-style:none;margin:0;padding:0;display:grid;gap:14px}
+.itens li{display:flex;gap:12px}
+.itens .num{flex:none;width:30px;height:30px;border-radius:50%;background:var(--azul);color:#fff;font-weight:800;font-size:14px;display:grid;place-items:center}
+.itens b{display:block}
+.itens p{margin:2px 0 0;font-size:14px;color:var(--suave)}
+/* PASSOS / DATAS / AUTOR */
 .passos{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;counter-reset:p}
-.passo{background:#fff;border:1px solid var(--linha);border-radius:16px;padding:18px;position:relative}
-.passo::before{counter-increment:p;content:counter(p);position:absolute;top:-14px;left:16px;width:30px;height:30px;border-radius:50%;background:var(--ouro);color:#1b1400;font-weight:900;display:grid;place-items:center}
-.passo b{display:block;margin:6px 0 4px}
-.passo p{margin:0;font-size:14px;color:var(--suave)}
-/* DATAS */
-.duas{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-.crono{list-style:none;margin:0;padding:0;background:#fff;border:1px solid var(--linha);border-radius:16px;overflow:hidden}
-.crono li{display:flex;justify-content:space-between;gap:12px;padding:12px 16px;border-bottom:1px solid var(--linha);font-size:14px}
+.passo{background:#fff;border:1px solid var(--linha);border-radius:14px;padding:16px}
+.passo::before{counter-increment:p;content:counter(p);display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--ouro);color:#1d1600;font-weight:800;margin-bottom:8px}
+.passo b{display:block}
+.passo p{margin:2px 0 0;font-size:14px;color:var(--suave)}
+.duas{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.caixa{background:#fff;border:1px solid var(--linha);border-radius:16px;padding:18px}
+.crono{list-style:none;margin:0;padding:0}
+.crono li{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--linha);font-size:15px}
 .crono li:last-child{border:0}
-.crono b{color:var(--azul);white-space:nowrap}
-.crono li.top{background:#fff8e1}
-.autor{background:#fff;border:1px solid var(--linha);border-radius:16px;padding:20px}
+.crono b{color:var(--azul);text-align:right}
+.crono li.top b{color:#b26b00}
 .autor-top{display:flex;gap:14px;align-items:center;margin-bottom:12px}
-.avatar{flex:none;width:62px;height:62px;border-radius:50%;background:linear-gradient(135deg,var(--ouro),#ffd45c);display:grid;place-items:center;font-weight:900;font-size:24px;color:var(--azul)}
-.autor ul{margin:0;padding-left:18px;font-size:14px;color:var(--suave)}
-.autor li{margin:4px 0}
+.avatar{flex:none;width:56px;height:56px;border-radius:50%;background:var(--azul);color:var(--ouro);display:grid;place-items:center;font-weight:800;font-size:22px}
+.caixa ul.lis{margin:0;padding-left:18px;font-size:15px;color:#2a3550}
+.caixa ul.lis li{margin:5px 0}
+.garantia{display:flex;gap:14px;align-items:center;background:#fff;border:1px solid var(--linha);border-left:5px solid var(--verde);border-radius:14px;padding:16px 18px;margin-top:18px}
+.garantia .g{flex:none;font-size:30px}
+.garantia p{margin:0;font-size:14px;color:var(--suave)}
 /* FAQ */
-details{background:#fff;border:1px solid var(--linha);border-radius:14px;padding:14px 16px;margin-bottom:8px}
-summary{font-weight:700;cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:10px}
-summary::after{content:"+";font-weight:900;color:var(--azul2)}
-details[open] summary::after{content:"–"}
-details p{margin:10px 0 0;color:var(--suave);font-size:14px}
-footer{margin-top:40px;background:var(--azul);color:#fff;padding:28px 0;font-size:14px}
-footer a{color:var(--ouro);font-weight:700;text-decoration:none}
-.wa{display:inline-block;margin:12px 8px 0 0;background:#25d366;color:#06301a!important;padding:12px 16px;border-radius:12px}
-.nota{font-size:12px;color:#b9c6e6;margin-top:14px}
-.fixo{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--linha);padding:10px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px;z-index:8;box-shadow:0 -6px 20px rgba(15,42,95,.08)}
-.fixo span{font-size:13px;font-weight:700;color:var(--azul)}
-.fixo .btn{padding:11px 16px;font-size:14px}
-/* MODAL AMOSTRA */
-.fundo{position:fixed;inset:0;background:rgba(8,16,38,.75);display:none;align-items:flex-start;justify-content:center;padding:18px 10px;overflow:auto;z-index:20}
+details.faq{background:#fff;border:1px solid var(--linha);border-radius:12px;padding:14px 16px;margin-bottom:8px}
+details.faq summary{font-weight:600;cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:10px}
+details.faq summary::-webkit-details-marker{display:none}
+details.faq summary::after{content:"+";font-weight:800;color:var(--azul2)}
+details.faq[open] summary::after{content:"–"}
+details.faq p{margin:10px 0 0;color:var(--suave);font-size:15px}
+footer{margin-top:46px;background:var(--azul);color:#dfe6f5;padding:30px 0;font-size:14px}
+footer b{color:#fff}
+footer a{color:var(--ouro);text-decoration:none;font-weight:600}
+footer .btn{margin-top:14px}
+.nota{font-size:12px;color:#a9b7d6;margin-top:16px}
+/* BARRA FIXA */
+.fixo{position:fixed;left:0;right:0;bottom:0;z-index:8;background:#fff;border-top:1px solid var(--linha);box-shadow:0 -6px 18px rgba(15,42,95,.08);padding:10px 14px}
+.fixo .wrap{display:flex;gap:10px;padding:0}
+.fixo .btn{padding:13px 14px;font-size:15px}
+.fixo .btn-comprar{flex:1}
+/* MODAL */
+.fundo{position:fixed;inset:0;background:rgba(8,16,38,.78);display:none;align-items:flex-start;justify-content:center;padding:14px 8px;overflow:auto;z-index:20}
 .fundo.on{display:flex}
-.folha{background:#fff;max-width:760px;width:100%;border-radius:16px;overflow:hidden}
-.folha-topo{background:var(--azul);color:#fff;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;gap:10px;position:sticky;top:0;z-index:2}
-.folha-topo b{font-size:14px}
-.fechar{background:rgba(255,255,255,.15);color:#fff;border:0;border-radius:8px;padding:7px 12px;font:inherit;font-weight:700;cursor:pointer}
-.abas{display:flex;gap:6px;padding:12px 14px;background:#f5f7fc;border-bottom:1px solid var(--linha);flex-wrap:wrap}
-.aba{font:inherit;font-weight:700;font-size:13px;border:1px solid var(--linha);background:#fff;color:var(--suave);border-radius:99px;padding:7px 13px;cursor:pointer}
+.folha{background:#fff;max-width:780px;width:100%;border-radius:14px;overflow:hidden}
+.folha-topo{background:var(--azul);color:#fff;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;gap:10px;position:sticky;top:0;z-index:2}
+.folha-topo b{font-size:15px}
+.fechar{background:rgba(255,255,255,.15);color:#fff;border:0;border-radius:8px;padding:8px 12px;font:inherit;font-weight:700;cursor:pointer}
+.abas{display:flex;gap:6px;padding:10px 12px;background:#f4f6fa;border-bottom:1px solid var(--linha);flex-wrap:wrap}
+.aba{font:inherit;font-weight:600;font-size:14px;border:1px solid var(--linha);background:#fff;color:var(--suave);border-radius:99px;padding:7px 13px;cursor:pointer}
 .aba.on{background:var(--azul);color:#fff;border-color:var(--azul)}
-.paginas{padding:14px;display:grid;gap:14px;background:#e9edf4}
+.paginas{padding:12px;display:grid;gap:12px;background:#e8ecf3}
 .pg{position:relative}
 .pg img{width:100%;display:block;border-radius:6px;box-shadow:0 4px 14px rgba(0,0,0,.15)}
-.pg::after{content:"AMOSTRA";position:absolute;top:45%;left:50%;transform:translate(-50%,-50%) rotate(-28deg);font-size:min(16vw,110px);font-weight:900;color:rgba(15,42,95,.07);pointer-events:none}
-.aviso-am{font-size:13px;background:#fff8e1;border:1px solid #f1d27a;color:#6b5200;border-radius:10px;padding:10px 12px;margin:12px 14px 0}
-.folha-pe{padding:14px 16px;background:#fff;display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;border-top:1px solid var(--linha)}
-@media(max-width:760px){
-  .hero-grid,.dest-grid,.duas{grid-template-columns:1fr}
+.pg::after{content:"AMOSTRA";position:absolute;top:45%;left:50%;transform:translate(-50%,-50%) rotate(-28deg);font-size:min(16vw,110px);font-weight:800;color:rgba(15,42,95,.07);pointer-events:none}
+.folha-pe{padding:12px 14px;display:grid;grid-template-columns:1fr 1fr;gap:8px;border-top:1px solid var(--linha);position:sticky;bottom:0;background:#fff}
+.folha-pe .btn{padding:12px 10px;font-size:15px}
+.oculto{display:none!important}
+@media(max-width:780px){
+  .hero{padding:22px 0 26px}
+  .hero-grid,.fund-corpo,.dentro,.duas{grid-template-columns:1fr}
   .hero h1{font-size:28px}
-  .confianca{grid-template-columns:repeat(2,1fr)}
-  .conf:last-child{grid-column:span 2}
-  .passos{grid-template-columns:1fr;gap:20px}
-  .capas{height:250px}
+  .lead{font-size:16px}
+  .vitrine{display:none}
+  .passos{grid-template-columns:1fr}
+  h2{font-size:23px}
+  .confia ul{justify-content:flex-start;display:grid;grid-template-columns:1fr 1fr;font-size:13px}
+  .dentro-img{max-height:380px}
 }
-
-/* BOTÃO DE COMPRA EM DESTAQUE */
-@keyframes pulso{0%{box-shadow:0 0 0 0 rgba(34,179,94,.55)}70%{box-shadow:0 0 0 14px rgba(34,179,94,0)}100%{box-shadow:0 0 0 0 rgba(34,179,94,0)}}
-.btn-comprar:not(.off){background:linear-gradient(180deg,#26c066,#16934f)!important;color:#fff!important;font-weight:900;letter-spacing:.01em;animation:pulso 2s infinite;border:2px solid #0f7a3f}
-.btn-comprar:not(.off):hover{filter:brightness(1.07);transform:translateY(-1px)}
-.btn-grande{font-size:18px!important;padding:17px 26px!important;border-radius:14px!important;min-width:260px}
-.seguro{display:block;font-size:12.5px;color:var(--suave);margin-top:8px;font-weight:600}
-.compra{flex-direction:column;align-items:stretch}
-.compra .btn-comprar{width:100%}
-
-.seletor{margin-top:20px;background:#fff;border-radius:16px;padding:14px;box-shadow:0 12px 30px rgba(0,0,0,.2);max-width:560px}
-.seletor label{display:block;color:var(--azul);font-weight:900;font-size:15px;margin-bottom:8px}
-.seletor-linha{display:flex;gap:8px}
-.seletor select{flex:1;font:inherit;font-size:15px;padding:13px 12px;border-radius:11px;border:2px solid #d5dcea;color:var(--texto);background:#fff;min-width:0}
-.seletor .btn{padding:13px 16px;white-space:nowrap}
-.urg{display:flex;gap:10px;margin-top:10px}
-.urg div{flex:1;background:rgba(255,255,255,.08);border-radius:12px;padding:8px}
-.urg b{display:block;font-size:26px;color:#fff;line-height:1.1}
-.urg span{font-size:11px;opacity:.85;text-transform:uppercase;letter-spacing:.06em;font-weight:700}
-.disp{background:linear-gradient(135deg,#eafaf1,#fff);border:2px solid #9ad9b5;border-radius:22px;padding:18px}
-.disp h2{display:flex;align-items:center;gap:10px}
-.disp h2 .vivo{width:12px;height:12px;border-radius:50%;background:#22b35e;box-shadow:0 0 0 0 rgba(34,179,94,.6);animation:pulso 1.6s infinite}
-.inclui-lista{list-style:none;padding:0;margin:0 0 12px;font-size:13.5px}
-.inclui-lista li{padding:3px 0 3px 20px;position:relative}
-.inclui-lista li::before{content:"✓";position:absolute;left:0;color:var(--verde);font-weight:900}
-.btn-wa{background:#25d366;color:#06301a}
-.ver-det{display:block;text-align:center;font-size:13px;font-weight:700;color:var(--azul2);margin-top:8px;text-decoration:none}
-.garantia{display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:center;background:#fff;border:2px dashed #9ad9b5;border-radius:20px;padding:20px}
-.selo-g{width:96px;height:96px;border-radius:50%;background:radial-gradient(circle,#ffe08a,#f2a900);display:grid;place-items:center;text-align:center;font-weight:900;color:var(--azul);font-size:13px;line-height:1.1;box-shadow:0 8px 20px rgba(242,169,0,.35)}
-.selo-g b{display:block;font-size:30px}
-.compar{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.compar div{border-radius:16px;padding:16px;font-size:14px}
-.compar .ruim{background:#fff;border:1px solid var(--linha);color:var(--suave)}
-.compar .bom{background:var(--azul);color:#fff}
-.compar ul{margin:8px 0 0;padding-left:18px}.compar li{margin:5px 0}
-.wa-float{position:fixed;right:14px;bottom:84px;z-index:9;width:56px;height:56px;border-radius:50%;background:#25d366;display:grid;place-items:center;font-size:28px;box-shadow:0 8px 22px rgba(0,0,0,.25);text-decoration:none}
-@media(max-width:760px){.compar,.garantia{grid-template-columns:1fr}.garantia{text-align:center}.selo-g{margin:0 auto}}
-
-html,body{overflow-x:hidden}
-.hero-grid>*{min-width:0}
-.hero h1{overflow-wrap:anywhere}
-@media(max-width:520px){.seletor-linha{flex-direction:column}.seletor .btn{width:100%}.ctas .btn{flex:1 1 100%}}
+@media(max-width:420px){.seletor-linha{flex-direction:column}.seletor .btn{width:100%}}
 </style>
 </head>
 <body>
 
-<div class="hero"><div class="wrap">
-  <div class="topo"><div class="marca">Haroldo Concurso</div><a href="https://claude.ai/artifact/Xbuo3gVRNYS6Fo7xRUomF8">Outros concursos →</a></div>
-  <div class="hero-grid">
-    <div>
-      <span class="selo">Processo Seletivo nº 001/2026</span>
-      <h1>Chegue na prova do Seletivo de <span>Tabaporã/MT</span> sabendo o que a AIGLE cobra</h1>
-      <p class="lead">Material feito em cima do edital do seu cargo: questões reais e inéditas comentadas em mini aula, com mapas mentais e a lei citada no comentário.</p>
-      <div class="chips">
-        <span class="chip"><b>165</b> vagas + cadastro de reserva</span>
-        <span class="chip">Banca <b>AIGLE</b></span>
-        <span class="chip">Salários até <b>R$ 9.677,25</b></span>
-      </div>
-      <div class="seletor">
-        <label for="selCargo">👇 Qual é o seu cargo?</label>
-        <div class="seletor-linha"><select id="selCargo"><option value="">Escolha o seu cargo…</option></select><a class="btn btn-comprar" id="irCargo">Ver material</a></div>
-      </div>
-      <div class="ctas">
-        <a class="btn btn-ouro" style="background:#22b35e;color:#fff;box-shadow:0 8px 22px rgba(34,179,94,.35)" href="#fundamental">Nível Fundamental: material pronto</a>
-        <button class="btn btn-vidro" data-am="pt">Ver amostra grátis</button>
-        <a class="btn btn-vidro" data-baixar-amostra href="amostras/amostra-gratis-tabapora-fundamental.pdf">⬇ Baixar amostra (PDF, 10 páginas)</a>
-      </div>
-    </div>
-    <div class="contador">
-      <small>Prova objetiva</small>
-      <div class="num" id="dias">--</div>
-      <div class="data" id="diasTxt">dias para a prova · 13/12/2026</div>
-      <div class="urg"><div><b id="dInsc">--</b><span>dias p/ fim das inscrições</span></div><div><b>13/12</b><span>data da prova</span></div></div>
-    </div>
-  </div>
+<div class="barra"><div class="wrap">
+  <div class="marca">Haroldo <span>Concurso</span></div>
+  <a href="https://wa.me/5565996818656">💬 (65) 99681-8656</a>
 </div></div>
 
-<div class="wrap">
-  <div class="confianca">
-    <div class="conf"><i>📋</i>Feito em cima do edital</div>
-    <div class="conf"><i>🎯</i>No estilo da banca AIGLE</div>
-    <div class="conf"><i>🧑‍🏫</i>Comentário em mini aula</div>
-    <div class="conf"><i>🔒</i>Compra segura pela Eduzz</div>
-    <div class="conf"><i>💬</i>Suporte no WhatsApp</div>
+<header class="hero"><div class="wrap hero-grid">
+  <div>
+    <span class="selo">Processo Seletivo nº 001/2026 · Banca AIGLE</span>
+    <h1>Material para o Seletivo de <span>Tabaporã/MT</span>, feito em cima do edital do seu cargo</h1>
+    <p class="lead">Questões comentadas em formato de mini aula, com mapa mental, lei seca e explicação de cada alternativa.</p>
+    <ul class="fatos">
+      <li><b>165</b> vagas + reserva</li>
+      <li>Salários até <b>R$ 9.677,25</b></li>
+    </ul>
+    <div class="seletor">
+      <label for="selCargo">Qual é o seu cargo?</label>
+      <div class="seletor-linha"><select id="selCargo"><option value="">Escolha o seu cargo…</option></select><a class="btn btn-comprar" id="irCargo">Ver material</a></div>
+    </div>
+    <div class="hero-sec">
+      <button class="btn btn-claro" data-am="pt" data-grupo="f">👀 Ver amostra grátis</button>
+      <a class="btn btn-claro" href="amostras/amostra-gratis-tabapora-fundamental.pdf" download>⬇ Baixar amostra (PDF)</a>
+    </div>
+    <div class="prazo">
+      <div><b id="dias">--</b><span id="diasTxt">dias para a prova (13/12)</span></div>
+      <div><b id="dInsc">--</b><span>dias para o fim das inscrições</span></div>
+    </div>
   </div>
+  <div class="vitrine">
+    <img src="amostras/pt-capa.jpg" alt="Capa do caderno de Língua Portuguesa" data-am="pt" data-grupo="f">
+    <img src="amostras/cg-capa.jpg" alt="Capa do caderno de Conhecimentos Gerais" data-am="cg" data-grupo="f">
+    <img src="amostras/mt-capa.jpg" alt="Capa do caderno de Matemática" data-am="mt" data-grupo="f">
+  </div>
+</div></header>
 
-  <section id="fundamental">
-    <h2>Nível Fundamental: material completo</h2>
-    <p class="sub">Os 14 cargos de nível fundamental (F01 a F14) fazem a mesma prova. Por isso, um único material serve para todos eles.</p>
-    <div class="destaque">
-      <div class="dest-top"><span>★ Pronto para estudar</span><span>Cargos F01 a F14</span></div>
-      <div class="dest-grid">
-        <div class="capas">
-          <img src="amostras/pt-capa.jpg" alt="Capa Língua Portuguesa" data-am="pt">
-          <img src="amostras/cg-capa.jpg" alt="Capa Conhecimentos Gerais" data-am="cg">
-          <img src="amostras/mt-capa.jpg" alt="Capa Matemática" data-am="mt">
-        </div>
-        <div>
-          <h3>Pacote Nível Fundamental · Tabaporã/MT</h3>
-          <div class="total"><b>750</b><span>questões comentadas em 3 cadernos</span></div>
-          <div class="cadernos">
-            <div class="cad"><div class="n">300</div><div><b>Língua Portuguesa</b><span>150 questões reais de bancas diversas + 150 inéditas</span></div></div>
-            <div class="cad"><div class="n">150</div><div><b>Matemática</b><span>75 reais + 75 inéditas, com a conta passo a passo</span></div></div>
-            <div class="cad"><div class="n">300</div><div><b>Conhecimentos Gerais</b><span>300 inéditas, incluindo o município de Tabaporã</span></div></div>
+<div class="confia"><div class="wrap"><ul>
+  <li>Feito em cima do edital</li>
+  <li>No formato da banca AIGLE</li>
+  <li>Compra segura pela Eduzz</li>
+  <li>Suporte no WhatsApp</li>
+</ul></div></div>
+
+<main class="wrap">
+
+  <section id="cargos">
+    <h2>Escolha o material do seu cargo</h2>
+    <p class="sub">Toque em "Ver amostra" para conferir páginas reais antes de comprar.</p>
+    <input class="busca" id="busca" type="search" placeholder="🔍 Digite o seu cargo (ex.: motorista, professor)">
+
+    <div id="blocoFund">
+      <div class="grupo-tit">Nível fundamental · 14 cargos</div>
+      <div class="fund" id="cargo-fundamental">
+        <div class="fund-top"><span>★ Um material para os 14 cargos (F01 a F14)</span><span>Todos fazem a mesma prova</span></div>
+        <div class="fund-corpo">
+          <div>
+            <h3>Pacote Nível Fundamental</h3>
+            <div class="total"><b>750</b><span>questões comentadas</span></div>
+            <ul class="cads">
+              <li><div class="n">300</div><div><b>Língua Portuguesa</b><span>150 reais de bancas diversas + 150 inéditas</span></div></li>
+              <li><div class="n">150</div><div><b>Matemática</b><span>75 reais + 75 inéditas, com a conta passo a passo</span></div></li>
+              <li><div class="n">300</div><div><b>Conhecimentos Gerais</b><span>300 inéditas, incluindo o município de Tabaporã</span></div></li>
+            </ul>
+            <details class="vale"><summary>Ver os 14 cargos atendidos</summary><div class="vale-lista" id="valeFund"></div></details>
           </div>
-          <b style="font-size:13px;color:var(--suave)">Vale para os cargos:</b>
-          <div class="vale" id="valeFund"></div>
-          <div class="compra">
-            <div class="preco" id="precoFund"></div>
-            <a class="btn btn-comprar btn-grande" id="comprarFund">🛒 Garantir meu material agora</a><span class="seguro">🔒 Pagamento seguro pela Eduzz · material enviado para o seu e-mail</span>
-            <button class="btn btn-leve" data-am="pt">Ver amostra</button>
-            <a class="btn btn-leve" data-baixar-amostra href="amostras/amostra-gratis-tabapora-fundamental.pdf">⬇ Baixar amostra</a>
+          <div>
+            <div class="capas">
+              <img src="amostras/pt-capa.jpg" alt="Capa Língua Portuguesa" data-am="pt" data-grupo="f">
+              <img src="amostras/mt-capa.jpg" alt="Capa Matemática" data-am="mt" data-grupo="f">
+              <img src="amostras/cg-capa.jpg" alt="Capa Conhecimentos Gerais" data-am="cg" data-grupo="f">
+            </div>
+            <div class="acoes" style="margin-top:14px">
+              <a class="btn btn-comprar" id="comprarFund" style="font-size:17px;padding:16px">🛒 Comprar material do Fundamental</a>
+              <div class="dupla">
+                <button class="btn btn-leve" data-am="pt" data-grupo="f">Ver amostra</button>
+                <a class="btn btn-leve" href="amostras/amostra-gratis-tabapora-fundamental.pdf" download>⬇ Baixar PDF</a>
+              </div>
+              <div class="seguro">🔒 Pagamento pela Eduzz · material enviado por e-mail</div>
+            </div>
           </div>
         </div>
       </div>
     </div>
-  </section>
 
-  <section>
-    <h2>O que você encontra no material</h2>
-    <p class="sub">Não é só uma lista de questões: cada uma vira uma pequena aula.</p>
-    <div class="recursos">
-      <div class="rec"><i>🧠</i><b>Comentário em mini aula</b><p>Explica o conceito antes de resolver, para você aprender e não só decorar a resposta.</p></div>
-      <div class="rec"><i>❌</i><b>Por que as outras estão erradas</b><p>Cada alternativa errada tem a explicação do erro. É assim que você não cai em pegadinha.</p></div>
-      <div class="rec"><i>✅</i><b>Gabarito só no final</b><p>A resposta aparece depois do comentário, para você tentar resolver antes de ver.</p></div>
-      <div class="rec"><i>📝</i><b>Folha de respostas</b><p>Para treinar como no dia da prova e conferir o seu desempenho.</p></div>
-      <div class="rec"><i>📍</i><b>Conteúdo do edital</b><p>Questões organizadas pelos assuntos do edital de Tabaporã, inclusive sobre o próprio município.</p></div>
-      <div class="rec"><i>🔎</i><b>Fontes indicadas</b><p>Cada questão traz a base consultada: lei, prova de origem ou referência.</p></div>
+    <div id="blocoDisp">
+      <div class="grupo-tit">Nível médio e técnico · material pronto</div>
+      <div class="grade" id="listaDisp"></div>
     </div>
-  </section>
 
-  <section id="disponiveis"><div class="disp">
-    <h2><span class="vivo"></span>Disponíveis agora</h2>
-    <p class="sub">Material pronto e enviado para o seu e-mail logo após a compra.</p>
-    <div class="grade" id="listaDisp"></div>
-  </div></section>
-
-  <section>
-    <h2>Estudar sozinho × estudar com o material</h2>
-    <p class="sub">Faltam poucas semanas: o tempo precisa render.</p>
-    <div class="compar">
-      <div class="ruim"><b>Estudando por conta própria</b><ul><li>Procura conteúdo solto na internet</li><li>Não sabe o que a banca costuma cobrar</li><li>Resolve questão sem entender o erro</li><li>Perde tempo com assunto fora do edital</li></ul></div>
-      <div class="bom"><b>Com o material Haroldo Concurso</b><ul><li>Tudo organizado pelo edital do seu cargo</li><li>Questões no estilo da AIGLE</li><li>Comentário em mini aula explicando cada alternativa</li><li>Mapas mentais e lei seca para revisar rápido</li></ul></div>
+    <div id="blocoOutros">
+      <div class="grupo-tit">Outros cargos · sob pedido</div>
+      <div class="lista" id="listaOutros"></div>
+      <p class="nota-lista">Quer ver como é o material desses cargos? <a href="#" data-am="mpt" data-grupo="m"><b>Ver amostra de Português e Conhecimentos Gerais (médio/superior)</b></a></p>
     </div>
-  </section>
-
-  <section id="cargos">
-    <h2>Todos os cargos</h2>
-    <p class="sub">Não encontrou o material do seu cargo disponível? Toque em "Pedir no WhatsApp" que eu te atendo.</p>
-    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px"><button class="btn btn-leve" data-am="mpt" style="padding:10px 14px;font-size:14px">👀 Amostra Médio/Técnico/Superior</button><a class="btn btn-leve" data-baixar-amostra data-pdf="amostras/amostra-gratis-tabapora-medio-superior.pdf" data-nome="Amostra-Gratis-Tabapora-Medio-Superior.pdf" href="amostras/amostra-gratis-tabapora-medio-superior.pdf" style="padding:10px 14px;font-size:14px">⬇ Baixar amostra Médio/Superior</a></div>
-    <input class="busca" id="busca" placeholder="🔍 Digite o seu cargo (ex.: enfermeiro, motorista, professor)">
-    <div id="listaCargos"></div>
+    <p class="sub oculto" id="nada" style="margin-top:14px">Não encontrei esse cargo. <a href="https://wa.me/5565996818656"><b>Me chama no WhatsApp</b></a> que eu te ajudo.</p>
   </section>
 
   <section>
-    <div class="garantia">
-      <div class="selo-g"><div><b>7</b>DIAS</div></div>
-      <div><h2 style="margin-bottom:6px">Compra sem risco</h2><p style="margin:0;color:var(--suave)">Compras pela internet têm <b>direito de arrependimento de 7 dias</b> (art. 49 do Código de Defesa do Consumidor). Se não for o que você esperava, você pode pedir o cancelamento dentro desse prazo pela Eduzz.</p></div>
+    <div class="dentro">
+      <div class="dentro-img" data-am="mcg" data-grupo="m">
+        <img src="amostras/mcg-1.jpg" alt="Página real do material: questão comentada" loading="lazy">
+        <span class="ver">Ver páginas da amostra</span>
+      </div>
+      <div>
+        <h2>Como é o material por dentro</h2>
+        <p class="sub">Cada questão vira uma pequena aula.</p>
+        <ul class="itens">
+          <li><span class="num">1</span><div><b>Mini aula antes da resposta</b><p>Explica o conceito para você aprender, não só decorar.</p></div></li>
+          <li><span class="num">2</span><div><b>Mapa mental e esquema visual</b><p>Para revisar rápido nos dias antes da prova.</p></div></li>
+          <li><span class="num">3</span><div><b>Por que as outras estão erradas</b><p>Cada alternativa errada é explicada. Assim você não cai em pegadinha.</p></div></li>
+          <li><span class="num">4</span><div><b>Gabarito só no final</b><p>A resposta aparece depois do comentário, para você tentar antes.</p></div></li>
+          <li><span class="num">5</span><div><b>Base consultada</b><p>Lei, prova de origem ou referência indicada em cada questão.</p></div></li>
+        </ul>
+      </div>
     </div>
   </section>
 
@@ -317,72 +319,70 @@ html,body{overflow-x:hidden}
     <h2>Como funciona a compra</h2>
     <p class="sub">Simples e seguro.</p>
     <div class="passos">
-      <div class="passo"><b>Escolha o seu cargo</b><p>Toque em "Comprar" no cartão do seu cargo.</p></div>
-      <div class="passo"><b>Pague pela Eduzz</b><p>O pagamento é feito na plataforma da Eduzz, de forma segura.</p></div>
-      <div class="passo"><b>Receba no e-mail</b><p>O acesso ao material chega no e-mail que você cadastrar na compra.</p></div>
+      <div class="passo"><b>Escolha o seu cargo</b><p>Toque em "Comprar" no material do seu cargo.</p></div>
+      <div class="passo"><b>Pague pela Eduzz</b><p>O pagamento é feito na plataforma segura da Eduzz.</p></div>
+      <div class="passo"><b>Receba no e-mail</b><p>O material chega no e-mail cadastrado na compra.</p></div>
     </div>
+    <div class="garantia"><span class="g">🛡️</span><p><b style="color:var(--texto)">Compra sem risco:</b> compras pela internet têm direito de arrependimento de 7 dias (art. 49 do Código de Defesa do Consumidor). Se não for o que você esperava, peça o cancelamento pela Eduzz dentro desse prazo.</p></div>
   </section>
 
   <section>
     <div class="duas">
-      <div>
-        <h2>Datas do seletivo</h2>
-        <p class="sub">Não perca os prazos.</p>
+      <div class="caixa">
+        <h2 style="font-size:20px;margin-bottom:10px">Datas do seletivo</h2>
         <ul class="crono">
           <li><span>Inscrições</span><b>17/11 a 01/12/2026</b></li>
           <li><span>Pagamento da taxa</span><b>até 02/12/2026</b></li>
           <li><span>Taxa</span><b>R$ 35 · R$ 45 · R$ 55</b></li>
           <li class="top"><span>Prova objetiva (prevista)</span><b>13/12/2026</b></li>
-          <li><span>Validade do seletivo</span><b>2 anos (prorrogável)</b></li>
+          <li><span>Validade</span><b>2 anos (prorrogável)</b></li>
         </ul>
       </div>
-      <div>
-        <h2>Quem prepara o material</h2>
-        <p class="sub">Feito por quem passou pelo mesmo caminho.</p>
-        <div class="autor">
-          <div class="autor-top"><div class="avatar">H</div><div><b style="font-size:17px">Haroldo</b><br><span style="color:var(--suave);font-size:14px">Haroldo Concurso · @haroldoconcurso</span></div></div>
-          <ul>
-            <li>Aprovado na <b>Polícia Penal</b> e na <b>Polícia Civil</b>.</li>
-            <li>Produz materiais focados em concursos e seletivos de prefeituras.</li>
-            <li>Objetivo de cada material: a sua aprovação.</li>
-          </ul>
-        </div>
+      <div class="caixa">
+        <h2 style="font-size:20px;margin-bottom:10px">Quem prepara o material</h2>
+        <div class="autor-top"><div class="avatar">H</div><div><b style="font-size:17px">Haroldo</b><br><span style="color:var(--suave);font-size:14px">Haroldo Concurso · @haroldoconcurso</span></div></div>
+        <ul class="lis">
+          <li>Aprovado na <b>Polícia Penal</b> e na <b>Polícia Civil</b>.</li>
+          <li>Produz materiais para concursos e seletivos de prefeituras.</li>
+          <li>Objetivo de cada material: a sua aprovação.</li>
+        </ul>
       </div>
     </div>
   </section>
 
   <section>
     <h2>Dúvidas frequentes</h2>
-    <details><summary>Como eu recebo o material?</summary><p>Depois de concluir a compra na Eduzz, você recebe o acesso no e-mail cadastrado. O material é em PDF: dá para estudar no celular, no computador ou imprimir.</p></details>
-    <details><summary>O material do nível fundamental serve para o meu cargo?</summary><p>Se o seu cargo é um dos 14 de nível fundamental (F01 a F14), sim. Todos fazem a mesma prova, e o pacote cobre Língua Portuguesa, Matemática e Conhecimentos Gerais.</p></details>
-    <details><summary>As questões são da banca do seletivo?</summary><p>O material tem questões reais de provas de bancas diversas e questões inéditas, criadas no estilo da AIGLE e alinhadas ao conteúdo do edital.</p></details>
-    <details><summary>Posso tirar dúvidas antes de comprar?</summary><p>Pode, sim. Fale comigo no WhatsApp (65) 99681-8656. Eu te ajudo a escolher o material certo para o seu cargo.</p></details>
+    <details class="faq"><summary>Como eu recebo o material?</summary><p>Depois de concluir a compra na Eduzz, você recebe o acesso no e-mail cadastrado. O material é em PDF: dá para estudar no celular, no computador ou imprimir.</p></details>
+    <details class="faq"><summary>O material do nível fundamental serve para o meu cargo?</summary><p>Se o seu cargo é um dos 14 de nível fundamental (F01 a F14), sim. Todos fazem a mesma prova, e o pacote cobre Língua Portuguesa, Matemática e Conhecimentos Gerais.</p></details>
+    <details class="faq"><summary>As questões são da banca do seletivo?</summary><p>O material tem questões reais de provas de bancas diversas e questões inéditas, criadas no formato da AIGLE e alinhadas ao conteúdo do edital.</p></details>
+    <details class="faq"><summary>Meu cargo aparece como "sob pedido". E agora?</summary><p>Toque em "Pedir no WhatsApp" no seu cargo e fale comigo. Eu te explico como garantir o material.</p></details>
+    <details class="faq"><summary>Posso tirar dúvidas antes de comprar?</summary><p>Pode, sim. Fale comigo no WhatsApp (65) 99681-8656.</p></details>
   </section>
-</div>
+</main>
 
 <footer><div class="wrap">
   <b style="font-size:16px">Ficou com alguma dúvida?</b><br>
   WhatsApp (65) 99681-8656 · Instagram <a href="https://www.instagram.com/haroldoconcurso/">@haroldoconcurso</a><br>
-  <a class="wa" href="https://wa.me/5565996818656">Chamar no WhatsApp</a>
-  <a class="wa" style="background:var(--ouro);color:#1b1400!important" href="https://claude.ai/artifact/Xbuo3gVRNYS6Fo7xRUomF8">Ver outros concursos</a>
+  <a class="btn btn-wa" href="https://wa.me/5565996818656?text=Ol%C3%A1%2C%20Haroldo!%20Tenho%20uma%20d%C3%BAvida%20sobre%20o%20material%20do%20Seletivo%20de%20Tabapor%C3%A3.">💬 Chamar no WhatsApp</a>
   <p class="nota">Informações do Processo Seletivo Simplificado nº 001/2026 da Prefeitura de Tabaporã/MT (organização AIGLE). Datas sujeitas a retificação: confira sempre o edital oficial.</p>
 </div></footer>
 
-<a class="wa-float" href="https://wa.me/5565996818656?text=Ol%C3%A1%2C%20Haroldo!%20Tenho%20uma%20d%C3%BAvida%20sobre%20o%20material%20do%20Seletivo%20de%20Tabapor%C3%A3." aria-label="WhatsApp">💬</a>
-<div class="fixo"><span>Seletivo Tabaporã · prova 13/12</span><a class="btn btn-ouro" href="#cargos">Garantir meu material</a></div>
+<div class="fixo"><div class="wrap">
+  <a class="btn btn-wa" href="https://wa.me/5565996818656?text=Ol%C3%A1%2C%20Haroldo!%20Tenho%20uma%20d%C3%BAvida%20sobre%20o%20material%20do%20Seletivo%20de%20Tabapor%C3%A3." aria-label="WhatsApp">💬 WhatsApp</a>
+  <a class="btn btn-comprar" href="#cargos">🛒 Escolher meu cargo</a>
+</div></div>
 
 <div class="fundo" id="fundo"><div class="folha">
   <div class="folha-topo"><b id="amTitulo">Amostra do material</b><button class="fechar" data-fechar>Fechar ✕</button></div>
   <div class="abas" id="abas"></div>
-  <div id="amAviso"></div>
   <div class="paginas" id="paginas"></div>
-  <div class="folha-pe"><a class="btn btn-leve" id="amBaixar" data-baixar-amostra href="amostras/amostra-gratis-tabapora-fundamental.pdf" style="padding:11px 16px;margin-right:auto">⬇ Baixar amostra em PDF</a><button class="btn btn-leve" data-fechar style="padding:11px 16px">Voltar</button><a class="btn btn-comprar" id="amComprar" style="padding:12px 18px">🛒 Quero o material completo</a></div>
+  <div class="folha-pe"><a class="btn btn-leve" id="amBaixar" href="amostras/amostra-gratis-tabapora-fundamental.pdf" download>⬇ Baixar PDF</a><a class="btn btn-comprar" id="amComprar">🛒 Quero o material</a></div>
 </div></div>
 
 <script>
 /* ===================== EDITE AQUI =====================
-   Coloque o preço e o link de checkout da Eduzz de cada produto.
-   Enquanto o link estiver vazio, o botão aparece como "Em breve". */
+   Link de checkout da Eduzz de cada produto.
+   Cargo com link vazio aparece como "sob pedido" (botão do WhatsApp). */
 const FUNDAMENTAL = { preco:"", eduzz:"https://chk.eduzz.com/Z0B1Y1439A" };
 const CARGOS = [
   // Nível médio / técnico
@@ -414,8 +414,6 @@ const FUND_CARGOS = [
   ["Merendeira","1"],["Mestre de obras","1"],["Motorista","12"],["Operador de máquina pesada","3"],
   ["Operador de pá carregadeira","2"],["Pedreiro","2"],["Tratorista","CR"]
 ];
-/* ====================================================== */
-
 const AMOSTRAS = {
   pt:{nome:"Língua Portuguesa", imgs:["amostras/pt-q.jpg","amostras/pt-c.jpg","amostras/pt-g.jpg"]},
   mt:{nome:"Matemática", imgs:["amostras/mt-q.jpg","amostras/mt-c.jpg"]},
@@ -427,100 +425,98 @@ const AMOSTRAS = {
   mon:{nome:"Conhecimentos Específicos", imgs:["amostras/mon-sobre.jpg","amostras/mon-1.jpg","amostras/mon-2.jpg","amostras/mon-3.jpg","amostras/mon-4.jpg"]},
   asb:{nome:"Conhecimentos Específicos", imgs:["amostras/asb-sum.jpg","amostras/asb-1.jpg","amostras/asb-2.jpg","amostras/asb-3.jpg","amostras/asb-4.jpg"]},
 };
-const GRUPOS={f:{chaves:["pt","mt","cg"],titulo:"Nível Fundamental",pdf:"amostras/amostra-gratis-tabapora-fundamental.pdf",nomePdf:"Amostra-Gratis-Tabapora-Fundamental.pdf"},
-  m:{chaves:["mpt","mcg"],titulo:"Médio, Técnico e Superior",pdf:"amostras/amostra-gratis-tabapora-medio-superior.pdf",nomePdf:"Amostra-Gratis-Tabapora-Medio-Superior.pdf"},
-  aux:{chaves:["auxc1","auxc2","mpt","mcg"],titulo:"Auxiliar de Professor",pdf:"amostras/amostra-auxiliar-de-professor.pdf",nomePdf:"Amostra-Gratis-Auxiliar-de-Professor-Tabapora.pdf"},
-  mon:{chaves:["mon","mpt","mcg"],titulo:"Monitor de Transporte Escolar",pdf:"amostras/amostra-monitor-transporte-escolar.pdf",nomePdf:"Amostra-Gratis-Monitor-de-Transporte-Escolar-Tabapora.pdf"},
-  asb:{chaves:["asb","mpt","mcg"],titulo:"Auxiliar em Saúde Bucal",pdf:"amostras/amostra-auxiliar-em-saude-bucal.pdf",nomePdf:"Amostra-Gratis-Auxiliar-em-Saude-Bucal-Tabapora.pdf"}};
+/* ====================================================== */
+const GRUPOS={f:{chaves:["pt","mt","cg"],titulo:"Nível Fundamental",pdf:"amostras/amostra-gratis-tabapora-fundamental.pdf"},
+  m:{chaves:["mpt","mcg"],titulo:"Médio, Técnico e Superior",pdf:"amostras/amostra-gratis-tabapora-medio-superior.pdf"},
+  aux:{chaves:["auxc1","auxc2","mpt","mcg"],titulo:"Auxiliar de Professor",pdf:"amostras/amostra-auxiliar-de-professor.pdf"},
+  mon:{chaves:["mon","mpt","mcg"],titulo:"Monitor de Transporte Escolar",pdf:"amostras/amostra-monitor-transporte-escolar.pdf"},
+  asb:{chaves:["asb","mpt","mcg"],titulo:"Auxiliar em Saúde Bucal",pdf:"amostras/amostra-auxiliar-em-saude-bucal.pdf"}};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-const precoHTML=(p,link)=>p?`${esc(p)}<small>pagamento seguro pela Eduzz</small>`:link?`<small style="font-size:14px;color:var(--verde)">✓ Disponível agora · receba no seu e-mail</small>`:`<small style="font-size:14px">Em breve</small>`;
-function botao(el,link){ if(link){el.href=link;el.classList.remove("off");} else {el.removeAttribute("href");el.classList.add("off");el.textContent="Em breve";} }
+const ICONES=[["auxiliar de professor","🍎"],["saúde bucal","🦷"],["dentista","🦷"],["transporte escolar","🚌"],["agente administrativo","🗂️"],["vigilância","🔍"],["técnico de enfermagem","💉"],["radiologia","🩻"],["cuidador","🤝"],["assistente social","🫶"],["farmac","🧪"],["educador físico","🏃"],["enfermeiro","🩺"],["agrônomo","🌱"],["fisioterapeuta","🦴"],["fonoaudi","🗣️"],["veterin","🐾"],["psicólogo","🧠"],["ambiental","🌳"],["professor","📚"]];
+const icone=n=>{n=n.toLowerCase();const f=ICONES.find(([k])=>n.includes(k));return f?f[1]:"📘";};
+const slug=n=>"cargo-"+n.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+const WA=n=>"https://wa.me/5565996818656?text="+encodeURIComponent("Olá, Haroldo! Quero o material do Seletivo de Tabaporã para o cargo de "+n+".");
+const vagasTxt=v=>v==="CR"?"Cadastro de reserva":v+" vaga"+(v==="1"?"":"s");
+const NIVEL={medio:"Nível médio/técnico",superior:"Nível superior"};
 
-// contador
-(function(){const alvo=new Date(2026,11,13);const h=new Date();h.setHours(0,0,0,0);const d=Math.round((alvo-h)/864e5);
-  const n=document.getElementById("dias"),t=document.getElementById("diasTxt");
-  if(d>1){n.textContent=d;} else if(d===1){n.textContent="1";t.textContent="dia para a prova · 13/12/2026";} else if(d===0){n.textContent="HOJE";t.textContent="é dia de prova · boa sorte!";} else {n.textContent="✓";t.textContent="Prova realizada em 13/12/2026";}})();
+// prazos
+(function(){const h=new Date();h.setHours(0,0,0,0);
+  const d=Math.round((new Date(2026,11,13)-h)/864e5),n=document.getElementById("dias"),t=document.getElementById("diasTxt");
+  if(d>1)n.textContent=d;else if(d===1){n.textContent="1";t.textContent="dia para a prova (13/12)";}else if(d===0){n.textContent="HOJE";t.textContent="é dia de prova · boa sorte!";}else{n.textContent="✓";t.textContent="prova realizada em 13/12";}
+  const i=Math.round((new Date(2026,11,1)-h)/864e5),el=document.getElementById("dInsc");
+  if(i>0)el.textContent=i;else if(i===0)el.textContent="HOJE";else{el.parentElement.remove();}})();
 
 // fundamental
-document.getElementById("valeFund").innerHTML=FUND_CARGOS.map(c=>`<span>${esc(c[0])}</span>`).join("");
-document.getElementById("precoFund").innerHTML=precoHTML(FUNDAMENTAL.preco,FUNDAMENTAL.eduzz);
-botao(document.getElementById("comprarFund"),FUNDAMENTAL.eduzz);
+document.getElementById("valeFund").innerHTML=FUND_CARGOS.map(c=>`<span>${esc(c[0])} · ${esc(vagasTxt(c[1]))}</span>`).join("");
+const cf=document.getElementById("comprarFund");
+if(FUNDAMENTAL.eduzz)cf.href=FUNDAMENTAL.eduzz;else{cf.href=WA("Nível Fundamental");cf.className="btn btn-wa";cf.textContent="💬 Pedir no WhatsApp";}
 
-// lista de cargos
-const TODOS=[...FUND_CARGOS.map(c=>({nivel:"fundamental",nome:c[0],vagas:c[1],fund:true})),...CARGOS];
-const NIVEIS={fundamental:"Nível fundamental · F01 a F14 · material pronto ✓",medio:"Nível médio e técnico",superior:"Nível superior"};
-const ICONES=[["motorista","🚚"],["pedreiro","🧱"],["mestre de obras","👷"],["merendeira","🍲"],["cozinheira","🍳"],["eletricista","⚡"],["guarda","🛡️"],["pá carregadeira","🏗️"],["máquina pesada","🚜"],["tratorista","🚜"],["limpeza","🧹"],["saneamento","💧"],["auxiliar administrativo","📁"],["agente administrativo","🗂️"],["auxiliar de professor","🍎"],["saúde bucal","🦷"],["dentista","🦷"],["transporte escolar","🚌"],["vigilância","🔍"],["técnico de enfermagem","💉"],["radiologia","🩻"],["cuidador","🤝"],["assistente social","🫶"],["farmac","🧪"],["educador físico","🏃"],["enfermeiro","🩺"],["agrônomo","🌱"],["fisioterapeuta","🦴"],["fonoaudi","🗣️"],["veterin","🐾"],["psicólogo","🧠"],["ambiental","🌳"],["professor","📚"]];
-const icone=n=>{n=n.toLowerCase();const f=ICONES.find(([k])=>n.includes(k));return f?f[1]:"📘";};
-const slug=n=>"cargo-"+n.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
-const WA=n=>"https://wa.me/5565996818656?text="+encodeURIComponent("Olá, Haroldo! Quero o material do Seletivo de Tabaporã para o cargo de "+n+".");
-function card(c,emDisp){
-  const vagas=c.vagas==="CR"?`<span class="cr">Cadastro de reserva</span>`:`<span>${esc(c.vagas)} vaga${c.vagas==="1"?"":"s"}</span>`;
-  const link=c.fund?FUNDAMENTAL.eduzz:c.eduzz, preco=c.fund?FUNDAMENTAL.preco:c.preco;
-  const id=emDisp?"":` id="${slug(c.nome)}"`;
-  const inc=c.fund?["Língua Portuguesa: 300 questões","Matemática: 150 questões","Conhecimentos Gerais: 300 questões"]:(c.inclui||[]);
-  const acao=link?`<a class="btn btn-comprar" href="${esc(link)}">🛒 Comprar</a>`:`<a class="btn btn-wa" href="${WA(c.nome)}">💬 Pedir no WhatsApp</a>`;
-  return `<div class="card ${c.fund?"fund":""}"${id}>
-    <div class="criativo"><span class="emo">${icone(c.nome)}</span><span class="mini">Seletivo Tabaporã 2026</span><h4>${esc(c.nome)}</h4></div>
-    <div class="corpo">
-      ${link?`<span class="pronto">✓ ${c.fund?"Material pronto · 750 questões":"Disponível para compra"}</span>`:""}
-      <div class="info">${vagas}${c.fund?`<span>Nível fundamental</span>`:""}</div>
-      ${inc.length?`<ul class="inclui-lista">${inc.map(i=>`<li>${esc(i)}</li>`).join("")}</ul>`:""}
-      ${link?`<div class="preco">${precoHTML(preco,link)}</div>`:`<p class="sub" style="font-size:13px;margin:auto 0 10px">Fale comigo para saber como garantir o material deste cargo.</p>`}
-      <div class="acoes"><button class="btn btn-leve" data-am="${c.fund?"pt":(c.amostra?GRUPOS[c.amostra].chaves[0]:"mpt")}" data-grupo="${c.fund?"f":(c.amostra||"m")}" data-link="${esc(link||"")}">Ver amostra</button>${acao}</div>
-      
-    </div></div>`;
+function cartao(c){
+  return `<div class="card" id="${slug(c.nome)}" data-nome="${esc(c.nome.toLowerCase())}">
+    <div class="card-top"><div class="ico">${icone(c.nome)}</div><div><h4>${esc(c.nome)}</h4>
+      <div class="tags"><span class="tag ok">✓ Pronto</span><span class="tag">${esc(vagasTxt(c.vagas))}</span></div></div></div>
+    <ul class="inclui">${(c.inclui||[]).map(i=>`<li>${esc(i)}</li>`).join("")}</ul>
+    <div class="acoes"><a class="btn btn-comprar" href="${esc(c.eduzz)}">🛒 Comprar</a>
+      <div class="dupla"><button class="btn btn-leve" data-am="${GRUPOS[c.amostra||"m"].chaves[0]}" data-grupo="${c.amostra||"m"}" data-link="${esc(c.eduzz)}">Ver amostra</button>
+      <a class="btn btn-leve" href="${GRUPOS[c.amostra||"m"].pdf}" download>⬇ PDF</a></div></div>
+  </div>`;
 }
-function desenhar(q=""){
-  q=q.trim().toLowerCase();
-  const disp=CARGOS.filter(c=>c.eduzz);
-  document.getElementById("listaDisp").innerHTML=disp.map(c=>card(c,true)).join("")+`<div class="card fund"><div class="criativo"><span class="emo">🧰</span><span class="mini">Seletivo Tabaporã 2026</span><h4>Nível Fundamental (14 cargos)</h4></div><div class="corpo"><span class="pronto">✓ Material pronto · 750 questões</span><ul class="inclui-lista"><li>Língua Portuguesa: 300 questões</li><li>Matemática: 150 questões</li><li>Conhecimentos Gerais: 300 questões</li></ul><div class="acoes"><a class="btn btn-leve" href="#fundamental">Ver detalhes</a>${FUNDAMENTAL.eduzz?`<a class="btn btn-comprar" href="${esc(FUNDAMENTAL.eduzz)}">🛒 Comprar</a>`:""}</div></div></div>`;
-  const ord=l=>[...l.filter(c=>c.fund||c.eduzz),...l.filter(c=>!(c.fund||c.eduzz))];
-  const html=Object.keys(NIVEIS).map(nv=>{const l=ord(TODOS.filter(c=>c.nivel===nv&&(!q||c.nome.toLowerCase().includes(q))));
-    return l.length?`<div class="nivel-tit">${NIVEIS[nv]}</div><div class="grade">${l.map(c=>card(c)).join("")}</div>`:"";}).join("");
-  document.getElementById("listaCargos").innerHTML=html||`<p class="sub" style="margin-top:14px">Não encontrei esse cargo. Me chama no WhatsApp que eu te ajudo.</p>`;
-  ligarAmostras();
+function linha(c){
+  return `<div class="linha" id="${slug(c.nome)}" data-nome="${esc(c.nome.toLowerCase())}"><div class="nome"><b>${esc(c.nome)}</b><span>${NIVEL[c.nivel]} · ${esc(vagasTxt(c.vagas))}</span></div>
+    <a class="btn btn-wa" href="${WA(c.nome)}">💬 Pedir</a></div>`;
 }
+const DISP=CARGOS.filter(c=>c.eduzz), OUTROS=CARGOS.filter(c=>!c.eduzz);
+document.getElementById("listaDisp").innerHTML=DISP.map(cartao).join("");
+document.getElementById("listaOutros").innerHTML=OUTROS.map(linha).join("");
+
+// busca
+document.getElementById("busca").addEventListener("input",e=>{
+  const q=e.target.value.trim().toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"");
+  const norm=s=>s.normalize("NFD").replace(/[̀-ͯ]/g,"");
+  let vis=0;
+  const fundOk=!q||"fundamental".includes(q)||FUND_CARGOS.some(c=>norm(c[0].toLowerCase()).includes(q));
+  document.getElementById("blocoFund").classList.toggle("oculto",!fundOk); if(fundOk)vis++;
+  if(fundOk&&q){document.querySelector("details.vale").open=true;}
+  for(const [bloco,sel] of [["blocoDisp",".card"],["blocoOutros",".linha"]]){
+    let n=0;document.querySelectorAll(`#${bloco} ${sel}`).forEach(el=>{const ok=!q||norm(el.dataset.nome).includes(q);el.classList.toggle("oculto",!ok);if(ok)n++;});
+    document.getElementById(bloco).classList.toggle("oculto",!n);vis+=n;
+  }
+  document.getElementById("nada").classList.toggle("oculto",!!vis);
+});
+
 // seletor de cargo
 (function(){const sel=document.getElementById("selCargo");
-  sel.innerHTML+=TODOS.map(c=>`<option value="${slug(c.nome)}">${esc(c.nome)}${(c.fund?FUNDAMENTAL.eduzz:c.eduzz)?" ✓":""}</option>`).join("");
-  const ir=()=>{if(!sel.value)return;location.hash=sel.value;};
-  document.getElementById("irCargo").onclick=ir; sel.onchange=ir;})();
-(function(){const h=new Date();h.setHours(0,0,0,0);const d=Math.round((new Date(2026,11,1)-h)/864e5);const el=document.getElementById("dInsc");
-  if(d>0)el.textContent=d;else if(d===0)el.textContent="HOJE";else{el.textContent="✓";el.nextElementSibling.textContent="inscrições encerradas";}})();
-document.getElementById("busca").addEventListener("input",e=>desenhar(e.target.value));
+  const op=(v,t)=>`<option value="${v}">${esc(t)}</option>`;
+  sel.innerHTML+=`<optgroup label="Nível fundamental (material pronto)">${FUND_CARGOS.map(c=>op("cargo-fundamental",c[0])).join("")}</optgroup>`
+    +`<optgroup label="Nível médio e técnico">${CARGOS.filter(c=>c.nivel==="medio").map(c=>op(slug(c.nome),c.nome+(c.eduzz?" ✓":""))).join("")}</optgroup>`
+    +`<optgroup label="Nível superior">${CARGOS.filter(c=>c.nivel==="superior").map(c=>op(slug(c.nome),c.nome)).join("")}</optgroup>`;
+  const ir=()=>{if(!sel.value)return;const b=document.getElementById("busca");if(b.value){b.value="";b.dispatchEvent(new Event("input"));}
+    if(location.hash==="#"+sel.value)alvo();else location.hash=sel.value;};
+  document.getElementById("irCargo").onclick=ir;sel.onchange=ir;})();
+function alvo(){const h=location.hash.slice(1);if(!h.startsWith("cargo-"))return;const el=document.getElementById(h);if(!el)return;
+  document.querySelectorAll(".alvo").forEach(x=>x.classList.remove("alvo"));el.classList.add("alvo");el.scrollIntoView({behavior:"smooth",block:"center"});}
+window.addEventListener("hashchange",alvo);setTimeout(alvo,300);
 
 // amostra
 const fundo=document.getElementById("fundo");
-let LINK_ATUAL="",GRUPO_ATUAL="f";
-function abrir(chave,link,grupo){
-  if(grupo) GRUPO_ATUAL=grupo; else if(link!==undefined) GRUPO_ATUAL=chave.startsWith("m")?"m":"f";
-  const g=GRUPOS[GRUPO_ATUAL]; if(link!==undefined) LINK_ATUAL=link;
+let GRUPO="f",LINK="";
+function abrir(chave,grupo,link){
+  if(grupo)GRUPO=grupo; if(link!==undefined)LINK=link;
+  const g=GRUPOS[GRUPO];
   document.getElementById("abas").innerHTML=g.chaves.map(k=>`<button class="aba ${k===chave?"on":""}" data-aba="${k}">${AMOSTRAS[k].nome}</button>`).join("");
-  document.getElementById("amAviso").innerHTML=`<div class="aviso-am">Amostra do material · <b>${g.titulo}</b></div>`;
   document.getElementById("paginas").innerHTML=AMOSTRAS[chave].imgs.map(s=>`<div class="pg"><img src="${s}" alt="Página de amostra" loading="lazy"></div>`).join("");
-  document.getElementById("amTitulo").textContent="Amostra · "+AMOSTRAS[chave].nome;
-  const dl=document.getElementById("amBaixar"); dl.href=g.pdf; dl.dataset.pdf=g.pdf; dl.dataset.nome=g.nomePdf;
-  const b=document.getElementById("amComprar"); b.onclick=null; b.textContent="🛒 Quero o material completo";
-  const lk=GRUPO_ATUAL==="f"?FUNDAMENTAL.eduzz:LINK_ATUAL;
-  if(lk) botao(b,lk); else if(GRUPO_ATUAL!=="m"){b.href=WA(g.titulo);b.classList.remove("off");b.textContent="💬 Quero o material: falar no WhatsApp";} else {b.href="#cargos";b.classList.remove("off");b.textContent="Escolher meu cargo";b.onclick=()=>fundo.classList.remove("on");}
+  document.getElementById("amTitulo").textContent="Amostra · "+g.titulo;
+  document.getElementById("amBaixar").href=g.pdf;
+  const b=document.getElementById("amComprar");b.onclick=null;b.className="btn btn-comprar";
+  const lk=GRUPO==="f"?FUNDAMENTAL.eduzz:LINK;
+  if(lk){b.href=lk;b.textContent="🛒 Quero o material";}
+  else{b.href="#cargos";b.textContent="Escolher meu cargo";b.onclick=()=>fundo.classList.remove("on");}
   document.querySelectorAll("[data-aba]").forEach(x=>x.onclick=()=>abrir(x.dataset.aba));
   fundo.classList.add("on");fundo.scrollTop=0;
 }
-function ligarAmostras(){document.querySelectorAll("[data-am]").forEach(b=>b.onclick=()=>abrir(b.dataset.am,b.dataset.link||"",b.dataset.grupo||""));}
+document.querySelectorAll("[data-am]").forEach(b=>b.addEventListener("click",e=>{e.preventDefault();abrir(b.dataset.am,b.dataset.grupo||"",b.dataset.link||"");}));
 document.querySelectorAll("[data-fechar]").forEach(b=>b.onclick=()=>fundo.classList.remove("on"));
 fundo.addEventListener("click",e=>{if(e.target===fundo)fundo.classList.remove("on");});
-desenhar();
-function alvo(){const h=location.hash.slice(1);if(!h.startsWith("cargo-"))return;const el=document.getElementById(h);if(!el)return;document.querySelectorAll(".card.alvo").forEach(x=>x.classList.remove("alvo"));el.classList.add("alvo");el.scrollIntoView({behavior:"smooth",block:"center"});}
-window.addEventListener("hashchange",alvo);setTimeout(alvo,300);
-// download da amostra
-let DL=null;(async()=>{try{if(window.claude&&claude.use)DL=await claude.use("downloads");}catch(_){}})();
-document.querySelectorAll("[data-baixar-amostra]").forEach(b=>b.onclick=async e=>{
-  const arq=b.dataset.pdf||b.getAttribute("href"); const nome=b.dataset.nome||arq.split("/").pop();
-  if(!DL)return; e.preventDefault(); const t=b.textContent; b.textContent="Preparando…";
-  try{const r=await fetch(arq);const blob=await r.blob();await DL.save({filename:nome,data:blob});}
-  catch(err){ if(!(err&&err.code==="declined")) location.href=arq; }
-  finally{b.textContent=t;}
-});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")fundo.classList.remove("on");});
 </script>
 </body>
-</html>
