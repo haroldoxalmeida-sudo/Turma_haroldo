@@ -209,7 +209,28 @@ footer .btn{margin-top:14px}
 .hero-num div{background:rgba(255,255,255,.1);border-radius:12px;padding:14px}
 .hero-num b{display:block;font-size:30px;color:var(--ouro);line-height:1.1}
 .hero-num span{font-size:13px;opacity:.9}
-@media(max-width:780px){.hero-num{display:none}}
+.hero-ex{position:relative;cursor:pointer}
+.hero-ex img{display:block;width:100%;border-radius:10px;box-shadow:0 20px 44px rgba(0,0,0,.4);max-height:470px;object-fit:cover;object-position:top}
+.hero-ex .rot{position:absolute;left:12px;top:12px;background:var(--ouro);color:#1d1600;font-size:12px;font-weight:800;padding:5px 10px;border-radius:6px}
+.hero-ex .ver{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);background:var(--azul);color:#fff;font-size:14px;font-weight:700;padding:9px 15px;border-radius:99px;white-space:nowrap;box-shadow:0 6px 16px rgba(0,0,0,.3)}
+.ex-mobile{display:none}
+.nota-bar{display:flex;height:46px;border-radius:12px;overflow:hidden;font-size:13px;font-weight:700;margin:6px 0 10px}
+.nota-bar div{display:flex;align-items:center;justify-content:center;color:#fff;text-align:center;line-height:1.1;padding:0 4px}
+.legenda{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:6px 18px;font-size:14px;margin:0;padding:0;list-style:none}
+.legenda li{display:flex;align-items:center;gap:8px}
+.legenda i{flex:none;width:12px;height:12px;border-radius:3px}
+.legenda b{margin-left:auto}
+.destaque-nota{background:#fff7dd;border:1px solid #f1d27a;border-radius:14px;padding:14px 16px;margin-top:14px;font-size:15px}
+.cai{list-style:none;margin:0 0 14px;padding:0;border:1px solid var(--linha);border-radius:12px;overflow:hidden;font-size:14px}
+.cai li{display:flex;justify-content:space-between;gap:10px;padding:8px 12px;border-bottom:1px solid var(--linha)}
+.cai li:last-child{border:0}
+.cai li.top{background:#fff7dd;font-weight:700}
+.cai li span:last-child{color:var(--suave);white-space:nowrap}
+.cai li.top span:last-child{color:#7a5600}
+.cai-tit{font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--suave);margin:2px 0 6px}
+.tag.ouro{background:#fff1c7;color:#7a5600}
+.aviso-ex{font-size:13px;background:#fff8e1;color:#6b5200;padding:10px 14px;border-bottom:1px solid #f1d27a}
+@media(max-width:780px){.nota-bar{font-size:11px}.hero-ex img{max-height:340px}}
 </style>
 </head>
 <body>
@@ -222,7 +243,7 @@ footer .btn{margin-top:14px}
 <header class="hero"><div class="wrap hero-grid">
   <div>
     <span class="selo">Edital nº 01/2026 · Educação · Instituto Selecon</span>
-    <h1>Material para o Concurso da Educação de <span>Barra do Garças/MT</span>, feito em cima do edital do seu cargo</h1>
+    <h1>Concurso da Educação de <span>Barra do Garças/MT</span>: estude pelo que a Selecon vai cobrar no seu cargo</h1>
     <p class="lead">Questões comentadas em formato de mini aula, com mapa mental, lei seca e explicação de cada alternativa, no formato da Selecon.</p>
     <ul class="fatos">
       <li><b>387</b> vagas + cadastro de reserva</li>
@@ -237,11 +258,10 @@ footer .btn{margin-top:14px}
       <div><b id="dInsc">--</b><span>dias para o fim das inscrições</span></div>
     </div>
   </div>
-  <div class="hero-num">
-    <div><b>50</b><span>questões de 4 alternativas</span></div>
-    <div><b>40</b><span>dos 70 pontos vêm dos Específicos (peso 2)</span></div>
-    <div><b>172</b><span>vagas para Professor de Anos Iniciais</span></div>
-    <div><b>82</b><span>vagas para Professor de Educação Infantil</span></div>
+  <div class="hero-ex" data-ex>
+    <img src="amostras/exemplo-aux-c2-1.jpg" alt="Exemplo real de questão comentada sobre a LDB">
+    <span class="rot">Exemplo real de comentário</span>
+    <span class="ver">👀 Ver o comentário completo</span>
   </div>
 </div></header>
 
@@ -261,26 +281,34 @@ footer .btn{margin-top:14px}
   </section>
 
   <section>
-    <h2>Como é a prova</h2>
-    <p class="sub">50 questões de 4 alternativas, valendo 70 pontos. Os Conhecimentos Específicos têm peso 2: é onde está mais da metade da sua nota.</p>
-    <table class="prova">
-      <thead><tr><th>Disciplina</th><th style="text-align:center">Questões</th><th style="text-align:center">Pontos</th></tr></thead>
-      <tbody>
-        <tr><td>Língua Portuguesa</td><td class="n">10</td><td class="n">10</td></tr>
-        <tr><td>Raciocínio Lógico e Matemático</td><td class="n">10</td><td class="n">10</td></tr>
-        <tr><td>História de Barra do Garças/MT</td><td class="n">5</td><td class="n">5</td></tr>
-        <tr><td>Legislação</td><td class="n">5</td><td class="n">5</td></tr>
-        <tr class="peso"><td>Conhecimentos (Pedagógicos e) Específicos do cargo</td><td class="n">20</td><td class="n">40</td></tr>
-      </tbody>
-    </table>
-    <p class="nota-lista">Para ser habilitado: no mínimo 35 pontos e não zerar nenhuma área. Os professores também fazem redação dissertativo-argumentativa (nota mínima 6,0) e análise de títulos.</p>
+    <h2>Onde está a sua nota</h2>
+    <p class="sub">50 questões de 4 alternativas, valendo 70 pontos. Veja de onde vêm os pontos:</p>
+    <div class="nota-bar">
+      <div style="flex:40;background:#0f2a5f">Específicos · 40 pts</div>
+      <div style="flex:10;background:#1d4596">Port. 10</div>
+      <div style="flex:10;background:#3a6cc4">RLM 10</div>
+      <div style="flex:5;background:#b26b00">Hist. 5</div>
+      <div style="flex:5;background:#7a8aa8">Leg. 5</div>
+    </div>
+    <ul class="legenda">
+      <li><i style="background:#0f2a5f"></i>Conhecimentos (Pedagógicos e) Específicos<b>20 questões · peso 2</b></li>
+      <li><i style="background:#1d4596"></i>Língua Portuguesa<b>10 questões</b></li>
+      <li><i style="background:#3a6cc4"></i>Raciocínio Lógico e Matemático<b>10 questões</b></li>
+      <li><i style="background:#b26b00"></i>História de Barra do Garças/MT<b>5 questões</b></li>
+      <li><i style="background:#7a8aa8"></i>Legislação<b>5 questões</b></li>
+    </ul>
+    <div class="destaque-nota">📌 <b>Os Específicos valem 40 dos 70 pontos (57% da nota).</b> Por isso o material começa por eles. Para ser habilitado: no mínimo 35 pontos e não zerar nenhuma área. Os professores também fazem redação (nota mínima 6,0) e análise de títulos.</div>
   </section>
 
   <section>
-    <div class="dentro" style="grid-template-columns:1fr">
+    <div class="dentro">
+      <div class="dentro-img" data-ex>
+        <img src="amostras/exemplo-aux-c2-2.jpg" alt="Exemplo real: mapa mental e resolução passo a passo" loading="lazy">
+        <span class="ver">Ver o exemplo completo</span>
+      </div>
       <div>
         <h2>Como é o material por dentro</h2>
-        <p class="sub">Cada questão vira uma pequena aula.</p>
+        <p class="sub">Cada questão vira uma pequena aula. As imagens são de um material de Educação já pronto (LDB), para você ver o padrão.</p>
         <ul class="itens">
           <li><span class="num">1</span><div><b>Mini aula antes da resposta</b><p>Explica o conceito para você aprender, não só decorar.</p></div></li>
           <li><span class="num">2</span><div><b>Mapa mental e esquema visual</b><p>Para revisar rápido nos dias antes da prova.</p></div></li>
@@ -352,6 +380,7 @@ footer .btn{margin-top:14px}
 
 <div class="fundo" id="fundo"><div class="folha">
   <div class="folha-topo"><b id="amTitulo">Amostra do material</b><button class="fechar" data-fechar>Fechar ✕</button></div>
+  <div class="aviso-ex oculto" id="avisoEx">Exemplo do padrão de comentário Haroldo Concurso (questões de LDB de outro material). O material de Barra do Garças segue o mesmo padrão, com o conteúdo do seu edital.</div>
   <div class="paginas" id="paginas"></div>
   <div class="folha-pe"><a class="btn btn-leve" id="amBaixar" download>⬇ Baixar PDF</a><a class="btn btn-comprar" id="amComprar">🛒 Quero o material</a></div>
 </div></div>
@@ -363,9 +392,9 @@ footer .btn{margin-top:14px}
    amostra: { pdf:"amostras/arquivo.pdf", imgs:["amostras/p1.jpg", ...] } (opcional). */
 const CARGOS = [
   { grupo:"Nível superior · Professores", nome:"Professor de Educação Infantil", vagas:"82", salario:"R$ 5.771,96", carga:"30h",
-    obs:"Inclui as vagas dos distritos de Indianópolis e Vale dos Sonhos. Tem redação e títulos.", eduzz:"", inclui:[], amostra:null },
+    obs:"Inclui as vagas dos distritos de Indianópolis e Vale dos Sonhos.", eduzz:"", inclui:[], amostra:null },
   { grupo:"Nível superior · Professores", nome:"Professor de Anos Iniciais", vagas:"172", salario:"R$ 5.771,96", carga:"30h",
-    obs:"Inclui as vagas dos distritos de Indianópolis e Vale dos Sonhos. Tem redação e títulos.", eduzz:"", inclui:[], amostra:null },
+    obs:"Inclui as vagas dos distritos de Indianópolis e Vale dos Sonhos.", eduzz:"", inclui:[], amostra:null },
   { grupo:"Nível médio · Apoio", nome:"Profissional de Apoio à Educação Infantil", vagas:"58", salario:"R$ 2.100,00", carga:"30h",
     obs:"", eduzz:"", inclui:[], amostra:null },
   { grupo:"Nível médio · Apoio", nome:"Profissional de Apoio à Inclusão Escolar", vagas:"75", salario:"R$ 2.800,00", carga:"40h",
@@ -387,16 +416,21 @@ const icone=n=>{n=n.toLowerCase();return n.includes("inclusão")?"🤝":n.includ
   const i=Math.round((FIM_INSC-h)/864e5),el=document.getElementById("dInsc");
   if(i>0)el.textContent=i;else if(i===0)el.textContent="HOJE";else el.parentElement.remove();})();
 
+const CAI_PROF=[["Conhecimentos Pedagógicos e Específicos","20 questões · peso 2"],["Língua Portuguesa","10 questões"],["Raciocínio Lógico e Matemático","10 questões"],["História de Barra do Garças/MT","5 questões"],["Legislação","5 questões"],["Redação (eliminatória)","nota mínima 6,0"]];
+const CAI_MEDIO=[["Conhecimentos Específicos do cargo","20 questões · peso 2"],["Língua Portuguesa","10 questões"],["Raciocínio Lógico e Matemático","10 questões"],["História de Barra do Garças/MT","5 questões"],["Legislação","5 questões"]];
 function cartao(c,k){
   const pronto=!!c.eduzz;
-  const tags=`${pronto?'<span class="tag ok">✓ Disponível para compra</span>':''}<span class="tag">${esc(c.carga)}</span>`;
-  const inc=c.inclui&&c.inclui.length?`<ul class="inclui">${c.inclui.map(i=>`<li>${esc(i)}</li>`).join("")}</ul>`:"";
-  const am=c.amostra?`<div class="dupla"><button class="btn btn-leve" data-am="${k}">Ver amostra</button><a class="btn btn-leve" href="${esc(c.amostra.pdf)}" download>⬇ PDF</a></div>`:"";
+  const tags=`${pronto?'<span class="tag ok">✓ Disponível para compra</span>':''}<span class="tag ouro">★ Inclui História de Barra do Garças</span>`;
+  const cai=(c.nome.startsWith("Professor")?CAI_PROF:CAI_MEDIO);
+  const caiHtml=`<div class="cai-tit">O que cai na sua prova</div><ul class="cai">${cai.map((x,i)=>`<li class="${i===0?"top":""}"><span>${esc(x[0])}</span><span>${esc(x[1])}</span></li>`).join("")}</ul>`;
+  const inc=c.inclui&&c.inclui.length?`<div class="cai-tit">O que vem no material</div><ul class="inclui">${c.inclui.map(i=>`<li>${esc(i)}</li>`).join("")}</ul>`:"";
+  const am=c.amostra?`<div class="dupla"><button class="btn btn-leve" data-am="${k}">Ver amostra</button><a class="btn btn-leve" href="${esc(c.amostra.pdf)}" download>⬇ PDF</a></div>`:`<button class="btn btn-leve" data-ex>👀 Ver exemplo de comentário</button>`;
   const acao=pronto?`<a class="btn btn-comprar" href="${esc(c.eduzz)}">🛒 Comprar</a>`:`<a class="btn btn-wa" href="${WA(c.nome)}">💬 Pedir no WhatsApp</a>`;
   return `<div class="card" id="${slug(c.nome)}">
-    <div class="card-top"><div class="ico">${icone(c.nome)}</div><div><h4>${esc(c.nome)}</h4><div class="tags">${tags}</div></div></div>
-    <div class="dados"><div class="dado"><span>Salário inicial</span><b>${esc(c.salario)}</b></div><div class="dado"><span>Vagas</span><b>${esc(c.vagas)}</b></div></div>
-    ${c.obs?`<p class="obs">${esc(c.obs)}</p>`:""}${inc}
+    <div class="card-top"><div class="ico">${icone(c.nome)}</div><div><h4>${esc(c.nome)}</h4></div></div>
+    <div class="tags" style="margin:-2px 0 10px">${tags}</div>
+    <div class="dados"><div class="dado"><span>Salário inicial</span><b>${esc(c.salario)}</b></div><div class="dado"><span>Vagas · carga</span><b>${esc(c.vagas)} · ${esc(c.carga)}</b></div></div>
+    ${c.obs?`<p class="obs">${esc(c.obs)}</p>`:""}${inc}${caiHtml}
     <div class="acoes">${acao}${am}</div></div>`;
 }
 const grupos=[...new Set(CARGOS.map(c=>c.grupo))];
@@ -414,7 +448,7 @@ window.addEventListener("hashchange",alvo);setTimeout(alvo,300);
 
 // amostra
 const fundo=document.getElementById("fundo");
-function abrir(k){const c=CARGOS[k];
+function abrir(k){const c=CARGOS[k];document.getElementById("avisoEx").classList.add("oculto");document.getElementById("amBaixar").classList.remove("oculto");document.querySelector(".folha-pe").style.gridTemplateColumns="";document.getElementById("amComprar").onclick=null;
   document.getElementById("amTitulo").textContent="Amostra · "+c.nome;
   document.getElementById("paginas").innerHTML=c.amostra.imgs.map(s=>`<div class="pg"><img src="${esc(s)}" alt="Página de amostra" loading="lazy"></div>`).join("");
   document.getElementById("amBaixar").href=c.amostra.pdf;
@@ -422,7 +456,17 @@ function abrir(k){const c=CARGOS[k];
   if(c.eduzz){b.className="btn btn-comprar";b.href=c.eduzz;b.textContent="🛒 Quero o material";}
   else{b.className="btn btn-wa";b.href=WA(c.nome);b.textContent="💬 Pedir no WhatsApp";}
   fundo.classList.add("on");fundo.scrollTop=0;}
+const EXEMPLO=["amostras/exemplo-aux-c2-1.jpg","amostras/exemplo-aux-c2-2.jpg","amostras/exemplo-aux-c1-1.jpg","amostras/exemplo-aux-c1-2.jpg"];
+function abrirEx(){
+  document.getElementById("amTitulo").textContent="Exemplo de comentário · Haroldo Concurso";
+  document.getElementById("avisoEx").classList.remove("oculto");
+  document.getElementById("paginas").innerHTML=EXEMPLO.map(s=>`<div class="pg"><img src="${s}" alt="Página de exemplo" loading="lazy"></div>`).join("");
+  document.getElementById("amBaixar").classList.add("oculto");
+  const b=document.getElementById("amComprar");b.className="btn btn-comprar";b.href="#cargos";b.textContent="Escolher meu cargo";b.onclick=()=>fundo.classList.remove("on");
+  document.querySelector(".folha-pe").style.gridTemplateColumns="1fr";
+  fundo.classList.add("on");fundo.scrollTop=0;}
 document.querySelectorAll("[data-am]").forEach(b=>b.onclick=()=>abrir(+b.dataset.am));
+document.querySelectorAll("[data-ex]").forEach(b=>b.onclick=abrirEx);
 document.querySelectorAll("[data-fechar]").forEach(b=>b.onclick=()=>fundo.classList.remove("on"));
 fundo.addEventListener("click",e=>{if(e.target===fundo)fundo.classList.remove("on");});
 document.addEventListener("keydown",e=>{if(e.key==="Escape")fundo.classList.remove("on");});
