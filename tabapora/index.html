@@ -406,7 +406,7 @@ const CARGOS = [
   { nivel:"superior", nome:"Fonoaudiólogo", vagas:"1", preco:"", eduzz:"https://chk.eduzz.com/40QRPJJP9B", inclui:["Língua Portuguesa: 200 questões comentadas","Conhecimentos Gerais: 300 questões inéditas"] },
   { nivel:"superior", nome:"Médico veterinário", vagas:"CR", preco:"", eduzz:"https://chk.eduzz.com/8017XP1607", inclui:["Língua Portuguesa: 200 questões comentadas","Conhecimentos Gerais: 300 questões inéditas"] },
   { nivel:"superior", nome:"Psicólogo", vagas:"CR", preco:"", eduzz:"https://chk.eduzz.com/R9JX136E0X", inclui:["Língua Portuguesa: 200 questões comentadas","Conhecimentos Gerais: 300 questões inéditas"] },
-  { nivel:"superior", nome:"Analista ambiental", vagas:"2", preco:"", eduzz:"" },
+  { nivel:"superior", nome:"Analista ambiental", vagas:"2", preco:"", eduzz:"https://chk.eduzz.com/E9OGNARKWB", inclui:["Língua Portuguesa: 200 questões comentadas","Conhecimentos Gerais: 300 questões inéditas"] },
 ];
 const FUND_CARGOS = [
   ["Auxiliar administrativo","6"],["Auxiliar de saneamento","6"],["Cozinheira","1"],["Eletricista de manutenção","1"],
@@ -468,6 +468,7 @@ function linha(c){
 const DISP=CARGOS.filter(c=>c.eduzz), OUTROS=CARGOS.filter(c=>!c.eduzz);
 document.getElementById("listaDisp").innerHTML=DISP.map(cartao).join("");
 document.getElementById("listaOutros").innerHTML=OUTROS.map(linha).join("");
+if(!OUTROS.length){document.getElementById("blocoOutros").classList.add("oculto");document.querySelectorAll("details.faq").forEach(d=>{if(d.querySelector("summary").textContent.includes("sob pedido"))d.remove();});}
 
 // busca
 document.getElementById("busca").addEventListener("input",e=>{
