@@ -532,3 +532,15 @@ button.tchip{cursor:pointer;border-color:var(--gold)}button.tchip b{color:var(--
 .nav button[data-nav] span{background:var(--navy2)}
 .nav button.on span{background:var(--gold);box-shadow:none}
 .atalho.a1{background:#E9EEF8}.atalho.a2{background:#FBEDEA}
+/* ---- v28: itens de estudo mais limpos ---- */
+.item{border-color:#E6EAF1;border-left:4px solid var(--gold);padding:11px 12px}
+.item.c-aula{border-left-color:#2F5DA8}.item.c-questoes{border-left-color:var(--gold)}.item.c-flashcards{border-left-color:#7B5BC2}.item.c-simulado{border-left-color:#C2453A}
+.item.feito{background:#fff;border-color:#E6EAF1;border-left-color:var(--green)}
+.item.feito .inm{text-decoration:none;color:var(--grey)}
+.item.feito .mb .dl.gold{background:#fff;color:var(--navy);border:1px solid var(--line)}
+.icat{display:flex;align-items:center;gap:5px;font-size:11.5px;font-weight:600;color:var(--grey);text-transform:none}
+.iic{font-size:13px}
+.ifeito{margin-left:auto;font-style:normal;font-size:10.5px;font-weight:700;color:var(--green);background:var(--greenl);border-radius:20px;padding:1px 8px}
+.inm{font-size:14px;font-weight:600;color:var(--navy);line-height:1.35;margin-top:2px}
+.extra{background:#F5F2FC;margin-left:40px}
+.icat{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

@@ -331,9 +331,10 @@ const Aluno = {
   // --- componentes
   item(i, mapa) {
     const [ic, nome] = CAT[i.categoria] || CAT.extra, feito = this.d.feitos.has(i.id);
-    return `<div class="item ${feito ? 'feito' : ''}">
-      <button class="chk" data-feito="${i.id}" aria-label="Marcar como concluído">${feito ? '✓' : ''}</button>
-      <div class="itx"><div class="icat">${ic} ${nome}</div><div class="inm">${esc(i.titulo)}</div></div>
+    const t = String(i.titulo || ''), k = t.indexOf(': '), pre = k > 0 && k < 32 ? t.slice(0, k) : '', tit = pre ? t.slice(k + 2) : t;
+    return `<div class="item c-${i.categoria} ${feito ? 'feito' : ''}">
+      <button class="chk" data-feito="${i.id}" aria-label="${feito ? 'Desmarcar' : 'Marcar como concluído'}">${feito ? '✓' : ''}</button>
+      <div class="itx"><div class="icat"><span class="iic">${ic}</span>${esc(pre && !/^Aula Completa/i.test(pre) ? pre : nome)}</div><div class="inm">${esc(tit)}</div></div>
       <div class="mb">${!i.storage_path && (i.categoria === 'questoes' || i.categoria === 'flashcards' || i.categoria === 'simulado')
         ? `<button class="dl gold" data-jogo="${i.categoria}" data-sem="${i.semana_id}" data-mat="${i.id}">${i.categoria === 'questoes' ? 'Resolver' : i.categoria === 'simulado' ? 'Fazer simulado' : 'Praticar'}</button>`
         : !i.storage_path ? `<button class="dl gold" data-aula="${i.id}" data-t="${esc(i.titulo)}" data-n="${esc(nomeArq(i))}">Ler aula</button>`
