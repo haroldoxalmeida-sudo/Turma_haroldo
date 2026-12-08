@@ -528,3 +528,7 @@ button.tchip{cursor:pointer;border-color:var(--gold)}button.tchip b{color:var(--
   #aSumX{display:none}
   .rbar{max-width:1068px;margin:0 auto 6px}
 }
+/* ---- v27: paleta A refinada (azul-marinho e dourado) ---- */
+.nav button[data-nav] span{background:var(--navy2)}
+.nav button.on span{background:var(--gold);box-shadow:none}
+.atalho.a1{background:#E9EEF8}.atalho.a2{background:#FBEDEA}
