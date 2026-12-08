@@ -1186,23 +1186,36 @@ const Flash = {
     const vistos = this.cards.filter(c => this.rev.has(c.id)).length;
     $('jCorpo').innerHTML = `<div class="qstart"><div class="ring" style="--p:${this.cards.length ? Math.round(vistos / this.cards.length * 100) : 0}"><span>${vistos}/${this.cards.length}</span></div>
       <h3>${dev.length ? dev.length + ' card' + (dev.length > 1 ? 's' : '') + ' para hoje' : 'Tudo revisado por hoje! ✅'}</h3>
+      <div class="qstats"><div><b>${this.cards.length - vistos}</b><span>novos</span></div><div class="no"><b>${dev.length - (this.cards.length - vistos)}</b><span>para revisar</span></div><div class="ok"><b>${this.cards.filter(c => (this.rev.get(c.id)?.caixa ?? -1) >= 2).length}</b><span>dominados</span></div></div>
       <p class="wd">Leia a pergunta, tente lembrar e vire o card. Marque <b>Sabia</b> ou <b>Revisar</b>: os que você marcar para revisar voltam antes.</p>
       ${dev.length ? '<button class="btn" id="fIni">Começar</button>' : ''}<button class="btn sec2" id="fTodos">Praticar todos os ${this.cards.length}</button></div>`;
     if ($('fIni')) $('fIni').onclick = () => this.sessao(dev);
     $('fTodos').onclick = () => this.sessao([...this.cards]);
   },
-  sessao(lista) { this.fila = lista; this.feitos = 0; this.revisar = 0; this.mostrar() },
+  sessao(lista) {
+    this.fila = lista; this.feitos = 0; this.revisar = 0; this.total = lista.length;
+    document.onkeydown = e => {
+      if ($('jogo').classList.contains('hidden') || !$('fCard')) { document.onkeydown = null; return }
+      if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); $('fCard').click() }
+      else if (!$('fBtns').classList.contains('hidden') && (e.key === '1' || e.key === 'ArrowLeft')) $('fRev').click()
+      else if (!$('fBtns').classList.contains('hidden') && (e.key === '2' || e.key === 'ArrowRight')) $('fSab').click();
+    };
+    this.mostrar();
+  },
   mostrar() {
     const c = this.fila[0]; if (!c) return this.fim();
     const t = FTIPO[c.tipo], cor = t ? t[1] : 'var(--gold)';
-    $('jCorpo').innerHTML = `<div class="qmeta">Restam ${this.fila.length} · ✅ ${this.feitos} · 🔁 ${this.revisar}</div>
-      <div class="fc2" id="fCard"><div class="ffr2">${t ? `<span class="ftag" style="background:${cor}">${t[0]}</span>` : '<span class="ftag" style="background:var(--gold)">PERGUNTA</span>'}
-        <div class="fq"><span>${limpaCard(c.frente)}</span></div><em>Toque para ver a resposta</em></div>
+    const ant = this.rev.get(c.id), cx = Math.min((ant?.caixa ?? -1) + 1, INTERVALOS.length - 1), dd = INTERVALOS[cx];
+    const pct = Math.round(this.feitos / Math.max(1, this.total) * 100);
+    $('jCorpo').innerHTML = `<div class="qbar"><div style="width:${pct}%"></div></div>
+      <div class="fmeta"><span>${this.feitos} de ${this.total} dominados nesta sessão</span><span>${this.revisar ? `🔁 ${this.revisar} para rever` : ''}</span></div>
+      <div class="fdeck ${this.fila.length > 1 ? 'mais' : ''}"><div class="fc2" id="fCard"><div class="ffr2">${t ? `<span class="ftag" style="background:${cor}">${t[0]}</span>` : '<span class="ftag" style="background:var(--gold)">PERGUNTA</span>'}
+        <div class="fq"><span>${limpaCard(c.frente)}</span></div><em>👆 Toque para ver a resposta<span class="so-tecla"> · ou aperte espaço</span></em></div>
         <div class="fbk2 hidden" style="border-color:${cor}"><div class="fvt" style="background:${cor}">RESPOSTA</div>
         <div class="fv" style="--fc:${cor}">${limpaCard(c.verso)}</div>
-        ${c.fonte || c.dica ? `<div class="fft">${c.fonte ? `<span class="fsrc">📌 ${esc(c.fonte)}</span>` : ''}${c.dica ? `<div class="fdica">🧠 <b>Gancho:</b> ${esc(c.dica)}</div>` : ''}</div>` : ''}</div></div>
-      <div class="fbtns hidden" id="fBtns"><button class="btn rv" id="fRev">🔁 Revisar</button><button class="btn sb" id="fSab">✅ Sabia</button></div>`;
-    $('fCard').onclick = () => { $('fCard').querySelector('.fbk2').classList.remove('hidden'); $('fCard').querySelector('em').classList.add('hidden'); $('fBtns').classList.remove('hidden') };
+        ${c.fonte || c.dica ? `<div class="fft">${c.fonte ? `<span class="fsrc">📌 ${esc(c.fonte)}</span>` : ''}${c.dica ? `<div class="fdica">🧠 <b>Gancho:</b> ${esc(c.dica)}</div>` : ''}</div>` : ''}</div></div></div>
+      <div class="fbtns hidden" id="fBtns"><button class="btn rv" id="fRev">🔁 Revisar<small>volta ainda hoje</small></button><button class="btn sb" id="fSab">✅ Sabia<small>volta em ${dd} dia${dd > 1 ? 's' : ''}</small></button></div>`;
+    $('fCard').onclick = () => { $('fCard').classList.add('aberto'); $('fCard').querySelector('.fbk2').classList.remove('hidden'); $('fCard').querySelector('em').classList.add('hidden'); $('fBtns').classList.remove('hidden') };
     $('fRev').onclick = () => this.marcar(c, false);
     $('fSab').onclick = () => this.marcar(c, true);
   },

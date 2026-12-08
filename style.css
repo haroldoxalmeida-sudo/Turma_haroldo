@@ -577,3 +577,19 @@ button.tchip{cursor:pointer;border-color:var(--gold)}button.tchip b{color:var(--
 .qtags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
 .qassunto{margin:0}
 .qreal{margin:0;padding:4px 11px;font-size:12px;border-radius:20px}
+/* ---- v30: flashcards ---- */
+.fmeta{display:flex;justify-content:space-between;font-size:12px;color:var(--grey);margin:-2px 0 12px}
+.fdeck{position:relative;padding-bottom:6px}
+.fdeck.mais::before,.fdeck.mais::after{content:'';position:absolute;left:14px;right:14px;bottom:0;height:20px;border-radius:0 0 16px 16px;background:#D8DEE9;z-index:0}
+.fdeck.mais::after{left:7px;right:7px;bottom:3px;background:#C3CBDA}
+.fdeck .fc2{position:relative;z-index:1;margin:0}
+.ffr2{min-height:250px;display:flex;flex-direction:column;justify-content:center;box-shadow:0 8px 22px rgba(20,36,63,.22)}
+.fc2.aberto .ffr2{min-height:0}
+.ffr2 em span.so-tecla{display:none}
+@media(hover:hover){.ffr2 em span.so-tecla{display:inline}}
+.fbk2:not(.hidden){animation:fsobe .28s ease-out}
+@keyframes fsobe{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+.fbtns{position:sticky;bottom:-16px;margin:14px -16px -16px;padding:10px 16px 16px;background:linear-gradient(transparent,var(--bg) 30%)}
+.fbtns .btn{display:flex;flex-direction:column;align-items:center;gap:1px;padding:11px 8px;font-size:15px}
+.fbtns .btn small{font-size:11px;font-weight:500;opacity:.75}
+.fbtns .btn.rv{border:1.5px solid #F1C9C5}.fbtns .btn.sb{border:1.5px solid #BFE3CF}
