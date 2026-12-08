@@ -389,7 +389,7 @@ const Aluno = {
   // --- cronograma pessoal: encaixa os dias da trilha (4h cada) na rotina do aluno
   nomeDia(s, d) {
     const its = s.itens.filter(i => i.dia === d), plano = (s.plano && s.plano[d]) || [];
-    const discs = [...new Set([...plano, ...its.map(i => i.disciplina || 'Geral')])];
+    const discs = plano.length ? plano : [...new Set(its.map(i => i.disciplina || 'Geral'))];
     return discs.length ? discs.join(' + ') : (DIA_NOME[d] || 'Em preparação');
   },
   fila() {
