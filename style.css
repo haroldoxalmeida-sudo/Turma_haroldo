@@ -544,3 +544,36 @@ button.tchip{cursor:pointer;border-color:var(--gold)}button.tchip b{color:var(--
 .inm{font-size:14px;font-weight:600;color:var(--navy);line-height:1.35;margin-top:2px}
 .extra{background:#F5F2FC;margin-left:40px}
 .icat{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* ---- v29: tela de questões ---- */
+.qmeta{display:flex;align-items:baseline;gap:5px;font-size:13px;margin:4px 0 6px}
+.qmeta b{color:var(--navy);font-size:15px}.qmeta span{color:var(--grey)}
+.qtag{margin-left:auto;font-style:normal;font-size:11px;font-weight:700;color:var(--navy);background:var(--goldl);border-radius:20px;padding:2px 9px}
+.qassunto{display:inline-flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:12px;font-weight:600;color:var(--navy2);background:#E9EEF8;border-radius:20px;padding:4px 11px;margin-bottom:12px}
+.qreal{font-weight:700;color:#8A5A00;background:var(--goldl);border-radius:20px;padding:1px 8px;margin:-2px -8px -2px 0}
+.qenun{background:none;border:0;padding:2px 2px 4px;font-size:15.5px;line-height:1.65;color:var(--navy);font-weight:500}
+.qop{align-items:center;gap:12px;padding:11px 12px;transition:border-color .15s,background .15s,opacity .2s}
+.qop:not(:disabled):hover{border-color:var(--gold)}
+.ql{flex-shrink:0;width:30px;height:30px;border-radius:50%;border:1.5px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:13px;color:var(--navy);background:#F6F8FB}
+.qop.certa .ql{background:var(--green);border-color:var(--green);color:#fff}
+.qop.errada .ql{background:var(--red);border-color:var(--red);color:#fff}
+.qop.apaga{opacity:.55}
+.qres{display:flex;align-items:center;gap:12px;font-size:15px}
+.qres>span{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:17px;color:#fff;flex-shrink:0}
+.qres.ok>span{background:var(--green)}.qres.no>span{background:var(--red)}
+.qres small{display:block;font-weight:400;font-size:12.5px;color:var(--ink);opacity:.8;margin-top:1px}
+.qcom{border-radius:14px;border:1px solid var(--line);border-top:4px solid var(--gold);padding:14px 15px}
+.qbox{border-radius:12px;padding:10px 12px;margin:10px 0;font-size:13.5px;line-height:1.55}
+.qbt{font-size:11px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;margin-bottom:3px}
+.qbox.cobra{background:#EEF3FB;border:1px solid #D3DEF2}.qbox.cobra .qbt{color:#2F5DA8}
+.qbox.arm{background:var(--redl);border:1px solid #F1C9C5}.qbox.arm .qbt{color:var(--red)}
+.qgab{margin-top:12px;padding-top:10px;border-top:1px dashed var(--line);font-weight:700;color:var(--navy)}
+.qprox{position:sticky;bottom:-16px;margin:12px -16px -16px;padding:10px 16px 16px;background:linear-gradient(transparent,var(--bg) 30%)}
+.qprox .btn{margin:0;box-shadow:0 4px 14px rgba(20,36,63,.18)}
+.qstats{display:flex;gap:8px;justify-content:center;margin:10px 0 4px}
+.qstats div{background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px 14px;min-width:84px}
+.qstats b{display:block;font-size:19px;color:var(--navy)}.qstats span{font-size:11px;color:var(--grey)}
+.qstats .ok b{color:var(--green)}.qstats .no b{color:var(--red)}
+.jogo.noite .qenun{color:#E3E8F2}
+.qtags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.qassunto{margin:0}
+.qreal{margin:0;padding:4px 11px;font-size:12px;border-radius:20px}

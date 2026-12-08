@@ -996,7 +996,7 @@ const Quiz = {
     const tot = this.todas.length, resp = this.todas.filter(x => this.resp.has(x.id)), ac = resp.filter(x => this.resp.get(x.id).acertou).length;
     const erradas = resp.length - ac, pend = this.todas.findIndex(x => !this.resp.has(x.id));
     $('jCorpo').innerHTML = `<div class="qstart"><div class="ring" style="--p:${tot ? Math.round(resp.length / tot * 100) : 0}"><span>${resp.length}/${tot}</span></div>
-      <h3>${tot} questões comentadas</h3><p class="wd">${resp.length ? `Você já respondeu ${resp.length} · acertou ${ac} (${Math.round(ac / resp.length * 100)}%)` : 'Responda e veja na hora o comentário de cada questão.'}</p>
+      <h3>${tot} questões comentadas</h3>${resp.length ? `<div class="qstats"><div><b>${resp.length}</b><span>respondidas</span></div><div class="ok"><b>${ac}</b><span>acertos</span></div><div class="no"><b>${erradas}</b><span>erros</span></div></div>` : ''}<p class="wd">${resp.length ? `Você já respondeu ${resp.length} · acertou ${ac} (${Math.round(ac / resp.length * 100)}%)` : 'Responda e veja na hora o comentário de cada questão.'}</p>
       ${pend >= 0 ? `<button class="btn" id="qCont">${resp.length ? 'Continuar de onde parei' : 'Começar'}</button>` : ''}
       ${erradas ? `<button class="btn sec2" id="qErr">Refazer só as que errei (${erradas})</button>` : ''}
       ${resp.length ? `<button class="btn sec2" id="qTudo">Recomeçar do início</button>` : ''}</div>`;
@@ -1008,28 +1008,28 @@ const Quiz = {
     this.i = i; const q = this.fila[i]; if (!q) return this.fim();
     const ops = q.tipo === 'ce' ? [['C', 'Certo'], ['E', 'Errado']] : (q.alternativas || []).map((t, k) => ['ABCDE'[k], t]);
     $('jCorpo').innerHTML = `<div class="qbar"><div style="width:${Math.round(i / this.fila.length * 100)}%"></div></div>
-      <div class="qmeta">Questão ${i + 1} de ${this.fila.length}${q.assunto ? ' · ' + esc(q.assunto) : ''}${q.tipo === 'ce' ? ' · <b>Certo ou Errado</b>' : ''}</div>
+      <div class="qmeta"><b>Questão ${i + 1}</b><span>de ${this.fila.length}</span>${q.tipo === 'ce' ? '<em class="qtag">Certo ou Errado</em>' : ''}</div>${q.assunto ? `<div class="qtags"><span class="qassunto">${esc(q.assunto.split(' · Real: ')[0])}</span>${q.assunto.includes(' · Real: ') ? `<span class="qreal">⭐ Questão real · ${esc(q.assunto.split(' · Real: ')[1])}</span>` : ''}</div>` : ''}
       ${q.texto_base ? `<details class="qtexto" ${i === 0 || this.fila[i - 1]?.texto_base !== q.texto_base ? 'open' : ''}><summary>📄 Leia o texto</summary><div>${q.texto_base.startsWith('<svg') ? q.texto_base : esc(q.texto_base)}</div></details>` : ''}
       <div class="qenun">${esc(q.enunciado)}</div>
-      <div class="qops ${q.tipo === 'ce' ? 'ce' : ''}">${ops.map(([L, t]) => `<button class="qop" data-op="${L}"><b>${q.tipo === 'ce' ? '' : L + ')'}</b> <span>${esc(t)}</span></button>`).join('')}</div>
+      <div class="qops ${q.tipo === 'ce' ? 'ce' : ''}">${ops.map(([L, t]) => `<button class="qop" data-op="${L}">${q.tipo === 'ce' ? '' : `<b class="ql">${L}</b>`}<span>${esc(t)}</span></button>`).join('')}</div>
       <div id="qFeed"></div>`;
     $('jCorpo').scrollTop = 0;
     $('jCorpo').querySelectorAll('.qop').forEach(b => b.onclick = () => this.responder(q, b.dataset.op));
   },
   async responder(q, op) {
     const ok = op === q.gabarito;
-    $('jCorpo').querySelectorAll('.qop').forEach(b => { b.disabled = true; if (b.dataset.op === q.gabarito) b.classList.add('certa'); else if (b.dataset.op === op) b.classList.add('errada') });
+    $('jCorpo').querySelectorAll('.qop').forEach(b => { b.disabled = true; if (b.dataset.op === q.gabarito) b.classList.add('certa'); else if (b.dataset.op === op) b.classList.add('errada'); else b.classList.add('apaga') });
     const ant = this.resp.get(q.id);
     const linha = { questao_id: q.id, resposta: op, acertou: ok, tentativas: (ant?.tentativas || 0) + 1, respondido_em: new Date().toISOString() };
     this.resp.set(q.id, linha); Jogo.mudou = true;
     if (usuario) sb.from('respostas').upsert(linha, { onConflict: 'user_id,questao_id' }).then(r => r.error && toast('Erro ao salvar: ' + r.error.message));
     const gab = q.tipo === 'ce' ? (q.gabarito === 'C' ? 'Certo' : 'Errado') : 'letra ' + q.gabarito;
-    $('qFeed').innerHTML = `<div class="qres ${ok ? 'ok' : 'no'}">${ok ? '✅ Você acertou!' : '❌ Não foi dessa vez.'}</div>
+    $('qFeed').innerHTML = `<div class="qres ${ok ? 'ok' : 'no'}"><span>${ok ? '✓' : '✗'}</span><div>${ok ? 'Você acertou!' : 'Não foi dessa vez.'}<small>${ok ? 'Leia o comentário para fixar o porquê.' : `Você marcou ${q.tipo === 'ce' ? (op === 'C' ? 'Certo' : 'Errado') : 'a letra ' + op}. Veja onde está o erro.`}</small></div></div>
       <div class="qcom"><div class="qct">Comentário</div>${limpaHtml(q.comentario)}<div class="qesq"></div>
-      ${q.como_cobra ? (q.como_cobra.startsWith('<b>') ? `<p class="cbx">${limpaHtml(q.como_cobra)}</p>` : `<p><b class="cb">Como a banca cobra:</b> ${limpaHtml(q.como_cobra)}</p>`) : ''}
-      ${q.armadilha ? `<p><b class="ar">Armadilha:</b> ${limpaHtml(q.armadilha)}</p>` : ''}
+      ${q.como_cobra ? `<div class="qbox cobra"><div class="qbt">🎯 ${q.como_cobra.startsWith('<b>') ? 'Ponto de atenção' : 'Como a banca cobra'}</div>${limpaHtml(q.como_cobra.replace(/^<b>[^<]*<\/b>\s*/, ''))}</div>` : ''}
+      ${q.armadilha ? `<div class="qbox arm"><div class="qbt">⚠️ Armadilha</div>${limpaHtml(q.armadilha)}</div>` : ''}
       <p class="qgab">Gabarito: ${gab}</p></div>
-      <button class="btn" id="qProx">${this.i + 1 < this.fila.length ? 'Próxima questão ›' : 'Ver resultado'}</button>`;
+      <div class="qprox"><button class="btn" id="qProx">${this.i + 1 < this.fila.length ? 'Próxima questão ›' : 'Ver resultado'}</button></div>`;
     $('qProx').onclick = () => this.mostrar(this.i + 1);
     esquemaQ(q, $('qFeed').querySelector('.qesq'));
     $('qFeed').scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -1159,8 +1159,8 @@ const Prova = {
       <div class="qops ${q.tipo === 'ce' ? 'ce' : ''}">${ops.map(([L, t]) => `<button class="qop ${L === q.gabarito ? 'certa' : L === marc ? 'errada' : ''}" disabled><b>${q.tipo === 'ce' ? '' : L + ')'}</b> <span>${esc(t)}</span></button>`).join('')}</div>
       <div class="qres ${marc === q.gabarito ? 'ok' : 'no'}">${!marc ? '⬜ Em branco.' : marc === q.gabarito ? '✅ Você acertou.' : '❌ Você marcou ' + (q.tipo === 'ce' ? (marc === 'C' ? 'Certo' : 'Errado') : marc) + '.'}</div>
       <div class="qcom"><div class="qct">Comentário</div>${limpaHtml(q.comentario)}<div class="qesq"></div>
-      ${q.como_cobra ? (q.como_cobra.startsWith('<b>') ? `<p class="cbx">${limpaHtml(q.como_cobra)}</p>` : `<p><b class="cb">Como a banca cobra:</b> ${limpaHtml(q.como_cobra)}</p>`) : ''}
-      ${q.armadilha ? `<p><b class="ar">Armadilha:</b> ${limpaHtml(q.armadilha)}</p>` : ''}
+      ${q.como_cobra ? `<div class="qbox cobra"><div class="qbt">🎯 ${q.como_cobra.startsWith('<b>') ? 'Ponto de atenção' : 'Como a banca cobra'}</div>${limpaHtml(q.como_cobra.replace(/^<b>[^<]*<\/b>\s*/, ''))}</div>` : ''}
+      ${q.armadilha ? `<div class="qbox arm"><div class="qbt">⚠️ Armadilha</div>${limpaHtml(q.armadilha)}</div>` : ''}
       <p class="qgab">Gabarito: ${gab}</p></div>
       <div class="pv-nav"><button class="btn sec2" id="rAnt" ${i ? '' : 'disabled'}>‹ Anterior</button><button class="btn" id="rProx">${i + 1 < n ? 'Próxima ›' : 'Ver resultado'}</button></div>`;
     $('jCorpo').scrollTop = 0;
