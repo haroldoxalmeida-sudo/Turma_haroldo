@@ -543,11 +543,13 @@ const Aluno = {
     let html = `<div class="card edtop"><div class="ring" style="--p:${e.pct}"><span>${e.pct}%</span></div><div style="flex:1"><div class="wt">${esc(e.nome)}</div>
       <div class="wd">${e.ok} de ${e.total} tópicos estudados${e.data_prova && diasAte(e.data_prova) >= 0 ? ` · prova em ${diasAte(e.data_prova)} dias` : ''}</div></div></div>
       <div class="wd" style="margin:0 4px 12px">Os tópicos são marcados sozinhos quando você conclui a semana correspondente. Estudou por conta própria? Toque no tópico para marcar.</div>`;
-    html += e.disc.map(d => {
+    const foco = [...e.disc].filter(d => d.tops.length && d.pct < 100).sort((a, b) => a.pct - b.pct).slice(0, 2);
+    if (foco.length) html += `<div class="foco"><span>🎯</span><div><b>Onde focar agora</b><small>${foco.map(d => `${esc(d.nome)} (${d.pct}%)`).join(' e ')} ${foco.length > 1 ? 'estão' : 'está'} com menos tópicos estudados.</small></div></div>`;
+    html += '<div class="dgrid">' + e.disc.map(d => {
       const aberto = this.abertas[d.id];
-      return `<div class="card disc"><button class="btnhead" data-toggle="${d.id}"><div style="flex:1;text-align:left"><div class="wt" style="font-size:14px">${esc(d.nome)}</div>${this.barra(d.pct, `${d.ok}/${d.tops.length} tópicos · ${d.pct}%`)}</div><span class="seta">${aberto ? '▴' : '▾'}</span></button>
+      return `<div class="card disc" style="--dc:${corDisc(d.nome)}"><button class="btnhead" data-toggle="${d.id}"><div style="flex:1;text-align:left"><div class="wt" style="font-size:14px">${esc(d.nome)}</div>${this.barra(d.pct, `${d.ok}/${d.tops.length} tópicos · ${d.pct}%`)}</div><span class="seta">${aberto ? '▴' : '▾'}</span></button>
         ${aberto ? `<div class="tops">${d.tops.map(t => `<button class="etop ${t.auto || t.manual ? 'ok' : ''} ${t.auto ? 'auto' : ''}" data-topico="${t.id}" ${t.auto ? 'disabled' : ''}><span class="chk sm">${t.auto || t.manual ? '✓' : ''}</span><span>${esc(t.texto)}${t.auto ? ' <em>(pela trilha)</em>' : ''}</span></button>`).join('')}</div>` : ''}</div>`;
-    }).join('');
+    }).join('') + '</div>';
     return html;
   },
 
@@ -557,7 +559,7 @@ const Aluno = {
     const grupos = [...new Set(L.map(l => l.grupo))];
     return `<div class="explica" style="margin-bottom:10px"><b>Lei seca completa do edital</b><br>Na Aula Completa você estuda os artigos de cada assunto. Aqui fica a lei inteira, sempre pelo texto oficial e atualizado.</div>
       <div class="pf"><input id="buscaLei" placeholder="🔎 Buscar lei (ex.: drogas, 11.343, Maria da Penha)" autocomplete="off"></div>
-      ${grupos.map(g => `<div class="lgrupo"><div class="sec">${esc(g)}</div><div class="card">${L.filter(l => l.grupo === g).map(l => `<div class="lei" data-busca="${esc((l.nome + ' ' + (l.numero || '') + ' ' + g).toLowerCase())}">
+      ${grupos.map(g => `<div class="lgrupo"><div class="sec">${esc(g)}</div><div class="card">${L.filter(l => l.grupo === g).map(l => `<div class="lei" data-busca="${esc((l.nome + ' ' + (l.numero || '') + ' ' + g).toLowerCase())}"><span class="lic">⚖️</span>
         <div style="flex:1"><div class="inm">${esc(l.nome)}</div><div class="wd">${esc(l.numero || '')}${l.conferida_em ? ' · conferida em ' + dataLocal(l.conferida_em).toLocaleDateString('pt-BR') : ''}</div></div>
         ${l.url_oficial ? `<a class="dl" href="${esc(l.url_oficial)}" target="_blank" rel="noopener">Ler ↗</a>` : '<span class="tag">em breve</span>'}</div>`).join('')}</div></div>`).join('')}
       <div class="wd" style="text-align:center;margin:10px">Texto oficial do Planalto, sempre na versão atualizada.</div>`;
@@ -566,7 +568,8 @@ const Aluno = {
   tela_conta() {
     const m = this.trilha.mat, d = m.vence_em ? diasAte(m.vence_em) : null;
     const nome = usuario.user_metadata?.nome || '';
-    return `<div class="card"><div class="wt">${esc(nome)}</div><div class="wd">${esc(usuario.email)}</div></div>
+    const ini = (nome || usuario.email).trim().split(/\s+/).slice(0, 2).map(x => x[0]).join('').toUpperCase();
+    return `<div class="card perfil"><div class="avatar">${esc(ini)}</div><div style="flex:1;min-width:0"><div class="wt">${esc(nome || 'Aluno')}</div><div class="wd" style="overflow:hidden;text-overflow:ellipsis">${esc(usuario.email)}</div><span class="tag okk" style="margin-top:6px;display:inline-block">${esc(this.trilha.nome)}</span></div></div>
       <div class="card"><div class="sec" style="margin-top:0">Sua assinatura</div>
         <div class="linha"><span>Trilha</span><b>${esc(this.trilha.nome)}</b></div>
         <div class="linha"><span>Cronograma</span><b>${this.d.crono ? [1, 2, 3, 4, 5, 6, 0].filter(i => this.d.crono.dias.includes(i)).map(i => SEMANA_CURTA[i]).join(', ') + ' · ' + this.hrs(this.d.crono.horas) : 'não montado'} <button class="lnk" data-crono="editar">${this.d.crono ? 'Editar' : 'Montar'}</button></b></div>
