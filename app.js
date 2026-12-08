@@ -206,6 +206,9 @@ const EXTRAS = ['mapa', 'extra'];
 const DIA_NOME = { 6: 'Simulado da semana' };
 const CORES_DISC = { 'Língua Portuguesa': '#2F6FB2', 'Direito Penal': '#B3261E', 'Processo Penal': '#8E3B8E', 'Direito Constitucional': '#1E7A4F', 'Direito Administrativo': '#C97A1F', 'Informática': '#0E8A8A', 'Raciocínio Lógico': '#5B4FC9' };
 const corDisc = n => CORES_DISC[n] || ['#2F6FB2', '#1E7A4F', '#C97A1F', '#8E3B8E', '#0E8A8A', '#5B4FC9', '#B3261E'][[...String(n)].reduce((a, c) => a + c.charCodeAt(0), 0) % 7];
+const HORAS_DIA = 4; // cada dia da trilha foi planejado para cerca de 4h
+const SEMANA_CURTA = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
+const SEMANA_LONGA = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
 // semanas liberadas + aulas reaproveitadas de outros cursos (catálogo)
 const filtroLib = (q, sem, mats) => mats && mats.length ? q.or(`semana_id.in.(${sem.join(',')}),material_id.in.(${mats.join(',')})`) : q.in('semana_id', sem);
 const ls = { get: k => { try { return localStorage.getItem(k) } catch { return null } }, set: (k, v) => { try { localStorage.setItem(k, v) } catch { } } };
@@ -253,14 +256,15 @@ const Aluno = {
 
   async carregar() {
     const t = this.trilha;
-    const [sem, mt, av, pm, ed, lei, lk] = await Promise.all([
+    const [sem, mt, av, pm, ed, lei, lk, cg] = await Promise.all([
       sb.from('semanas').select('id,numero,titulo,descricao,dias_para_liberar,plano').eq('trilha_id', t.id).order('numero'),
       sb.from('materiais').select('id,semana_id,titulo,categoria,ordem,storage_path,dia,disciplina').order('ordem'),
       sb.from('avisos').select('id,titulo,texto,link,trilha_id,criado_em').eq('ativo', true).or(`trilha_id.is.null,trilha_id.eq.${t.id}`).order('criado_em', { ascending: false }).limit(10),
       sb.from('progresso_materiais').select('material_id,concluido_em').eq('user_id', usuario.id),
       sb.from('editais').select('id,nome,data_prova').eq('trilha_id', t.id).limit(1).maybeSingle(),
       sb.from('leis').select('id,grupo,nome,numero,url_oficial,ordem,conferida_em').or(`trilha_id.is.null,trilha_id.eq.${t.id}`).order('ordem'),
-      sb.from('semana_materiais').select('semana_id,material_id,dia,ordem')
+      sb.from('semana_materiais').select('semana_id,material_id,dia,ordem'),
+      sb.from('cronograma').select('dias,horas').eq('user_id', usuario.id).maybeSingle()
     ]);
     const porId = new Map((mt.data || []).map(m => [m.id, m]));
     const ini = dataLocal(t.mat.inicio), h = hoje();
@@ -303,7 +307,7 @@ const Aluno = {
     const prox = new Map((rv.data || []).map(r => [r.card_id, r.proxima]));
     const hojeIso = iso(hoje());
     const devidos = (fc.data || []).filter(c => !prox.has(c.id) || prox.get(c.id) <= hojeIso);
-    this.d = { semanas, leis: lei.data || [], avisos: av.data || [], feitos, edital, revisar: devidos.filter(c => prox.has(c.id)).length, novos: devidos.filter(c => !prox.has(c.id)).length, erros: (er.data || []).length, libIds, libLig };
+    this.d = { crono: cg.error ? undefined : (cg.data ? { dias: cg.data.dias.map(Number), horas: Number(cg.data.horas) } : null), semanas, leis: lei.data || [], avisos: av.data || [], feitos, edital, revisar: devidos.filter(c => prox.has(c.id)).length, novos: devidos.filter(c => !prox.has(c.id)).length, erros: (er.data || []).length, libIds, libLig };
   },
 
   ir(aba, doVoltar) { if (!doVoltar && aba !== this.aba) history.pushState({ aba }, '', '#a-' + aba); this.aba = aba; this.render(); window.scrollTo(0, 0) },
@@ -382,6 +386,70 @@ const Aluno = {
     for (let d = 1; d <= 6; d++) { const c = s.itens.filter(i => i.dia === d && !EXTRAS.includes(i.categoria)); if (c.length && !c.every(i => this.d.feitos.has(i.id))) return d }
     return 0;
   },
+  // --- cronograma pessoal: encaixa os dias da trilha (4h cada) na rotina do aluno
+  nomeDia(s, d) {
+    const its = s.itens.filter(i => i.dia === d), plano = (s.plano && s.plano[d]) || [];
+    const discs = [...new Set([...plano, ...its.map(i => i.disciplina || 'Geral')])];
+    return discs.length ? discs.join(' + ') : (DIA_NOME[d] || 'Em preparação');
+  },
+  fila() {
+    const fe = this.d.feitos, q = [];
+    for (const s of this.d.semanas.filter(x => x.aberta)) for (let d = 1; d <= 6; d++) {
+      const c = s.itens.filter(i => i.dia === d && !EXTRAS.includes(i.categoria)); if (!c.length) continue;
+      const ok = c.filter(i => fe.has(i.id)).length; if (ok === c.length) continue;
+      q.push({ s, d, nome: this.nomeDia(s, d), falta: Math.max(0.5, Math.round(HORAS_DIA * (1 - ok / c.length) * 2) / 2), comecou: ok > 0 });
+    }
+    return q;
+  },
+  agenda() {
+    const cr = this.d.crono; if (!cr) return null;
+    const q = this.fila(), out = []; let dt = hoje();
+    for (let n = 0; n < 90 && q.length && out.length < 30; n++, dt = addDias(dt, 1)) {
+      if (!cr.dias.includes(dt.getDay())) continue;
+      let cap = cr.horas; const blocos = [];
+      while (cap > 0 && q.length) {
+        const u = q[0], h = Math.min(cap, u.falta);
+        blocos.push({ s: u.s, d: u.d, nome: u.nome, h, cont: u.comecou });
+        u.falta -= h; cap -= h; u.comecou = true; if (u.falta <= 0) q.shift();
+      }
+      out.push({ dt, blocos });
+    }
+    return { out, total: this.fila().length, fim: !q.length && out.length ? out[out.length - 1].dt : null };
+  },
+  hrs(h) { return (h % 1 ? String(h).replace('.', ',') : h) + 'h' },
+  cardCrono() {
+    const cr = this.d.crono; if (cr === undefined) return '';
+    if (this.editCrono || !cr) {
+      const dr = this.cdraft || (this.cdraft = { dias: new Set(cr ? cr.dias : [1, 2, 3, 4, 5]), horas: cr ? cr.horas : 4 });
+      if (!this.editCrono) return `<div class="card crono"><div class="cr-h"><span class="cr-ic">📅</span><div style="flex:1"><b>Monte seu cronograma</b><small>Diga em quais dias e quantas horas você consegue estudar. A plataforma organiza a trilha na sua rotina.</small></div></div><button class="btn" style="margin-top:12px" data-crono="editar">Montar meu cronograma</button></div>`;
+      const sem = dr.horas * dr.dias.size;
+      return `<div class="card crono"><div class="wt">📅 Meu cronograma</div>
+        <div class="wd" style="margin:10px 0 6px">Em quais dias você estuda?</div>
+        <div class="cr-dias">${[1, 2, 3, 4, 5, 6, 0].map(i => `<button class="${dr.dias.has(i) ? 'on' : ''}" data-cdia="${i}">${SEMANA_CURTA[i]}</button>`).join('')}</div>
+        <div class="wd" style="margin:12px 0 6px">Quantas horas por dia?</div>
+        <div class="cr-dias">${[1, 1.5, 2, 3, 4, 5, 6].map(h => `<button class="${dr.horas === h ? 'on' : ''}" data-chora="${h}">${this.hrs(h)}</button>`).join('')}</div>
+        <div class="cr-tot ${sem < HORAS_DIA * 6 ? 'baixo' : ''}">${this.hrs(sem)} por semana · cada semana da trilha pede cerca de ${HORAS_DIA * 6}h${sem < HORAS_DIA * 6 ? '. Com menos horas, você vai precisar de mais de 7 dias por semana da trilha.' : '.'}</div>
+        <div style="display:flex;gap:8px;margin-top:12px"><button class="btn" style="margin:0" data-crono="salvar">Salvar</button>${cr ? '<button class="btn sec2" style="margin:0" data-crono="cancelar">Cancelar</button>' : ''}</div></div>`;
+    }
+    const ag = this.agenda(), h0 = hoje(), diasTxt = [1, 2, 3, 4, 5, 6, 0].filter(i => cr.dias.includes(i)).map(i => SEMANA_CURTA[i]).join(', ');
+    let html = `<div class="card crono"><div class="cr-h"><span class="cr-ic">📅</span><div style="flex:1"><b>Meu cronograma</b><small>${diasTxt} · ${this.hrs(cr.horas)} por dia</small></div><button class="lnk" data-crono="editar">Editar</button></div>`;
+    if (!ag.total) {
+      const prox = this.d.semanas.find(x => !x.aberta);
+      return html + `<div class="cr-hoje ok"><b>Tudo em dia! 🎉</b><small>${prox ? `A Semana ${prox.numero} chega em ${fmt(prox.lib)}. Até lá, use a revisão de flashcards e o caderno de erros.` : 'Você concluiu todo o conteúdo liberado.'}</small></div></div>`;
+    }
+    const bloco = (b, botao) => `<div class="cr-b"><div style="flex:1"><div class="cr-n">Semana ${b.s.numero} · Dia ${b.d}${b.cont ? ' <em>(continuação)</em>' : ''}</div><div class="wd">${esc(b.nome)} · ${this.hrs(b.h)}</div></div>${botao ? `<button class="dl gold" data-abrirdia="${b.s.id}|${b.d}">Estudar</button>` : ''}</div>`;
+    const prim = ag.out[0], ehHoje = prim && +prim.dt === +h0;
+    html += ehHoje ? `<div class="cr-hoje"><div class="cr-lbl">HOJE</div>${prim.blocos.map(b => bloco(b, true)).join('')}</div>`
+      : `<div class="cr-hoje folga"><b>Hoje é dia de descanso 😌</b><small>${prim ? `Próximo estudo: ${SEMANA_LONGA[prim.dt.getDay()]}, ${fmt(prim.dt)}.` : ''} Se sobrar um tempo, faça a revisão de flashcards.</small></div>`;
+    const resto = ag.out.slice(ehHoje ? 1 : 0, (ehHoje ? 1 : 0) + 5);
+    if (resto.length) html += `<div class="cr-lista">${resto.map(x => `<div class="cr-dia"><div class="cr-data"><b>${SEMANA_CURTA[x.dt.getDay()]}</b><span>${fmt(x.dt)}</span></div><div style="flex:1">${x.blocos.map(b => bloco(b, false)).join('')}</div></div>`).join('')}</div>`;
+    const prox = this.d.semanas.find(x => !x.aberta);
+    if (ag.fim) {
+      const atrasa = prox && ag.fim >= prox.lib;
+      html += `<div class="cr-prev ${atrasa ? 'atraso' : ''}">${atrasa ? `⚠️ No seu ritmo, você termina o conteúdo liberado em ${fmt(ag.fim)}, depois da chegada da Semana ${prox.numero} (${fmt(prox.lib)}). Se puder, aumente um dia ou uma hora no cronograma.` : `✅ No seu ritmo, você termina o conteúdo liberado em ${fmt(ag.fim)}${prox ? `, antes da Semana ${prox.numero} chegar (${fmt(prox.lib)})` : ''}.`}</div>`;
+    }
+    return html + '</div>';
+  },
   barra(pct, txt) { return `<div class="pbar"><div style="width:${pct}%"></div></div>${txt ? `<div class="ptxt">${txt}</div>` : ''}` },
   vencimento() {
     const m = this.trilha.mat; if (!m.vence_em) return '';
@@ -421,6 +489,7 @@ const Aluno = {
     if (revisar || novos || erros) html += `<div class="atalhos">
       ${revisar || novos ? `<button class="atalho a1" data-jogo="flashcards" data-sem="todas"><span>🃏</span><div><b>Revisão do dia</b><small>${revisar ? revisar + ' card' + (revisar > 1 ? 's' : '') + ' para revisar' : ''}${revisar && novos ? ' · ' : ''}${novos ? novos + ' novo' + (novos > 1 ? 's' : '') : ''}</small></div></button>` : ''}
       ${erros ? `<button class="atalho a2" data-jogo="erros" data-sem="todas"><span>📕</span><div><b>Caderno de erros</b><small>${erros} questão${erros > 1 ? 'ões' : ''} para refazer</small></div></button>` : ''}</div>`;
+    html += this.cardCrono();
     if (a) {
       const pct = a.conta.length ? Math.round(a.feitosN / a.conta.length * 100) : 0;
       html += `<div class="sec">Estude esta semana</div><div class="card now semana">
@@ -486,6 +555,7 @@ const Aluno = {
     return `<div class="card"><div class="wt">${esc(nome)}</div><div class="wd">${esc(usuario.email)}</div></div>
       <div class="card"><div class="sec" style="margin-top:0">Sua assinatura</div>
         <div class="linha"><span>Trilha</span><b>${esc(this.trilha.nome)}</b></div>
+        <div class="linha"><span>Cronograma</span><b>${this.d.crono ? [1, 2, 3, 4, 5, 6, 0].filter(i => this.d.crono.dias.includes(i)).map(i => SEMANA_CURTA[i]).join(', ') + ' · ' + this.hrs(this.d.crono.horas) : 'não montado'} <button class="lnk" data-crono="editar">${this.d.crono ? 'Editar' : 'Montar'}</button></b></div>
         <div class="linha"><span>Aluno desde</span><b>${fmt(dataLocal(m.inicio))}</b></div>
         ${m.vence_em ? `<div class="linha"><span>Próximo vencimento</span><b>${dataLocal(m.vence_em).toLocaleDateString('pt-BR')} ${d <= 3 ? '<span class="tag new">em ' + d + 'd</span>' : '<span class="tag okk">em dia</span>'}</b></div>` : ''}
         ${cfg.chave_pix ? `<div class="alerta venc" style="margin:10px 0 0">Para renovar (${esc(cfg.valor_mensal || '')}):<div class="pix"><code>${esc(cfg.chave_pix)}</code><button class="dl" data-copia="${esc(cfg.chave_pix)}">Copiar Pix</button></div></div>` : ''}
@@ -507,11 +577,30 @@ const Aluno = {
     c.querySelectorAll('[data-toggle]').forEach(b => b.onclick = () => { const k = b.dataset.toggle; this.abertas[k] = !(this.abertas[k] ?? (this.aba === 'materiais' && this.d.semanas.filter(s => s.aberta).slice(-1)[0]?.id === k)); this.render() });
     c.querySelectorAll('[data-topico]').forEach(b => b.onclick = () => this.alternarTopico(b.dataset.topico, b));
     if ($('buscaLei')) $('buscaLei').oninput = e => { const q = e.target.value.toLowerCase().trim(); c.querySelectorAll('.lei').forEach(x => x.style.display = !q || x.dataset.busca.includes(q) ? '' : 'none'); c.querySelectorAll('.lgrupo').forEach(g => g.style.display = [...g.querySelectorAll('.lei')].some(x => x.style.display !== 'none') ? '' : 'none') };
+    c.querySelectorAll('[data-cdia]').forEach(b => b.onclick = () => { const i = +b.dataset.cdia, s = this.cdraft.dias; s.has(i) ? s.size > 1 && s.delete(i) : s.add(i); this.render() });
+    c.querySelectorAll('[data-chora]').forEach(b => b.onclick = () => { this.cdraft.horas = +b.dataset.chora; this.render() });
+    c.querySelectorAll('[data-crono]').forEach(b => b.onclick = () => this.acaoCrono(b.dataset.crono, b));
+    c.querySelectorAll('[data-abrirdia]').forEach(b => b.onclick = () => this.abrirDia(...b.dataset.abrirdia.split('|')));
     if ($('bRenovar')) $('bRenovar').onclick = () => { this.renovarAberto = !this.renovarAberto; this.render() };
     if ($('bFecharExp')) $('bFecharExp').onclick = () => { ls.set('comoFunciona', '1'); this.render() };
     if ($('bSenha')) $('bSenha').onclick = async () => { const s = $('novaSenha').value; if (s.length < 6) { toast('A senha precisa ter pelo menos 6 caracteres.'); return } const { error } = await sb.auth.updateUser({ password: s }); toast(error ? 'Erro: ' + error.message : 'Senha alterada!'); $('novaSenha').value = '' };
     if ($('bSair2')) $('bSair2').onclick = () => sb.auth.signOut();
     ligarCopia(c); ligarInstalar();
+  },
+  async acaoCrono(acao, b) {
+    if (acao === 'editar') { this.cdraft = null; this.editCrono = true; if (this.aba !== 'inicio') this.ir('inicio'); else this.render(); return }
+    if (acao === 'cancelar') { this.editCrono = false; this.cdraft = null; this.render(); return }
+    b.disabled = true;
+    const dr = this.cdraft, reg = { user_id: usuario.id, dias: [...dr.dias].sort(), horas: dr.horas, atualizado_em: new Date().toISOString() };
+    const { error } = await sb.from('cronograma').upsert(reg);
+    if (error) { toast('Erro ao salvar: ' + error.message); b.disabled = false; return }
+    this.d.crono = { dias: reg.dias, horas: reg.horas }; this.editCrono = false; this.cdraft = null;
+    toast('Cronograma salvo!'); this.render();
+  },
+  abrirDia(sid, d) {
+    const k = 'd' + sid + d; this.abertas[k] = true;
+    if (this.atual?.id !== sid) { this.abertas[sid] = true; this.ir('materiais') } else this.render();
+    setTimeout(() => { const e = document.querySelector(`[data-toggle="${k}"]`); if (e) e.scrollIntoView({ behavior: 'smooth', block: 'start' }) }, 60);
   },
   async alternarFeito(id, b) {
     b.disabled = true;
