@@ -498,6 +498,7 @@ button.tchip{cursor:pointer;border-color:var(--gold)}button.tchip b{color:var(--
 @media(min-width:960px){
   .wrap:has(#nav:not(.hidden)){max-width:none;margin:0 0 0 212px;padding-bottom:24px}
   .wrap{max-width:1100px}
+  .auth{max-width:460px;margin:0 auto}
   .top{border-radius:0 0 0 22px}
   .toprow,.prog{max-width:1180px;margin-left:auto;margin-right:auto}
   .content{max-width:1236px;margin:0 auto}
