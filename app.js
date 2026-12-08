@@ -437,12 +437,13 @@ const Aluno = {
       const prox = this.d.semanas.find(x => !x.aberta);
       return html + `<div class="cr-hoje ok"><b>Tudo em dia! 🎉</b><small>${prox ? `A Semana ${prox.numero} chega em ${fmt(prox.lib)}. Até lá, use a revisão de flashcards e o caderno de erros.` : 'Você concluiu todo o conteúdo liberado.'}</small></div></div>`;
     }
-    const bloco = (b, botao) => `<div class="cr-b"><div style="flex:1"><div class="cr-n">Semana ${b.s.numero} · Dia ${b.d}${b.cont ? ' <em>(continuação)</em>' : ''}</div><div class="wd">${esc(b.nome)} · ${this.hrs(b.h)}</div></div>${botao ? `<button class="dl gold" data-abrirdia="${b.s.id}|${b.d}">Estudar</button>` : ''}</div>`;
+    const bloco = (b, botao) => `<div class="cr-b"><div style="flex:1"><div class="cr-n">${esc(b.nome)}</div><div class="wd">Semana ${b.s.numero} · Dia ${b.d}${b.cont ? ' (continuação)' : ''} · ${this.hrs(b.h)}</div></div>${botao ? `<button class="dl gold" data-abrirdia="${b.s.id}|${b.d}">Estudar</button>` : ''}</div>`;
     const prim = ag.out[0], ehHoje = prim && +prim.dt === +h0;
     html += ehHoje ? `<div class="cr-hoje"><div class="cr-lbl">HOJE</div>${prim.blocos.map(b => bloco(b, true)).join('')}</div>`
       : `<div class="cr-hoje folga"><b>Hoje é dia de descanso 😌</b><small>${prim ? `Próximo estudo: ${SEMANA_LONGA[prim.dt.getDay()]}, ${fmt(prim.dt)}.` : ''} Se sobrar um tempo, faça a revisão de flashcards.</small></div>`;
-    const resto = ag.out.slice(ehHoje ? 1 : 0, (ehHoje ? 1 : 0) + 5);
-    if (resto.length) html += `<div class="cr-lista">${resto.map(x => `<div class="cr-dia"><div class="cr-data"><b>${SEMANA_CURTA[x.dt.getDay()]}</b><span>${fmt(x.dt)}</span></div><div style="flex:1">${x.blocos.map(b => bloco(b, false)).join('')}</div></div>`).join('')}</div>`;
+    const resto = ag.out.slice(ehHoje ? 1 : 0, (ehHoje ? 1 : 0) + (this.crMais ? 10 : 3));
+    if (resto.length) html += `<div class="cr-lista">${resto.map(x => `<div class="cr-dia"><div class="cr-data"><b>${SEMANA_CURTA[x.dt.getDay()]}</b><span>${fmt(x.dt)}</span></div><div class="cr-txt">${x.blocos.map(b => `<span>Dia ${b.d}${b.cont ? ' (cont.)' : ''}</span> ${esc(b.nome)}`).join('<br>')}</div><small>${this.hrs(x.blocos.reduce((a, b) => a + b.h, 0))}</small></div>`).join('')}</div>`;
+    if (ag.out.length > (ehHoje ? 4 : 3)) html += `<button class="cr-mais" data-crono="mais">${this.crMais ? 'Ver menos ▴' : 'Ver mais dias ▾'}</button>`;
     const prox = this.d.semanas.find(x => !x.aberta);
     if (ag.fim) {
       const atrasa = prox && ag.fim >= prox.lib;
@@ -473,7 +474,8 @@ const Aluno = {
   // --- telas
   tela_inicio() {
     const { semanas, avisos, edital } = this.d, a = this.atual, h = hoje();
-    let html = this.vencimento();
+    const venc = this.trilha.mat.vence_em ? diasAte(this.trilha.mat.vence_em) : 99;
+    let html = (venc <= 7 ? this.vencimento() : '') + this.cardCrono();
     if (!ls.get('comoFunciona')) html += `<div class="explica"><button class="x" id="bFecharExp" aria-label="Fechar">×</button><b>Como funciona a Turma</b>
       <ol><li>Toda semana libera um <b>pacote novo</b>, dividido em <b>6 dias</b> de 4h, com 2 disciplinas por dia.</li>
       <li>Em cada dia: <b>revisão</b> (flashcards), <b>Aula Completa</b> (teoria + lei seca) e <b>questões</b>. O mapa mental é extra.</li>
@@ -489,7 +491,6 @@ const Aluno = {
     if (revisar || novos || erros) html += `<div class="atalhos">
       ${revisar || novos ? `<button class="atalho a1" data-jogo="flashcards" data-sem="todas"><span>🃏</span><div><b>Revisão do dia</b><small>${revisar ? revisar + ' card' + (revisar > 1 ? 's' : '') + ' para revisar' : ''}${revisar && novos ? ' · ' : ''}${novos ? novos + ' novo' + (novos > 1 ? 's' : '') : ''}</small></div></button>` : ''}
       ${erros ? `<button class="atalho a2" data-jogo="erros" data-sem="todas"><span>📕</span><div><b>Caderno de erros</b><small>${erros} questão${erros > 1 ? 'ões' : ''} para refazer</small></div></button>` : ''}</div>`;
-    html += this.cardCrono();
     if (a) {
       const pct = a.conta.length ? Math.round(a.feitosN / a.conta.length * 100) : 0;
       html += `<div class="sec">Estude esta semana</div><div class="card now semana">
@@ -589,6 +590,7 @@ const Aluno = {
   },
   async acaoCrono(acao, b) {
     if (acao === 'editar') { this.cdraft = null; this.editCrono = true; if (this.aba !== 'inicio') this.ir('inicio'); else this.render(); return }
+    if (acao === 'mais') { this.crMais = !this.crMais; this.render(); return }
     if (acao === 'cancelar') { this.editCrono = false; this.cdraft = null; this.render(); return }
     b.disabled = true;
     const dr = this.cdraft, reg = { user_id: usuario.id, dias: [...dr.dias].sort(), horas: dr.horas, atualizado_em: new Date().toISOString() };
