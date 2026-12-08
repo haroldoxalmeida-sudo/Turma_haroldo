@@ -321,6 +321,7 @@ const Aluno = {
     const titulos = { inicio: 'Sua semana de estudos', materiais: 'Seus materiais', edital: 'Edital vivo', conta: 'Minha conta', leis: 'Legislação' };
     $('ttl').textContent = titulos[this.aba];
     $('prog').classList.add('hidden');
+    if (this.aba === 'inicio') this.topo();
     const c = $('conteudo');
     c.innerHTML = (trilhas.length > 1 ? `<div class="pf" style="margin-bottom:12px"><select id="selTrilha">${trilhas.map(t => `<option value="${t.id}" ${t.id === this.trilha.id ? 'selected' : ''}>${esc(t.nome)}</option>`).join('')}</select></div>` : '') + this['tela_' + this.aba]();
     if ($('selTrilha')) $('selTrilha').onchange = async e => { this.trilha = trilhas.find(t => t.id === e.target.value); ls.set('trilha', this.trilha.id); c.innerHTML = '<div class="spin">Carregando…</div>'; await this.carregar(); this.render() };
@@ -471,22 +472,30 @@ const Aluno = {
       ${cfg.chave_pix ? `<div class="pix"><code>${esc(cfg.chave_pix)}</code><button class="dl" data-copia="${esc(cfg.chave_pix)}">Copiar Pix</button></div><div style="margin-top:6px">${esc(cfg.valor_mensal || '')}${cfg.nome_pix ? ' · ' + esc(cfg.nome_pix) : ''} · envie o comprovante no WhatsApp.</div>` : ''}</div>`;
   },
 
+  // painel resumido no topo azul da tela Início
+  topo() {
+    const { semanas, edital } = this.d, a = this.atual, ch = [];
+    const ds = hoje().toLocaleDateString('pt-BR', { weekday: 'long', day: '2-digit', month: '2-digit' });
+    if (edital?.data_prova) { const f = diasAte(edital.data_prova); if (f >= 0) ch.push(`<span class="tchip"><b>${f}</b> dias p/ prova</span>`) }
+    if (edital) ch.push(`<button class="tchip" data-ir="edital"><b>${edital.pct}%</b> do edital ›</button>`);
+    ch.push(`<span class="tchip"><b>${semanas.filter(s => s.concluida).length}/${semanas.filter(s => s.aberta).length}</b> semanas</span>`);
+    const pct = a && a.conta.length ? Math.round(a.feitosN / a.conta.length * 100) : 0;
+    $('prog').innerHTML = `<div class="tdata">${ds.charAt(0).toUpperCase() + ds.slice(1)}</div>${a ? `<div class="tsem"><small>Semana ${a.numero}: ${a.feitosN} de ${a.conta.length} itens</small><b>${pct}%</b></div><div class="bar"><div style="width:${pct}%"></div></div>` : ''}<div class="tchips">${ch.join('')}</div>`;
+    $('prog').classList.remove('hidden');
+    $('prog').querySelectorAll('[data-ir]').forEach(b => b.onclick = () => this.ir(b.dataset.ir));
+  },
+
   // --- telas
   tela_inicio() {
     const { semanas, avisos, edital } = this.d, a = this.atual, h = hoje();
     const venc = this.trilha.mat.vence_em ? diasAte(this.trilha.mat.vence_em) : 99;
     let html = (venc <= 7 ? this.vencimento() : '') + this.cardCrono();
-    if (!ls.get('comoFunciona')) html += `<div class="explica"><button class="x" id="bFecharExp" aria-label="Fechar">×</button><b>Como funciona a Turma</b>
+    if (!ls.get('comoFunciona')) html += !this.expAberto ? `<div class="explica mini"><button class="exp-h" id="bAbrirExp">❔ <b>Como funciona a Turma</b><span>ver ▾</span></button><button class="x" id="bFecharExp" aria-label="Fechar">×</button></div>` : `<div class="explica"><button class="x" id="bFecharExp" aria-label="Fechar">×</button><b>Como funciona a Turma</b>
       <ol><li>Toda semana libera um <b>pacote novo</b>, dividido em <b>6 dias</b> de 4h, com 2 disciplinas por dia.</li>
       <li>Em cada dia: <b>revisão</b> (flashcards), <b>Aula Completa</b> (teoria + lei seca) e <b>questões</b>. O mapa mental é extra.</li>
       <li>Toque no <b>círculo</b> de cada item para marcar como concluído.</li>
       <li>Ao concluir a semana, os assuntos são marcados no seu <b>Edital vivo</b>.</li>
       <li>Os <b>cadeados</b> mostram o que vem pela frente e quando chega.</li></ol></div>`;
-    const stats = [];
-    if (edital?.data_prova) { const f = diasAte(edital.data_prova); if (f >= 0) stats.push(`<div class="stat"><b>${f}</b><span>dias para a prova</span></div>`) }
-    if (edital) stats.push(`<div class="stat destaque" data-ir="edital"><b>${edital.pct}%</b><span>do edital estudado</span></div>`);
-    stats.push(`<div class="stat"><b>${semanas.filter(s => s.concluida).length}/${semanas.filter(s => s.aberta).length}</b><span>semanas concluídas</span></div>`);
-    html += `<div class="stats">${stats.join('')}</div>`;
     const { revisar, novos, erros } = this.d;
     if (revisar || novos || erros) html += `<div class="atalhos">
       ${revisar || novos ? `<button class="atalho a1" data-jogo="flashcards" data-sem="todas"><span>🃏</span><div><b>Revisão do dia</b><small>${revisar ? revisar + ' card' + (revisar > 1 ? 's' : '') + ' para revisar' : ''}${revisar && novos ? ' · ' : ''}${novos ? novos + ' novo' + (novos > 1 ? 's' : '') : ''}</small></div></button>` : ''}
@@ -495,7 +504,7 @@ const Aluno = {
       const pct = a.conta.length ? Math.round(a.feitosN / a.conta.length * 100) : 0;
       html += `<div class="sec">Estude esta semana</div><div class="card now semana">
         <div class="shead"><div class="dot">${a.numero}</div><div style="flex:1"><div class="wt">Semana ${a.numero} · ${esc(a.titulo)}</div>${a.descricao ? `<div class="wd">${esc(a.descricao)}</div>` : ''}</div>${a.concluida ? '<span class="tag okk">concluída</span>' : ''}</div>
-        ${a.itens.length ? this.barra(pct, `${a.feitosN} de ${a.conta.length} itens concluídos`) + this.dias(a) : '<div class="wd" style="margin-top:8px">O material desta semana está sendo preparado. Fique de olho no mural!</div>'}</div>`;
+        ${a.itens.length ? this.dias(a) : '<div class="wd" style="margin-top:8px">O material desta semana está sendo preparado. Fique de olho no mural!</div>'}</div>`;
       const pend = semanas.filter(s => s.aberta && s !== a && !s.concluida && s.conta.length);
       if (pend.length) html += `<div class="alerta pend">📌 Você tem ${pend.length} semana${pend.length > 1 ? 's' : ''} anterior${pend.length > 1 ? 'es' : ''} com itens pendentes. <button class="lnk" data-ir="materiais">Ver materiais ›</button></div>`;
     }
@@ -583,6 +592,7 @@ const Aluno = {
     c.querySelectorAll('[data-crono]').forEach(b => b.onclick = () => this.acaoCrono(b.dataset.crono, b));
     c.querySelectorAll('[data-abrirdia]').forEach(b => b.onclick = () => this.abrirDia(...b.dataset.abrirdia.split('|')));
     if ($('bRenovar')) $('bRenovar').onclick = () => { this.renovarAberto = !this.renovarAberto; this.render() };
+    if ($('bAbrirExp')) $('bAbrirExp').onclick = () => { this.expAberto = true; this.render() };
     if ($('bFecharExp')) $('bFecharExp').onclick = () => { ls.set('comoFunciona', '1'); this.render() };
     if ($('bSenha')) $('bSenha').onclick = async () => { const s = $('novaSenha').value; if (s.length < 6) { toast('A senha precisa ter pelo menos 6 caracteres.'); return } const { error } = await sb.auth.updateUser({ password: s }); toast(error ? 'Erro: ' + error.message : 'Senha alterada!'); $('novaSenha').value = '' };
     if ($('bSair2')) $('bSair2').onclick = () => sb.auth.signOut();
