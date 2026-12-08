@@ -456,3 +456,74 @@ button.tchip{cursor:pointer;border-color:var(--gold)}button.tchip b{color:var(--
 .exp-h{flex:1;display:flex;align-items:center;gap:8px;border:0;background:none;padding:12px 14px;font-family:inherit;font-size:13px;color:var(--navy2);cursor:pointer;text-align:left}
 .exp-h span{margin-left:auto;margin-right:22px;font-size:12px;color:var(--grey)}
 .explica.mini .x{top:50%;transform:translateY(-50%)}
+/* ---- v26: leitor de aula ---- */
+.rprog{position:sticky;top:-16px;margin:-16px -16px 0;height:4px;background:#E3E8F2;z-index:5}
+.rprog div{height:4px;background:var(--gold);width:0;transition:width .15s}
+.rbar{position:sticky;top:-12px;z-index:4;display:flex;align-items:center;gap:6px;background:var(--bg);padding:10px 0 8px;margin-bottom:6px}
+.rb{border:1px solid var(--line);background:#fff;color:var(--navy);border-radius:9px;padding:7px 10px;font-weight:700;font-size:13px;cursor:pointer;font-family:inherit;line-height:1}
+.rtempo{flex:1;text-align:right;font-size:11.5px;color:var(--grey);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rlay{position:relative}
+.rsum{display:none}
+.jogo.sum-on .rsum{display:block;position:fixed;inset:0 25% 0 0;max-width:340px;background:#fff;z-index:70;overflow:auto;padding:14px;box-shadow:4px 0 24px rgba(20,36,63,.25)}
+.jogo.sum-on::after{content:'';position:fixed;inset:0;background:rgba(20,36,63,.35);z-index:65}
+.rsum-h{display:flex;justify-content:space-between;align-items:center;font-weight:700;color:var(--navy);font-size:15px;margin-bottom:8px}
+.rs-m,.rs-t{display:block;width:100%;text-align:left;border:0;background:none;font-family:inherit;cursor:pointer;border-radius:8px}
+.rs-m{margin-top:10px;padding:8px 10px;font-size:10.5px;letter-spacing:1px;color:var(--gold);font-weight:700}
+.rs-m b{display:block;font-size:13.5px;letter-spacing:0;color:var(--navy);margin-top:2px}
+.rs-t{padding:7px 10px 7px 18px;font-size:13px;color:var(--grey);border-left:2px solid var(--line);border-radius:0}
+.rs-m.on,.rs-t.on{background:var(--goldl)}.rs-t.on{color:var(--navy);font-weight:600;border-left-color:var(--gold)}
+.rvolta{display:flex;align-items:center;gap:8px;background:var(--navy);color:#fff;border-radius:12px;padding:10px 12px;margin:8px 0;font-size:13px}
+.rvolta span{flex:1}.rvolta .rb{background:transparent;color:#fff;border-color:var(--line2)}
+.rfim{text-align:center;background:#fff;border:2px solid var(--gold);border-radius:16px;padding:20px 16px;margin:24px 0 8px}
+.rfim-ic{font-size:34px}.rfim b{display:block;color:var(--navy);font-size:16px;margin:6px 0 4px}
+.rfim .btn{margin-top:10px}
+/* modo noturno */
+.jogo.noite{background:#0F1726}
+.jogo.noite .jcorpo{color:#DCE3F0}
+.jogo.noite .rbar{background:#0F1726}
+.jogo.noite .rb{background:#1B2638;border-color:#2C3A52;color:#E3E8F2}
+.jogo.noite .aula{color:#DCE3F0}
+.jogo.noite .aula h2,.jogo.noite .aula h3{color:#F2D27E}
+.jogo.noite .aula td{background:#162033;border-color:#2C3A52;color:#DCE3F0}
+.jogo.noite .aula tr:nth-child(even) td{background:#1B2638}
+.jogo.noite .aula .bx{filter:brightness(.88) contrast(1.05)}
+.jogo.noite .aula a{color:#9CC2FF}
+.jogo.noite .rfim{background:#162033}.jogo.noite .rfim b{color:#fff}
+.jogo.noite .rsum{background:#162033}.jogo.noite .rs-m b,.jogo.noite .rsum-h{color:#fff}
+@media print{.rprog,.rbar,.rsum,#aFim,.rvolta{display:none!important}}
+@media(max-width:420px){.rb span{display:none}}
+
+/* ---- v26: computador ---- */
+.so-pc{display:none!important}
+@media(min-width:960px){
+  .wrap:has(#nav:not(.hidden)){max-width:none;margin:0 0 0 212px;padding-bottom:24px}
+  .wrap{max-width:1100px}
+  .top{border-radius:0 0 0 22px}
+  .toprow,.prog{max-width:1180px;margin-left:auto;margin-right:auto}
+  .content{max-width:1236px;margin:0 auto}
+  .top{padding:22px 28px 24px}
+  .content{padding:22px 28px 40px}
+  .nav{top:0;bottom:0;left:0;right:auto;width:212px;display:flex;flex-direction:column;justify-content:flex-start;gap:4px;padding:84px 12px 20px;border-radius:0 22px 22px 0;box-shadow:4px 0 18px rgba(20,36,63,.18)}
+  .nav::before{content:'HAROLDO CONCURSO';position:absolute;top:28px;left:22px;color:var(--gold);font-weight:700;font-size:13px;letter-spacing:1.5px}
+  .nav button{flex-direction:row;justify-content:flex-start;gap:12px;padding:8px 10px;font-size:14px;width:100%}
+  .nav button span{width:38px;height:38px;font-size:19px}
+  .nav button.on{background:var(--navy2)}
+  .nav button.on span{transform:none}
+  .home{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:22px;align-items:start}
+  .hside{position:sticky;top:16px}
+  .so-cel{display:none!important}.so-pc{display:grid!important}
+  .atalhos.so-pc{grid-template-columns:1fr}
+  .atalhos.so-pc .atalho{flex-direction:row;align-items:center}
+  .hside .sec:first-child{margin-top:0}
+  /* leitor no computador: sumário fixo ao lado */
+  .jcorpo:has(.rlay){max-width:1180px;padding:16px 28px}
+  .jcorpo{max-width:760px}
+  #aSum{display:none}
+  .rprog{margin:-16px -28px 0}
+  .rlay{display:grid;grid-template-columns:260px minmax(0,780px);gap:28px;justify-content:center}
+  .rsum{display:block;position:sticky;top:60px;max-height:calc(100vh - 140px);overflow:auto;background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px}
+  .jogo.sum-on .rsum{position:sticky;inset:auto;max-width:none;box-shadow:none;z-index:auto}
+  .jogo.sum-on::after{display:none}
+  #aSumX{display:none}
+  .rbar{max-width:1068px;margin:0 auto 6px}
+}

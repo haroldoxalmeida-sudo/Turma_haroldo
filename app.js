@@ -497,9 +497,11 @@ const Aluno = {
       <li>Ao concluir a semana, os assuntos são marcados no seu <b>Edital vivo</b>.</li>
       <li>Os <b>cadeados</b> mostram o que vem pela frente e quando chega.</li></ol></div>`;
     const { revisar, novos, erros } = this.d;
-    if (revisar || novos || erros) html += `<div class="atalhos">
+    let side = '';
+    const ata = !(revisar || novos || erros) ? '' : `<div class="atalhos">
       ${revisar || novos ? `<button class="atalho a1" data-jogo="flashcards" data-sem="todas"><span>🃏</span><div><b>Revisão do dia</b><small>${revisar ? revisar + ' card' + (revisar > 1 ? 's' : '') + ' para revisar' : ''}${revisar && novos ? ' · ' : ''}${novos ? novos + ' novo' + (novos > 1 ? 's' : '') : ''}</small></div></button>` : ''}
       ${erros ? `<button class="atalho a2" data-jogo="erros" data-sem="todas"><span>📕</span><div><b>Caderno de erros</b><small>${erros} questão${erros > 1 ? 'ões' : ''} para refazer</small></div></button>` : ''}</div>`;
+    html += ata.replace('atalhos', 'atalhos so-cel');
     if (a) {
       const pct = a.conta.length ? Math.round(a.feitosN / a.conta.length * 100) : 0;
       html += `<div class="sec">Estude esta semana</div><div class="card now semana">
@@ -509,10 +511,11 @@ const Aluno = {
       if (pend.length) html += `<div class="alerta pend">📌 Você tem ${pend.length} semana${pend.length > 1 ? 's' : ''} anterior${pend.length > 1 ? 'es' : ''} com itens pendentes. <button class="lnk" data-ir="materiais">Ver materiais ›</button></div>`;
     }
     const prox = semanas.filter(s => !s.aberta).slice(0, 3);
-    if (prox.length) html += `<div class="sec">Próximas semanas</div><div class="card">${prox.map(s => { const d = Math.round((s.lib - h) / 864e5); return `<div class="prox"><span class="cad">🔒</span><div style="flex:1"><div class="wt" style="font-size:14px">Semana ${s.numero} · ${esc(s.titulo)}</div><div class="wd">chega em ${fmt(s.lib)} · faltam ${d} dia${d > 1 ? 's' : ''}</div></div></div>` }).join('')}</div>`;
-    if (avisos.length) html += `<div class="sec">Avisos do Haroldo</div>` + avisos.slice(0, 3).map(av => this.aviso(av)).join('');
-    html += cartaoInstalar();
-    return html;
+    side += ata.replace('atalhos', 'atalhos so-pc');
+    if (prox.length) side += `<div class="sec">Próximas semanas</div><div class="card">${prox.map(s => { const d = Math.round((s.lib - h) / 864e5); return `<div class="prox"><span class="cad">🔒</span><div style="flex:1"><div class="wt" style="font-size:14px">Semana ${s.numero} · ${esc(s.titulo)}</div><div class="wd">chega em ${fmt(s.lib)} · faltam ${d} dia${d > 1 ? 's' : ''}</div></div></div>` }).join('')}</div>`;
+    if (avisos.length) side += `<div class="sec">Avisos do Haroldo</div>` + avisos.slice(0, 3).map(av => this.aviso(av)).join('');
+    side += cartaoInstalar();
+    return `<div class="home"><div class="hmain">${html}</div><div class="hside">${side}</div></div>`;
   },
   aviso(a) { return `<div class="aviso"><h4>📌 ${esc(a.titulo)}</h4>${a.texto ? `<p>${esc(a.texto)}</p>` : ''}${a.link ? `<a href="${esc(a.link)}" target="_blank" rel="noopener">Abrir link ›</a>` : ''}<div class="wd" style="margin-top:4px;font-size:11px">${new Date(a.criado_em).toLocaleDateString('pt-BR')}</div></div>` },
 
@@ -881,10 +884,12 @@ const Aula = {
     let html = data.html;
     if (html.startsWith('gz:')) { const bin = Uint8Array.from(atob(html.slice(3)), c => c.charCodeAt(0)); html = await new Response(new Blob([bin]).stream().pipeThrough(new DecompressionStream('gzip'))).text() }
     const marca = usuario ? esc(`${usuario.user_metadata?.nome || ''} · ${usuario.email}`) : 'Amostra grátis · Haroldo Concurso';
-    $('jCorpo').innerHTML = `<div class="aulabar"><span>Leia aqui ou salve em PDF para estudar offline.</span><button class="dl gold" id="aPdf">Baixar PDF</button></div>
+    $('jCorpo').innerHTML = `<div class="rprog"><div id="aProg"></div></div><div class="rbar"><button class="rb" id="aSum">☰ <span>Sumário</span></button><button class="rb" id="aMenos" aria-label="Diminuir letra">A−</button><button class="rb" id="aMais" aria-label="Aumentar letra">A+</button><button class="rb" id="aTema" aria-label="Modo noturno">🌙</button><span class="rtempo" id="aTempo"></span><button class="dl gold" id="aPdf">Baixar PDF</button></div>
+      <div class="rlay"><aside class="rsum" id="rSum"></aside><div class="rtexto">
       <div class="wm" aria-hidden="true">${Array(40).fill(`<span>${marca}</span>`).join('')}</div>
-      <article class="aula">${html}<p class="uso">${usuario ? `Material de uso exclusivo de ${marca}.` : 'Amostra grátis da Turma Carreiras Policiais.'} Proibida a reprodução ou o compartilhamento.</p></article>${Demo.cta()}`;
+      <article class="aula">${html}<p class="uso">${usuario ? `Material de uso exclusivo de ${marca}.` : 'Amostra grátis da Turma Carreiras Policiais.'} Proibida a reprodução ou o compartilhamento.</p></article><div id="aFim"></div>${Demo.cta()}</div></div>`;
     $('jCorpo').scrollTop = 0;
+    this.leitor(id);
     $('jCorpo').querySelectorAll('figure.esq').forEach(f => f.onclick = () => f.classList.toggle('zoom'));
     $('aPdf').onclick = () => {
       // o navegador usa o título da página como nome do PDF salvo
@@ -892,12 +897,71 @@ const Aula = {
       document.body.classList.add('imprimindo');
       setTimeout(() => { window.print(); document.body.classList.remove('imprimindo'); setTimeout(() => { document.title = t0 }, 1000) }, 50)
     };
+  },
+  // leitor: sumário, progresso, tamanho da letra, modo noturno, continuar de onde parou e concluir
+  leitor(id) {
+    const c = $('jCorpo'), art = c.querySelector('article.aula'), jg = $('jogo');
+    const secs = [...art.querySelectorAll('.ban, h3')];
+    secs.forEach((e, i) => e.id = 'sec' + i);
+    $('rSum').innerHTML = `<div class="rsum-h">Sumário <button class="rb" id="aSumX" aria-label="Fechar">×</button></div>` + (secs.length ? secs.map((e, i) => e.classList.contains('ban')
+      ? `<button class="rs-m" data-sec="${i}">${esc(e.querySelector('span')?.textContent || '')}<b>${esc(e.querySelector('b')?.textContent || e.textContent)}</b></button>`
+      : `<button class="rs-t" data-sec="${i}">${esc(e.textContent)}</button>`).join('') : '<div class="wd">Esta parte não tem seções.</div>');
+    const fecharSum = () => jg.classList.remove('sum-on');
+    $('aSum').onclick = () => jg.classList.toggle('sum-on');
+    $('aSumX').onclick = fecharSum;
+    $('rSum').querySelectorAll('[data-sec]').forEach(b => b.onclick = () => { const e = $('sec' + b.dataset.sec); c.scrollTo({ top: e.offsetTop - 70, behavior: 'smooth' }); if (innerWidth < 1000) fecharSum() });
+    let fs = +ls.get('afs') || 15;
+    const tam = () => { art.style.fontSize = fs + 'px'; ls.set('afs', fs) };
+    tam();
+    $('aMenos').onclick = () => { fs = Math.max(13, fs - 1); tam() };
+    $('aMais').onclick = () => { fs = Math.min(21, fs + 1); tam() };
+    const tema = () => { jg.classList.toggle('noite', ls.get('atema') === 'n'); $('aTema').textContent = ls.get('atema') === 'n' ? '☀️' : '🌙' };
+    tema();
+    $('aTema').onclick = () => { ls.set('atema', ls.get('atema') === 'n' ? 'd' : 'n'); tema() };
+    const pal = (art.textContent.match(/\S+/g) || []).length, min = Math.max(5, Math.round(pal / 180));
+    const k = 'pos_' + id;
+    let t;
+    c.onscroll = () => {
+      const max = c.scrollHeight - c.clientHeight, f = max > 0 ? c.scrollTop / max : 0;
+      $('aProg').style.width = Math.round(f * 100) + '%';
+      $('aTempo').textContent = f > .97 ? 'fim da aula' : `⏱ ${Math.max(1, Math.round(min * (1 - f)))} min restantes`;
+      let at = -1; secs.forEach((e, i) => { if (e.offsetTop - 90 <= c.scrollTop) at = i });
+      $('rSum').querySelectorAll('[data-sec]').forEach(b => b.classList.toggle('on', +b.dataset.sec === at));
+      clearTimeout(t); t = setTimeout(() => ls.set(k, f.toFixed(3)), 300);
+    };
+    c.onscroll();
+    const salvo = +ls.get(k);
+    if (salvo > .03 && salvo < .97) {
+      const b = document.createElement('div'); b.className = 'rvolta';
+      b.innerHTML = `<span>Você parou em ${Math.round(salvo * 100)}% desta aula.</span><button class="dl gold">Continuar</button><button class="rb" aria-label="Fechar">×</button>`;
+      c.prepend(b);
+      b.querySelector('.dl').onclick = () => { c.scrollTo({ top: salvo * (c.scrollHeight - c.clientHeight), behavior: 'smooth' }); b.remove() };
+      b.querySelector('.rb').onclick = () => b.remove();
+      setTimeout(() => b.remove(), 12000);
+    }
+    // fim da aula: marcar como estudada e seguir para o próximo item do dia
+    if (!usuario || typeof Aluno === 'undefined' || !Aluno.d) return;
+    const sem = Aluno.d.semanas.find(x => x.itens.some(i => i.id === id)); if (!sem) return;
+    const eu = sem.itens.find(i => i.id === id);
+    const seq = sem.itens.filter(i => i.dia === eu.dia && (i.disciplina || '') === (eu.disciplina || '') && !EXTRAS.includes(i.categoria))
+      .sort((a, b) => ORDEM_CAT.indexOf(a.categoria) - ORDEM_CAT.indexOf(b.categoria) || a.ordem - b.ordem || String(a.titulo).localeCompare(b.titulo, 'pt-BR', { numeric: true }));
+    const prox = seq[seq.indexOf(eu) + 1];
+    const fim = () => {
+      const feito = Aluno.d.feitos.has(id);
+      $('aFim').innerHTML = `<div class="rfim"><div class="rfim-ic">${feito ? '✅' : '🏁'}</div><b>${feito ? 'Aula marcada como estudada' : 'Chegou ao fim desta parte?'}</b>
+        ${feito ? '' : '<button class="btn" id="aOk">Marcar como estudada</button>'}
+        ${prox ? `<button class="btn ${feito ? '' : 'sec2'}" id="aProx">Próximo: ${esc(prox.titulo)} ›</button>` : ''}</div>`;
+      if ($('aOk')) $('aOk').onclick = async e => { e.target.disabled = true; const r = await sb.from('progresso_materiais').insert({ material_id: id }); if (r.error) { toast('Erro: ' + r.error.message); e.target.disabled = false; return } Aluno.d.feitos.add(id); Jogo.mudou = true; toast('Boa! Aula concluída.'); fim() };
+      if ($('aProx')) $('aProx').onclick = () => prox.categoria === 'aula' && !prox.storage_path ? Aula.abrir(prox.id, prox.titulo, nomeArq(prox))
+        : prox.categoria === 'flashcards' ? Flash.abrir(prox.semana_id, prox.id) : Quiz.abrir(prox.semana_id, prox.id, false);
+    };
+    fim();
   }
 };
 
 const Jogo = {
-  abrir(titulo) { $('jTitulo').textContent = titulo; if ($('jogo').classList.contains('hidden')) abrirCamada('jogo'); $('jogo').classList.remove('hidden'); document.body.style.overflow = 'hidden'; $('jCorpo').innerHTML = '<div class="spin">Carregando…</div>' },
-  fechar() { clearInterval(Prova.tm); $('jogo').classList.add('hidden'); document.body.style.overflow = ''; if (Jogo.mudou && usuario) { Jogo.mudou = false; Aluno.carregar().then(() => Aluno.render()) } }
+  abrir(titulo) { $('jCorpo').onscroll = null; $('jogo').classList.remove('noite', 'sum-on'); $('jTitulo').textContent = titulo; if ($('jogo').classList.contains('hidden')) abrirCamada('jogo'); $('jogo').classList.remove('hidden'); document.body.style.overflow = 'hidden'; $('jCorpo').innerHTML = '<div class="spin">Carregando…</div>' },
+  fechar() { clearInterval(Prova.tm); $('jCorpo').onscroll = null; $('jogo').classList.remove('noite', 'sum-on'); $('jogo').classList.add('hidden'); document.body.style.overflow = ''; if (Jogo.mudou && usuario) { Jogo.mudou = false; Aluno.carregar().then(() => Aluno.render()) } }
 };
 $('jFechar').onclick = () => fecharCamada(() => Jogo.fechar());
 const limpaHtml = s => esc(s || '').replace(/&lt;(\/?)(b|i|p)&gt;/g, '<$1$2>').replace(/&lt;br\s*\/?&gt;/g, '<br>');
