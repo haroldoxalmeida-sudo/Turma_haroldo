@@ -615,3 +615,29 @@ button.tchip{cursor:pointer;border-color:var(--gold)}button.tchip b{color:var(--
   [data-aba="conta"] .content,.content:has(.perfil){max-width:760px}
 }
 .disc{border-left:4px solid var(--dc,var(--navy))}.disc .bar div{background:var(--dc,var(--gold))}
+/* ---- v32: dias e semanas ---- */
+.passos{display:flex;justify-content:space-between;position:relative;margin:14px 2px 12px;padding:0 2px}
+.passos::before{content:'';position:absolute;left:24px;right:24px;top:20px;height:3px;background:#E3E8F0;border-radius:3px}
+.passo{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:4px;border:0;background:none;cursor:pointer;font-family:inherit;padding:0;width:48px}
+.pc{--p:0;width:42px;height:42px;border-radius:50%;background:conic-gradient(var(--gold) calc(var(--p)*1%),#E3E8F0 0);display:flex;align-items:center;justify-content:center;transition:transform .15s}
+.pc b{width:34px;height:34px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;font-size:14px;color:var(--navy)}
+.passo small{font-size:10.5px;font-weight:600;color:var(--grey)}
+.passo.ok .pc{background:var(--green)}.passo.ok .pc b{background:var(--green);color:#fff}
+.passo.hoje .pc b{background:var(--gold);color:var(--navy)}
+.passo.hoje small{color:var(--navy)}
+.passo.sel .pc{transform:scale(1.12);box-shadow:0 0 0 3px #fff,0 0 0 5px var(--navy)}
+.passo.sel small{color:var(--navy);font-weight:700}
+.passo.vazio .pc b{color:#A9B2C2}
+.dia{scroll-margin-top:12px;padding:10px 10px 10px 10px}
+.dia:not(.aberto){box-shadow:none}
+
+.dia:not(.aberto) .ddot{width:38px;height:38px;font-size:15px;border-radius:10px}
+.dia:not(.aberto) .dlbl{margin-bottom:3px}
+.dia:not(.aberto) .dbar{margin-left:48px;margin-top:8px}
+.dia.aberto{box-shadow:0 4px 16px rgba(20,36,63,.10)}
+.dsec{border-left:0;padding-left:0;margin-top:14px}
+.disc-h{background:color-mix(in srgb,var(--dc) 10%,#fff);border-radius:10px;padding:7px 10px;margin:0;color:color-mix(in srgb,var(--dc) 75%,#000)}
+.disc-h i{background:var(--dc)}
+.dsec .item{margin-top:7px}
+.semana .dias{display:flex;flex-direction:column;gap:8px}
+@media(max-width:400px){.card.semana{padding-left:12px;padding-right:12px}.passo{width:44px}.pc{width:38px;height:38px}.pc b{width:31px;height:31px}}

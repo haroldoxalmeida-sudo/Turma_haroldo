@@ -345,7 +345,7 @@ const Aluno = {
   dias(s) {
     const temDia = s.itens.some(i => i.dia) || !!s.plano;
     if (!temDia) return s.itens.map(i => this.item(i)).join('');
-    const fe = this.d.feitos, html = [];
+    const fe = this.d.feitos, html = [], passos = [];
     const prox = this.proxDia(s);
     for (let d = 1; d <= 6; d++) {
       const its = s.itens.filter(i => i.dia === d);
@@ -374,15 +374,16 @@ const Aluno = {
         }).join('');
       }
       const pct = conta.length ? Math.round(feitosD / conta.length * 100) : 0;
-      html.push(`<div class="dia ${estado} ${d === 6 ? 'd6' : ''} ${aberto ? 'aberto' : ''}"><button class="btnhead" data-toggle="${k}">
+      passos.push(`<button class="passo ${estado} ${aberto ? 'sel' : ''} ${!conta.length ? 'vazio' : ''}" data-dia="${s.id}|${d}" aria-label="Dia ${d}"><span class="pc" style="--p:${pct}"><b>${ok ? '✓' : d === 6 ? '🏆' : d}</b></span><small>${d === 6 ? 'Simulado' : 'Dia ' + d}</small></button>`);
+      html.push(`<div class="dia ${estado} ${d === 6 ? 'd6' : ''} ${aberto ? 'aberto' : ''}" id="dia-${s.id}-${d}"><button class="btnhead" data-toggle="${k}">
         <div class="ddot"><small>DIA</small>${ok ? '✓' : d}</div>
         <div class="dinfo"><div class="dlbl">Dia ${d}</div><div class="dchips">${chips}</div></div>
         <div class="dright">${pill}<span class="seta">${aberto ? '▴' : '▾'}</span></div></button>
-        ${conta.length && !ok ? `<div class="dbar"><div style="width:${pct}%"></div></div>` : ''}${corpo}</div>`);
+        ${conta.length && !ok && pct > 0 ? `<div class="dbar"><div style="width:${pct}%"></div></div>` : ''}${corpo}</div>`);
     }
     const sem = s.itens.filter(i => !i.dia);
     if (sem.length) html.push(`<div class="disc-h" style="margin-top:14px">Extras da semana</div>` + sem.map(i => this.item(i)).join(''));
-    return `<div class="dias">${html.join('')}</div>`;
+    return `<div class="passos">${passos.join('')}</div><div class="dias">${html.join('')}</div>`;
   },
   proxDia(s) {
     for (let d = 1; d <= 6; d++) { const c = s.itens.filter(i => i.dia === d && !EXTRAS.includes(i.categoria)); if (c.length && !c.every(i => this.d.feitos.has(i.id))) return d }
@@ -591,7 +592,14 @@ const Aluno = {
     c.querySelectorAll('[data-jogo]').forEach(b => b.onclick = () => b.dataset.jogo === 'flashcards' ? Flash.abrir(b.dataset.sem, b.dataset.mat) : b.dataset.jogo === 'simulado' ? Prova.abrir(b.dataset.mat) : Quiz.abrir(b.dataset.sem, b.dataset.mat, b.dataset.jogo === 'erros'));
     c.querySelectorAll('[data-ir]').forEach(b => b.onclick = () => this.ir(b.dataset.ir));
     c.querySelectorAll('[data-filtro]').forEach(b => b.onclick = () => { this.filtro = b.dataset.filtro; this.render() });
-    c.querySelectorAll('[data-toggle]').forEach(b => b.onclick = () => { const k = b.dataset.toggle; this.abertas[k] = !(this.abertas[k] ?? (this.aba === 'materiais' && this.d.semanas.filter(s => s.aberta).slice(-1)[0]?.id === k)); this.render() });
+    c.querySelectorAll('[data-toggle]').forEach(b => b.onclick = () => {
+      const k = b.dataset.toggle, era = b.closest('.dia')?.classList.contains('aberto');
+      if (k.startsWith('d') && b.closest('.dia')) { const sid = k.slice(1, -1); for (let d = 1; d <= 6; d++) this.abertas['d' + sid + d] = false; this.abertas[k] = !era }
+      else this.abertas[k] = !(this.abertas[k] ?? (this.aba === 'materiais' && this.d.semanas.filter(s => s.aberta).slice(-1)[0]?.id === k));
+      this.render();
+      if (!era && b.closest('.dia')) setTimeout(() => document.querySelector(`[data-toggle="${k}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 30);
+    });
+    c.querySelectorAll('[data-dia]').forEach(b => b.onclick = () => { const [sid, d] = b.dataset.dia.split('|'); for (let i = 1; i <= 6; i++) this.abertas['d' + sid + i] = i === +d; this.render(); setTimeout(() => $(`dia-${sid}-${d}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 30) });
     c.querySelectorAll('[data-topico]').forEach(b => b.onclick = () => this.alternarTopico(b.dataset.topico, b));
     if ($('buscaLei')) $('buscaLei').oninput = e => { const q = e.target.value.toLowerCase().trim(); c.querySelectorAll('.lei').forEach(x => x.style.display = !q || x.dataset.busca.includes(q) ? '' : 'none'); c.querySelectorAll('.lgrupo').forEach(g => g.style.display = [...g.querySelectorAll('.lei')].some(x => x.style.display !== 'none') ? '' : 'none') };
     c.querySelectorAll('[data-cdia]').forEach(b => b.onclick = () => { const i = +b.dataset.cdia, s = this.cdraft.dias; s.has(i) ? s.size > 1 && s.delete(i) : s.add(i); this.render() });
