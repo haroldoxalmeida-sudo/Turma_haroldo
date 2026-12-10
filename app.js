@@ -488,7 +488,7 @@ const Aluno = {
     const ds = hoje().toLocaleDateString('pt-BR', { weekday: 'long', day: '2-digit', month: '2-digit' });
     if (edital?.data_prova) { const f = diasAte(edital.data_prova); if (f >= 0) ch.push(`<span class="tchip"><b>${f}</b> dias p/ prova</span>`) }
     if (edital) ch.push(`<button class="tchip" data-ir="edital"><b>${edital.pct}%</b> do edital ›</button>`);
-    ch.push(`<span class="tchip"><b>${semanas.filter(s => s.concluida).length}/${semanas.filter(s => s.aberta).length}</b> semanas</span>`);
+    ch.push(`<span class="tchip"><b>${semanas.filter(s => s.concluida).length}/${semanas.filter(s => s.aberta).length}</b> semanas concluídas</span>`);
     const pct = a && a.conta.length ? Math.round(a.feitosN / a.conta.length * 100) : 0;
     $('prog').innerHTML = `<div class="tdata">${ds.charAt(0).toUpperCase() + ds.slice(1)}</div>${a ? `<div class="tsem"><small>Semana ${a.numero}: ${a.feitosN} de ${a.conta.length} itens</small><b>${pct}%</b></div><div class="bar"><div style="width:${pct}%"></div></div>` : ''}<div class="tchips">${ch.join('')}</div>`;
     $('prog').classList.remove('hidden');
@@ -521,7 +521,7 @@ const Aluno = {
     }
     const prox = semanas.filter(s => !s.aberta).slice(0, 3);
     side += ata.replace('atalhos', 'atalhos so-pc');
-    if (prox.length) side += `<div class="sec">Próximas semanas</div><div class="card">${prox.map(s => { const d = Math.round((s.lib - h) / 864e5); return `<div class="prox"><span class="cad">🔒</span><div style="flex:1"><div class="wt" style="font-size:14px">Semana ${s.numero} · ${esc(s.titulo)}</div><div class="wd">chega em ${fmt(s.lib)} · faltam ${d} dia${d > 1 ? 's' : ''}</div></div></div>` }).join('')}</div>`;
+    if (prox.length) side += `<div class="sec">Próximas semanas</div><div class="card">${prox.map(s => { const d = Math.round((s.lib - h) / 864e5); return `<div class="prox"><span class="cad">🔒</span><div style="flex:1"><div class="wt" style="font-size:14px">Semana ${s.numero} · ${esc(s.titulo)}</div><div class="wd">${d <= 0 ? 'chega hoje' : `chega em ${fmt(s.lib)} · ${d === 1 ? 'falta 1 dia' : `faltam ${d} dias`}`}</div></div></div>` }).join('')}</div>`;
     if (avisos.length) side += `<div class="sec">Avisos do Haroldo</div>` + avisos.slice(0, 3).map(av => this.aviso(av)).join('');
     side += cartaoInstalar();
     return `<div class="home"><div class="hmain">${html}</div><div class="hside">${side}</div></div>`;
@@ -565,7 +565,7 @@ const Aluno = {
     if (!L.length) return `<div class="empty card"><h3>⚖️ Legislação</h3><p>Em breve aqui você vai encontrar todas as leis do seu edital.</p></div>`;
     const grupos = [...new Set(L.map(l => l.grupo))];
     return `<div class="explica" style="margin-bottom:10px"><b>Lei seca completa do edital</b><br>Na Aula Completa você estuda os artigos de cada assunto. Aqui fica a lei inteira, sempre pelo texto oficial e atualizado.</div>
-      <div class="pf"><input id="buscaLei" placeholder="🔎 Buscar lei (ex.: drogas, 11.343, Maria da Penha)" autocomplete="off"></div>
+      <div class="pf"><input id="buscaLei" placeholder="🔎 Buscar lei (ex.: drogas, 11.343)" autocomplete="off"></div>
       ${grupos.map(g => `<div class="lgrupo"><div class="sec">${esc(g)}</div><div class="card">${L.filter(l => l.grupo === g).map(l => `<div class="lei" data-busca="${esc((l.nome + ' ' + (l.numero || '') + ' ' + g).toLowerCase())}"><span class="lic">⚖️</span>
         <div style="flex:1"><div class="inm">${esc(l.nome)}</div><div class="wd">${esc(l.numero || '')}${l.conferida_em ? ' · conferida em ' + dataLocal(l.conferida_em).toLocaleDateString('pt-BR') : ''}</div></div>
         ${l.url_oficial ? `<a class="dl" href="${esc(l.url_oficial)}" target="_blank" rel="noopener">Ler ↗</a>` : '<span class="tag">em breve</span>'}</div>`).join('')}</div></div>`).join('')}

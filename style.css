@@ -670,3 +670,4 @@ button.tchip{cursor:pointer;border-color:var(--gold)}button.tchip b{color:var(--
 .tr-box b{display:block;font-size:16px;color:var(--navy);margin:2px 0 4px}
 .tr-box p{font-size:13.5px;line-height:1.5;color:var(--ink);margin:0}
 .tr-bt{display:flex;justify-content:space-between;align-items:center;margin-top:12px}
+.disc .pbar div{background:var(--dc,var(--gold))}
