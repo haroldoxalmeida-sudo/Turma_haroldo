@@ -57,7 +57,7 @@ const Demo = {
   cta(final) {
     if (usuario) return '';
     return `<div class="cta ${final ? 'final' : ''}"><div class="cta-k">GOSTOU?</div><h3>Libere a trilha completa</h3>
-      <p>Assinatura mensal de <b>R$ 49,90</b> no Pix. Uma semana nova de estudos por vez, do Dia 1 ao simulado.</p>
+      <p>Assinatura mensal de <b>R$ 49,90</b> no Pix. Uma semana nova de estudos por vez, da Etapa 1 ao simulado.</p>
       <ol><li>Crie sua conta</li><li>Faça o Pix</li><li>O Haroldo libera seu acesso</li></ol>
       <button class="btn" data-assinar>Criar minha conta</button>
       <a class="wa" href="${WA_DEMO}" target="_blank" rel="noopener">Tirar dúvidas no WhatsApp</a></div>`;
@@ -65,7 +65,7 @@ const Demo = {
   render() {
     const c = $('conteudo'), its = this.itens;
     const como = [
-      ['🗓️', 'Uma semana por vez', 'Do Dia 1 ao Dia 5, cerca de 4 horas por dia, com 2 disciplinas. No Dia 6, o simulado semanal.'],
+      ['🗓️', 'Uma semana por vez', 'Da Etapa 1 à Etapa 5, cerca de 4 horas cada, com 2 disciplinas. Na Etapa 6, o simulado semanal.'],
       ['📘', 'Aula Completa', 'Teoria aprofundada no conteúdo do edital, com o texto da lei transcrito, jurisprudência separada e esquemas visuais. Leia no celular ou baixe em PDF.'],
       ['✍️', 'Questões comentadas', 'Inéditas, no estilo da UFMT. Cada comentário é uma mini aula: por que a certa está certa, por que cada errada está errada, como a banca cobra e onde está a armadilha.'],
       ['🃏', 'Flashcards', 'Revisão ativa da aula: cada card volta em 1, 3, 7, 15 e 30 dias, conforme você acerta.'],
@@ -74,8 +74,8 @@ const Demo = {
     ];
     const blocoDia = d => {
       const di = its.filter(i => i.dia === d);
-      if (d >= 3 && d <= 5) return `<div class="dia lock"><div class="btnhead"><div class="ddot"><small>DIA</small>${d}</div>
-        <div class="dinfo"><div class="dlbl">Dia ${d}</div><div class="wd">Aula, questões e flashcards de mais 2 disciplinas</div></div>
+      if (d >= 3 && d <= 5) return `<div class="dia lock"><div class="btnhead"><div class="ddot"><small>ETAPA</small>${d}</div>
+        <div class="dinfo"><div class="dlbl">Etapa ${d}</div><div class="wd">Aula, questões e flashcards de mais 2 disciplinas</div></div>
         <div class="dright"><span class="dpill soon">🔒 Assinantes</span></div></div></div>`;
       const aberto = this.abertas[d] ?? false;
       const discs = [...new Set(di.map(i => i.disciplina))];
@@ -90,14 +90,14 @@ const Demo = {
         }).join('');
       }
       return `<div class="dia ${d === 6 ? 'd6' : ''} ${aberto ? 'aberto' : ''}"><button class="btnhead" data-dtog="${d}">
-        <div class="ddot"><small>DIA</small>${d}</div>
-        <div class="dinfo"><div class="dlbl">Dia ${d}</div><div class="dchips">${chips}</div></div>
+        <div class="ddot"><small>ETAPA</small>${d}</div>
+        <div class="dinfo"><div class="dlbl">Etapa ${d}</div><div class="dchips">${chips}</div></div>
         <div class="dright"><span class="dpill hoje">Grátis</span><span class="seta">${aberto ? '▴' : '▾'}</span></div></button>${corpo}</div>`;
     };
     c.innerHTML = `<div class="demo">
       <div class="dhero"><div class="cta-k">TURMA CARREIRAS POLICIAIS · PJC-MT</div>
         <h2>Experimente antes de assinar</h2>
-        <p>O <b>Dia 1</b>, o <b>Dia 2</b> e o <b>simulado semanal</b> da Semana 1 estão abertos para você, sem cadastro. Use do mesmo jeito que o aluno usa: leia a aula, resolva as questões, pratique os flashcards e faça o simulado.</p>
+        <p>A <b>Etapa 1</b>, a <b>Etapa 2</b> e o <b>simulado semanal</b> da Semana 1 estão abertos para você, sem cadastro. Use do mesmo jeito que o aluno usa: leia a aula, resolva as questões, pratique os flashcards e faça o simulado.</p>
         <small>Preparação para Escrivão e Investigador (edital UFMT), com material feito pelo Haroldo, aprovado na Polícia Penal e na Polícia Civil.</small></div>
       <div class="sec">Como funciona</div>
       <div class="card comof">${como.map(([ic, t, d]) => `<div class="cf"><span>${ic}</span><div><b>${t}</b><p>${d}</p></div></div>`).join('')}
@@ -321,7 +321,7 @@ const Aluno = {
     const titulos = { inicio: 'Sua semana de estudos', materiais: 'Seus materiais', edital: 'Edital vivo', conta: 'Minha conta', leis: 'Legislação' };
     $('ttl').textContent = titulos[this.aba];
     $('prog').classList.add('hidden');
-    if (this.aba === 'inicio') this.topo();
+    if (this.aba === 'inicio') { this.topo(); if (!ls.get('tour1') && usuario) setTimeout(() => Tour.iniciar(), 600) }
     const c = $('conteudo');
     c.innerHTML = (trilhas.length > 1 ? `<div class="pf" style="margin-bottom:12px"><select id="selTrilha">${trilhas.map(t => `<option value="${t.id}" ${t.id === this.trilha.id ? 'selected' : ''}>${esc(t.nome)}</option>`).join('')}</select></div>` : '') + this['tela_' + this.aba]();
     if ($('selTrilha')) $('selTrilha').onchange = async e => { this.trilha = trilhas.find(t => t.id === e.target.value); ls.set('trilha', this.trilha.id); c.innerHTML = '<div class="spin">Carregando…</div>'; await this.carregar(); this.render() };
@@ -356,7 +356,7 @@ const Aluno = {
       const ok = conta.length && feitosD === conta.length;
       const k = 'd' + s.id + d, aberto = this.abertas[k] ?? (d === prox);
       const estado = ok ? 'ok' : d === prox ? 'hoje' : '';
-      const pill = ok ? '<span class="dpill ok">✓ Concluído</span>' : d === prox ? '<span class="dpill hoje">Hoje</span>' : conta.length ? `<span class="dpill">${feitosD}/${conta.length}</span>` : '<span class="dpill soon">Em breve</span>';
+      const pill = ok ? '<span class="dpill ok">✓ Concluída</span>' : d === prox ? '<span class="dpill hoje">Próxima</span>' : !conta.length ? '<span class="dpill soon">Em breve</span>' : aberto ? `<span class="dpill">${feitosD}/${conta.length}</span>` : '';
       const chips = d === 6 ? '<span class="dchip sim">🏆 Simulado semanal · 2h30</span>' : discs.map(dn => `<span class="dchip" style="--dc:${corDisc(dn)}">${esc(dn)}</span>`).join('');
       let corpo = '';
       if (aberto) {
@@ -374,12 +374,12 @@ const Aluno = {
         }).join('');
       }
       const pct = conta.length ? Math.round(feitosD / conta.length * 100) : 0;
-      passos.push(`<button class="passo ${estado} ${aberto ? 'sel' : ''} ${!conta.length ? 'vazio' : ''}" data-dia="${s.id}|${d}" aria-label="Dia ${d}"><span class="pc" style="--p:${pct}"><b>${ok ? '✓' : d === 6 ? '🏆' : d}</b></span><small>${d === 6 ? 'Simulado' : 'Dia ' + d}</small></button>`);
+      passos.push(`<button class="passo ${estado} ${aberto ? 'sel' : ''} ${!conta.length ? 'vazio' : ''}" data-dia="${s.id}|${d}" aria-label="Etapa ${d}"><span class="pc" style="--p:${pct}"><b>${ok ? '✓' : d === 6 ? '🏆' : d}</b></span><small>${d === 6 ? 'Simulado' : 'Etapa ' + d}</small></button>`);
       html.push(`<div class="dia ${estado} ${d === 6 ? 'd6' : ''} ${aberto ? 'aberto' : ''}" id="dia-${s.id}-${d}"><button class="btnhead" data-toggle="${k}">
-        <div class="ddot"><small>DIA</small>${ok ? '✓' : d}</div>
-        <div class="dinfo"><div class="dlbl">Dia ${d}</div><div class="dchips">${chips}</div></div>
+        <div class="ddot"><small>ETAPA</small>${ok ? '✓' : d}</div>
+        <div class="dinfo"><div class="dlbl">Etapa ${d}</div><div class="dchips">${chips}</div></div>
         <div class="dright">${pill}<span class="seta">${aberto ? '▴' : '▾'}</span></div></button>
-        ${conta.length && !ok && pct > 0 ? `<div class="dbar"><div style="width:${pct}%"></div></div>` : ''}${corpo}</div>`);
+        ${conta.length && !ok && pct > 0 && aberto ? `<div class="dbar"><div style="width:${pct}%"></div></div>` : ''}${corpo}</div>`);
     }
     const sem = s.itens.filter(i => !i.dia);
     if (sem.length) html.push(`<div class="disc-h" style="margin-top:14px">Extras da semana</div>` + sem.map(i => this.item(i)).join(''));
@@ -448,12 +448,12 @@ const Aluno = {
       const prox = this.d.semanas.find(x => !x.aberta);
       return html + `<div class="cr-hoje ok"><b>Tudo em dia! 🎉</b><small>${prox ? `A Semana ${prox.numero} chega em ${fmt(prox.lib)}. Até lá, use a revisão de flashcards e o caderno de erros.` : 'Você concluiu todo o conteúdo liberado.'}</small></div></div>`;
     }
-    const bloco = (b, botao) => `<div class="cr-b"><div style="flex:1"><div class="cr-n">${esc(b.nome)}</div><div class="wd">Semana ${b.s.numero} · Dia ${b.d}${b.cont ? ' (continuação)' : ''} · ${this.hrs(b.h)}</div></div>${botao ? `<button class="dl gold" data-abrirdia="${b.s.id}|${b.d}">Estudar</button>` : ''}</div>`;
+    const bloco = (b, botao) => `<div class="cr-b"><div style="flex:1"><div class="cr-n">${esc(b.nome)}</div><div class="wd">Semana ${b.s.numero} · Etapa ${b.d}${b.cont ? ' (continuação)' : ''} · ${this.hrs(b.h)}</div></div>${botao ? `<button class="dl gold" data-abrirdia="${b.s.id}|${b.d}">Estudar</button>` : ''}</div>`;
     const prim = ag.out[0], ehHoje = prim && +prim.dt === +h0;
     html += ehHoje ? `<div class="cr-hoje"><div class="cr-lbl">HOJE</div>${prim.blocos.map(b => bloco(b, true)).join('')}</div>`
       : `<div class="cr-hoje folga"><b>Hoje é dia de descanso 😌</b><small>${prim ? `Próximo estudo: ${SEMANA_LONGA[prim.dt.getDay()]}, ${fmt(prim.dt)}.` : ''} Se sobrar um tempo, faça a revisão de flashcards.</small></div>`;
     const resto = ag.out.slice(ehHoje ? 1 : 0, (ehHoje ? 1 : 0) + (this.crMais ? 10 : 3));
-    if (resto.length) html += `<div class="cr-lista">${resto.map(x => `<div class="cr-dia"><div class="cr-data"><b>${SEMANA_CURTA[x.dt.getDay()]}</b><span>${fmt(x.dt)}</span></div><div class="cr-txt">${x.blocos.map(b => `<span>Dia ${b.d}${b.cont ? ' (cont.)' : ''}</span> ${esc(b.nome)}`).join('<br>')}</div><small>${this.hrs(x.blocos.reduce((a, b) => a + b.h, 0))}</small></div>`).join('')}</div>`;
+    if (resto.length) html += `<div class="cr-lista">${resto.map(x => `<div class="cr-dia"><div class="cr-data"><b>${SEMANA_CURTA[x.dt.getDay()]}</b><span>${fmt(x.dt)}</span></div><div class="cr-txt">${x.blocos.map(b => `<span>Etapa ${b.d}${b.cont ? ' (cont.)' : ''}</span> ${esc(b.nome)}`).join('<br>')}</div><small>${this.hrs(x.blocos.reduce((a, b) => a + b.h, 0))}</small></div>`).join('')}</div>`;
     if (ag.out.length > (ehHoje ? 4 : 3)) html += `<button class="cr-mais" data-crono="mais">${this.crMais ? 'Ver menos ▴' : 'Ver mais dias ▾'}</button>`;
     const prox = this.d.semanas.find(x => !x.aberta);
     if (ag.fim) {
@@ -501,8 +501,8 @@ const Aluno = {
     const venc = this.trilha.mat.vence_em ? diasAte(this.trilha.mat.vence_em) : 99;
     let html = (venc <= 7 ? this.vencimento() : '') + this.cardCrono();
     if (!ls.get('comoFunciona')) html += !this.expAberto ? `<div class="explica mini"><button class="exp-h" id="bAbrirExp">❔ <b>Como funciona a Turma</b><span>ver ▾</span></button><button class="x" id="bFecharExp" aria-label="Fechar">×</button></div>` : `<div class="explica"><button class="x" id="bFecharExp" aria-label="Fechar">×</button><b>Como funciona a Turma</b>
-      <ol><li>Toda semana libera um <b>pacote novo</b>, dividido em <b>6 dias</b> de 4h, com 2 disciplinas por dia.</li>
-      <li>Em cada dia: <b>revisão</b> (flashcards), <b>Aula Completa</b> (teoria + lei seca) e <b>questões</b>. O mapa mental é extra.</li>
+      <ol><li>Toda semana libera um <b>pacote novo</b>, dividido em <b>6 etapas</b> de cerca de 4h, com 2 disciplinas por etapa. Você encaixa as etapas na sua rotina pelo cronograma.</li>
+      <li>Em cada etapa: <b>revisão</b> (flashcards), <b>Aula Completa</b> (teoria + lei seca) e <b>questões</b>. O mapa mental é extra.</li>
       <li>Toque no <b>círculo</b> de cada item para marcar como concluído.</li>
       <li>Ao concluir a semana, os assuntos são marcados no seu <b>Edital vivo</b>.</li>
       <li>Os <b>cadeados</b> mostram o que vem pela frente e quando chega.</li></ol></div>`;
@@ -975,6 +975,46 @@ const Aula = {
     };
     fim();
   }
+};
+
+// guia rápido da primeira visita: destaca 4 pontos da tela e some
+const Tour = {
+  passos: [
+    ['.crono', '📅 O que estudar hoje', 'Monte aqui o seu cronograma. Depois, este cartão mostra o que estudar a cada dia. É só tocar em Estudar.'],
+    ['.passos', '🔵 As etapas da semana', 'Cada bolinha é uma etapa de cerca de 4h. Toque para abrir. Ela vai enchendo conforme você avança.'],
+    ['.dia.aberto .item .chk', '✓ Marque o que terminou', 'Toque no círculo quando concluir um item. Questões e flashcards se marcam sozinhos quando você chega ao fim.'],
+    ['#nav', '🧭 O resto da plataforma', 'Em Materiais ficam todas as semanas; no Edital, o seu progresso por tópico; em Leis, a lei seca completa.']
+  ],
+  iniciar() {
+    if ($('tour') || !$('conteudo') || Aluno.aba !== 'inicio') return;
+    this.lista = this.passos.filter(p => { const e = document.querySelector(p[0]); return e && e.getClientRects().length });
+    if (!this.lista.length) return;
+    const d = document.createElement('div'); d.id = 'tour';
+    d.innerHTML = '<div class="tr-luz"></div><div class="tr-box"><div class="tr-n"></div><b></b><p></p><div class="tr-bt"><button class="lnk" id="trPular">Pular</button><button class="dl gold" id="trOk">Próximo</button></div></div>';
+    document.body.appendChild(d);
+    $('trPular').onclick = () => this.fim();
+    $('trOk').onclick = () => this.ir(this.i + 1);
+    this.onr = () => this.pos(); addEventListener('resize', this.onr);
+    this.ir(0);
+  },
+  ir(i) {
+    if (i >= this.lista.length) return this.fim();
+    this.i = i; const [sel, t, txt] = this.lista[i], e = document.querySelector(sel);
+    $('tour').querySelector('.tr-n').textContent = `${i + 1} de ${this.lista.length}`;
+    $('tour').querySelector('b').textContent = t; $('tour').querySelector('p').textContent = txt;
+    $('trOk').textContent = i + 1 < this.lista.length ? 'Próximo' : 'Entendi!';
+    if (sel !== '#nav') e.scrollIntoView({ block: e.offsetHeight > innerHeight * .45 ? 'start' : 'center', behavior: 'smooth' });
+    setTimeout(() => this.pos(), 380);
+  },
+  pos() {
+    const e = document.querySelector(this.lista[this.i][0]); if (!e || !$('tour')) return;
+    const r = e.getBoundingClientRect(), m = 6, luz = $('tour').querySelector('.tr-luz'), box = $('tour').querySelector('.tr-box');
+    Object.assign(luz.style, { left: r.left - m + 'px', top: r.top - m + 'px', width: r.width + m * 2 + 'px', height: r.height + m * 2 + 'px' });
+    const h = box.offsetHeight, alto = r.height > innerHeight * .45;
+    box.style.top = alto ? innerHeight - h - 90 + 'px' : r.bottom + h + 24 < innerHeight ? r.bottom + 14 + 'px' : Math.max(12, r.top - h - 14) + 'px';
+    box.style.left = Math.min(Math.max(12, r.left), innerWidth - box.offsetWidth - 12) + 'px';
+  },
+  fim() { ls.set('tour1', '1'); removeEventListener('resize', this.onr); $('tour')?.remove() }
 };
 
 const Jogo = {

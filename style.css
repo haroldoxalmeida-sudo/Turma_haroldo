@@ -662,3 +662,11 @@ button.tchip{cursor:pointer;border-color:var(--gold)}button.tchip b{color:var(--
 .sbody{padding:4px 12px 12px}
 .semana .passos{margin-top:14px}
 .rot{display:flex;gap:6px;align-items:flex-start;font-size:12px;padding:7px 10px}
+/* ---- v34: guia da primeira visita ---- */
+#tour{position:fixed;inset:0;z-index:200}
+.tr-luz{position:fixed;border-radius:14px;box-shadow:0 0 0 9999px rgba(12,22,40,.62);transition:all .3s ease;pointer-events:none}
+.tr-box{position:fixed;width:min(320px,calc(100vw - 24px));background:#fff;border-radius:16px;padding:14px 16px;box-shadow:0 12px 32px rgba(0,0,0,.3);transition:top .3s,left .3s}
+.tr-n{font-size:11px;font-weight:700;color:var(--gold);letter-spacing:.5px}
+.tr-box b{display:block;font-size:16px;color:var(--navy);margin:2px 0 4px}
+.tr-box p{font-size:13.5px;line-height:1.5;color:var(--ink);margin:0}
+.tr-bt{display:flex;justify-content:space-between;align-items:center;margin-top:12px}
