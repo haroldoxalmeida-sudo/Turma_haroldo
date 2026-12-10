@@ -389,6 +389,14 @@ const Aluno = {
     for (let d = 1; d <= 6; d++) { const c = s.itens.filter(i => i.dia === d && !EXTRAS.includes(i.categoria)); if (c.length && !c.every(i => this.d.feitos.has(i.id))) return d }
     return 0;
   },
+  // cabeçalho da semana: faixa azul com número, título e anel de progresso
+  semHead(s, toggle, aberto) {
+    const pct = s.conta.length ? Math.round(s.feitosN / s.conta.length * 100) : 0;
+    const t = String(s.titulo || ''), [ciclo, resto] = t.includes(' · ') ? [t.split(' · ')[0], t.split(' · ').slice(1).join(' · ')] : ['', t];
+    const inner = `<div style="flex:1;min-width:0;text-align:left"><div class="slbl">SEMANA ${s.numero}${ciclo ? ' · ' + esc(ciclo.toUpperCase()) : ''}${s.concluida ? ' · <span>✓ CONCLUÍDA</span>' : ''}</div><div class="stit">${esc(resto)}</div><div class="ssub">${s.feitosN} de ${s.conta.length} itens concluídos</div></div>
+      <div class="sring ${s.concluida ? 'ok' : ''}" style="--p:${pct}"><b>${s.concluida ? '✓' : pct + '%'}</b></div>${toggle ? `<span class="seta">${aberto ? '▴' : '▾'}</span>` : ''}`;
+    return toggle ? `<button class="shead btnhead" data-toggle="${s.id}">${inner}</button>` : `<div class="shead">${inner}</div>`;
+  },
   // --- cronograma pessoal: encaixa os dias da trilha (4h cada) na rotina do aluno
   nomeDia(s, d) {
     const its = s.itens.filter(i => i.dia === d), plano = (s.plano && s.plano[d]) || [];
@@ -506,9 +514,8 @@ const Aluno = {
     html += ata.replace('atalhos', 'atalhos so-cel');
     if (a) {
       const pct = a.conta.length ? Math.round(a.feitosN / a.conta.length * 100) : 0;
-      html += `<div class="sec">Estude esta semana</div><div class="card now semana">
-        <div class="shead"><div class="dot">${a.numero}</div><div style="flex:1"><div class="wt">Semana ${a.numero} · ${esc(a.titulo)}</div>${a.descricao ? `<div class="wd">${esc(a.descricao)}</div>` : ''}</div>${a.concluida ? '<span class="tag okk">concluída</span>' : ''}</div>
-        ${a.itens.length ? this.dias(a) : '<div class="wd" style="margin-top:8px">O material desta semana está sendo preparado. Fique de olho no mural!</div>'}</div>`;
+      html += `<div class="sec">Estude esta semana</div><div class="card now semana">${this.semHead(a, false)}
+        <div class="sbody">${a.itens.length ? this.dias(a) : '<div class="wd" style="margin-top:8px">O material desta semana está sendo preparado. Fique de olho no mural!</div>'}</div></div>`;
       const pend = semanas.filter(s => s.aberta && s !== a && !s.concluida && s.conta.length);
       if (pend.length) html += `<div class="alerta pend">📌 Você tem ${pend.length} semana${pend.length > 1 ? 's' : ''} anterior${pend.length > 1 ? 'es' : ''} com itens pendentes. <button class="lnk" data-ir="materiais">Ver materiais ›</button></div>`;
     }
@@ -529,9 +536,8 @@ const Aluno = {
       const itens = s.itens.filter(i => this.filtro === 'todos' || i.categoria === this.filtro);
       if (this.filtro !== 'todos' && !itens.length) return '';
       const aberto = this.abertas[s.id] ?? (idx === 0);
-      return `<div class="card ${s === this.atual ? 'now' : s.concluida ? 'ok' : ''} semana"><button class="shead btnhead" data-toggle="${s.id}">
-        <div class="dot">${s.concluida ? '✓' : s.numero}</div><div style="flex:1;text-align:left"><div class="wt">Semana ${s.numero} · ${esc(s.titulo)}</div><div class="wd">${s.feitosN}/${s.conta.length} concluídos</div></div><span class="seta">${aberto ? '▴' : '▾'}</span></button>
-        ${aberto ? (itens.length || (s.plano && this.filtro === 'todos') ? (this.filtro === 'todos' ? this.dias(s) : itens.map(i => this.item(i)).join('')) : '<div class="wd" style="margin-top:8px">Material em preparação.</div>') : ''}</div>`;
+      return `<div class="card ${s === this.atual ? 'now' : s.concluida ? 'ok' : ''} semana ${aberto ? 'aberta' : 'fechada'}">${this.semHead(s, true, aberto)}
+        ${aberto ? '<div class="sbody">' + (itens.length || (s.plano && this.filtro === 'todos') ? (this.filtro === 'todos' ? this.dias(s) : itens.map(i => this.item(i)).join('')) : '<div class="wd" style="margin-top:8px">Material em preparação.</div>') + '</div>' : ''}</div>`;
     }).join('');
     const bloq = this.d.semanas.filter(s => !s.aberta).length;
     if (bloq) html += `<div class="wd" style="text-align:center;margin:10px">🔒 Mais ${bloq} semana${bloq > 1 ? 's' : ''} chegando. Veja as datas no Início.</div>`;
