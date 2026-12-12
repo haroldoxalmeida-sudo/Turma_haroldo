@@ -25,7 +25,7 @@ function toast(t) { const e = document.createElement('div'); e.className = 'toas
 async function copiar(t) { try { await navigator.clipboard.writeText(t); toast('Copiado!') } catch { prompt('Copie:', t) } }
 
 // ---------- PLATAFORMA: a mesma base atende a Turma Carreiras Policiais e a Turma Prefeituras ----------
-const PLAT = window.PLAT === 'prefeituras' ? 'prefeituras' : 'policial';
+const PLAT = ['prefeituras', 'fiscal'].includes(window.PLAT) ? window.PLAT : 'policial';
 const MARCA = {
   policial: { turma: 'Turma Carreiras Policiais', kicker: 'TURMA CARREIRAS POLICIAIS', publico: 'Preparação para carreiras policiais: Polícia Civil, Polícia Penal, PRF e outras que vamos acrescentando.', estilo: 'no estilo das bancas de concursos policiais', autor: 'Aprovado na Polícia Penal e na Polícia Civil' },
   prefeituras: { turma: 'Turma Concursos Públicos', kicker: 'TURMA CONCURSOS PÚBLICOS', publico: 'Preparação para concursos públicos nas áreas de saúde, educação, administração e cargos operacionais.',
@@ -34,7 +34,12 @@ const MARCA = {
       ['📋', 'Administrativo', [['Auxiliar, Agente e Assistente Administrativo', 1, 'administrativo'], ['Recepcionista e Atendente', 0]]],
       ['🎓', 'Educação', [['Professor de Anos Iniciais', 1, 'professor-anos-iniciais'], ['Professor de Educação Infantil', 1, 'professor-educacao-infantil'], ['Profissional de Apoio à Inclusão Escolar', 0], ['Técnico em Desenvolvimento Infantil e Monitor', 0]]],
       ['🛠️', 'Operacional (nível fundamental)', [['Motorista', 2, 'nivel-fundamental'], ['Vigia', 2, 'nivel-fundamental'], ['Auxiliar de Serviços Gerais', 2, 'nivel-fundamental']]]
-    ], estilo: 'no estilo das bancas de concursos públicos', autor: 'Aprovado na Polícia Penal e na Polícia Civil' }
+    ], estilo: 'no estilo das bancas de concursos públicos', autor: 'Aprovado na Polícia Penal e na Polícia Civil' },
+  fiscal: { turma: 'Turma Área Fiscal e Controle', kicker: 'TURMA ÁREA FISCAL E CONTROLE', publico: 'Preparação para concursos da área fiscal, tributária e de controle interno: Auditor, Fiscal de Tributos, Agente Fazendário e cargos afins.',
+    cargos: [
+      ['🔎', 'Controle Interno', [['Auditor Público Interno · Guiratinga/MT', 1, 'auditor-publico-interno-guiratinga']]],
+      ['🧾', 'Fiscal e Tributária', [['Auditor Fiscal de Tributos', 0], ['Fiscal de Tributos', 0], ['Agente Fazendário', 0]]]
+    ], estilo: 'no estilo das bancas da área fiscal e de controle', autor: 'Aprovado na Polícia Penal e na Polícia Civil' }
 }[PLAT];
 
 // ---------- AMOSTRA GRÁTIS (visitante sem cadastro) ----------
@@ -953,7 +958,7 @@ const Painel = {
     const { peds, alunos } = this.dados, nome = u => { const a = alunos.find(x => x.user_id === u); return a ? (a.nome || a.email || 'Aluno') + (a.email && a.nome ? ' · ' + a.email : '') : 'Aluno' };
     const zap = u => (alunos.find(x => x.user_id === u)?.whatsapp || '').replace(/\D/g, '');
     $('pBody').innerHTML = `<div class="wd" style="margin:0 4px 10px">Editais enviados pelos alunos. Baixe o PDF, monte a trilha comigo e atualize o status: o aluno vê na aba Edital.</div>` + (peds.map(p => { const z = zap(p.user_id); return `<div class="card al"><div class="nm">${esc(p.concurso)}</div><div class="em">${esc(p.cargo)} · ${esc(nome(p.user_id))}${z ? ` · <a href="https://wa.me/${z.length <= 11 ? '55' + z : z}" target="_blank" rel="noopener">WhatsApp</a>` : ''}</div>
-      <div class="wd">${p.plataforma === 'prefeituras' ? 'Concursos Públicos' : 'Carreiras Policiais'} · ${new Date(p.criado_em).toLocaleDateString('pt-BR')}${p.data_prova ? ' · prova ' + dataLocal(p.data_prova).toLocaleDateString('pt-BR') : ''}</div>
+      <div class="wd">${p.plataforma === 'prefeituras' ? 'Concursos Públicos' : p.plataforma === 'fiscal' ? 'Área Fiscal e Controle' : 'Carreiras Policiais'} · ${new Date(p.criado_em).toLocaleDateString('pt-BR')}${p.data_prova ? ' · prova ' + dataLocal(p.data_prova).toLocaleDateString('pt-BR') : ''}</div>
       ${p.obs ? `<div class="pres">${esc(p.obs)}</div>` : ''}
       <div class="row">${p.arquivo ? `<button class="dl gold" data-edpdf="${esc(p.arquivo)}">Abrir PDF</button>` : ''}${p.link ? `<a class="dl" href="${esc(p.link)}" target="_blank" rel="noopener">Abrir link ↗</a>` : ''}</div>
       <div class="pf"><label>Status</label><select data-edst="${p.id}">${PED_ORD.map(k => `<option value="${k}" ${k === p.status ? 'selected' : ''}>${PED_ST[k][1]}</option>`).join('')}</select>
@@ -1060,7 +1065,7 @@ window.addEventListener('popstate', e => {
 });
 
 // ---------- app instalável ----------
-if ('serviceWorker' in navigator) navigator.serviceWorker.register(PLAT === 'prefeituras' ? '../sw.js' : 'sw.js').catch(() => { });
+if ('serviceWorker' in navigator) navigator.serviceWorker.register(PLAT !== 'policial' ? '../sw.js' : 'sw.js').catch(() => { });
 
 // ---------- QUESTÕES INTERATIVAS ----------
 // ---------- AULA DENTRO DO SITE ----------
