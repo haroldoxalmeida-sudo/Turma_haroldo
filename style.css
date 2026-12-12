@@ -716,3 +716,7 @@ button.tchip{cursor:pointer;border-color:var(--gold)}button.tchip b{color:var(--
 .jogo.noite .aula figure.des{background:#fff}
 .aula figure.des.zoom{overflow-x:auto}.aula figure.des.zoom img{width:760px;max-width:none}
 .aula ul.lx{list-style:none;padding-left:0}.aula ul.lx li{margin:6px 0}
+.qrich{font-size:14.5px;margin-top:4px}.qrich>.ban{display:none}
+.qrich .bx{margin:10px 0}.qrich ol.rp{margin:6px 0 0;padding-left:20px}.qrich ol.rp li{margin:4px 0}
+.qrich h4{margin:14px 0 6px}.qbase{margin-top:10px;font-size:12.5px;color:var(--grey)}.qbase summary{cursor:pointer;font-weight:600}
+.qbase p{word-break:break-word}

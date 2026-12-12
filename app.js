@@ -30,7 +30,7 @@ const MARCA = {
   policial: { turma: 'Turma Carreiras Policiais', kicker: 'TURMA CARREIRAS POLICIAIS', publico: 'Preparação para carreiras policiais: Polícia Civil, Polícia Penal, PRF e outras que vamos acrescentando.', estilo: 'no estilo das bancas de concursos policiais', autor: 'Aprovado na Polícia Penal e na Polícia Civil' },
   prefeituras: { turma: 'Turma Prefeituras', kicker: 'TURMA PREFEITURAS', publico: 'Preparação para os cargos que mais caem em concursos de prefeitura: saúde, administrativo, educação e operacional.',
     cargos: [
-      ['🏥', 'Saúde', [['Técnico de Enfermagem', 1], ['Enfermeiro', 0], ['Agente Comunitário de Saúde (ACS)', 0], ['Agente de Combate às Endemias (ACE)', 0]]],
+      ['🏥', 'Saúde', [['Técnico de Enfermagem', 1], ['Enfermeiro', 1], ['Agente Comunitário de Saúde (ACS)', 0], ['Agente de Combate às Endemias (ACE)', 0]]],
       ['📋', 'Administrativo', [['Auxiliar, Agente e Assistente Administrativo', 1], ['Recepcionista e Atendente', 0]]],
       ['🎓', 'Educação', [['Professor de Anos Iniciais', 1], ['Professor de Educação Infantil', 1], ['Profissional de Apoio à Inclusão Escolar', 0], ['Técnico em Desenvolvimento Infantil e Monitor', 0]]],
       ['🛠️', 'Operacional', [['Motorista', 0], ['Vigia', 0], ['Auxiliar de Serviços Gerais', 0]]]
@@ -1051,6 +1051,11 @@ async function esquemaQ(q, alvo) {
   try {
     let s = q.esquema;
     if (s.startsWith('gz:')) { const bin = Uint8Array.from(atob(s.slice(3)), c => c.charCodeAt(0)); s = await new Response(new Blob([bin]).stream().pipeThrough(new DecompressionStream('gzip'))).text() }
+    if (s.startsWith('<!--rich-->')) {  // comentário completo em formato de mini aula (tabelas, caixas, desenhos)
+      alvo.innerHTML = `<div class="aula qrich">${s.replace(/<p>[^<]*(?:Instagram @haroldo|@haroldoconcurseiro)[^<]*<\/p>/g, '').replace(/\s*HAROLDO CONCURS\w* · Instagram @\w+ · WhatsApp \(65\) 99681-8656/g, '')}</div>`;
+      alvo.querySelectorAll('figure.esq').forEach(f => f.onclick = () => f.classList.toggle('zoom'));
+      return;
+    }
     if (!s.trim().startsWith('<svg')) return;
     alvo.innerHTML = `<figure class="esq"><figcaption><b>ESQUEMA</b> | ${esc(q.esquema_titulo || '')}</figcaption>${s}</figure>`;
     alvo.querySelector('figure').onclick = e => e.currentTarget.classList.toggle('zoom');
