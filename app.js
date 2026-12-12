@@ -61,31 +61,71 @@ const Demo = {
     }
     if (this.ativo) this.cargo ? this.renderCargo() : this.render();
   },
+  areaDe(sl) { let r = null; (MARCA.cargos || []).forEach(([ic, area, cs], k) => cs.forEach(c => { if (c[2] === sl && !r) r = { ic, area, k, st: c[1] } })); return r || { ic: '📚', area: '', k: 0, st: 1 } },
+  ligarItens(c) {
+    c.querySelectorAll('[data-aula]').forEach(b => b.onclick = () => Aula.abrir(b.dataset.aula, b.dataset.t, b.dataset.n));
+    c.querySelectorAll('[data-jogo]').forEach(b => b.onclick = () => b.dataset.jogo === 'flashcards' ? Flash.abrir(b.dataset.sem, b.dataset.mat) : b.dataset.jogo === 'simulado' ? Prova.abrir(b.dataset.mat) : Quiz.abrir(b.dataset.sem, b.dataset.mat, false));
+    c.querySelectorAll('[data-cargo]').forEach(b => b.onclick = () => { this.cargo = b.dataset.cargo; this.cargoNome = b.dataset.cn; this.renderCargo() });
+  },
+  edTeaser() { return `<div class="edtz"><span>🎯</span><div><b>Seu concurso tem edital próprio?</b><small>Na assinatura, você envia o edital pela plataforma e o Haroldo organiza as aulas na ordem do conteúdo programático da sua prova.</small></div></div>` },
+  renderCapa() {
+    const c = $('conteudo'), T = this.trilhas || [], disp = [], breve = [];
+    MARCA.cargos.forEach(([ic, area, cs], k) => cs.forEach(([n, st, sl]) => {
+      const t = sl && T.find(x => x.slug === sl);
+      if (!t) { breve.push(n); return }
+      const ex = disp.find(d => d.t === t); ex ? ex.nomes.push(n) : disp.push({ t, nomes: [n], ic, area, k, st });
+    }));
+    const junta = l => l.length > 1 ? l.slice(0, -1).join(', ') + ' e ' + l[l.length - 1] : l[0];
+    const num = t => [t.n_aulas ? t.n_aulas + ' aulas' : '', t.n_questoes ? t.n_questoes + ' questões' : ''].filter(Boolean).join(' · ');
+    const rec = [['📘', 'Aula Completa', 'teoria + lei seca'], ['✍️', 'Questões', 'comentário em mini aula'], ['🃏', 'Flashcards', 'revisão espaçada'], ['🧠', 'Mapa mental', 'resumo visual'], ['🏆', 'Simulado', 'toda semana'], ['📅', 'Cronograma', 'na sua rotina']];
+    c.innerHTML = `<div class="demo capa2">
+      <div class="dhero cap"><div class="cta-k">${MARCA.kicker}</div><h2>Qual é o seu cargo?</h2>
+        <p>Escolha abaixo e teste grátis a primeira etapa de estudos do seu cargo, sem cadastro.</p>
+        <div class="dautor"><div class="avatar">H</div><div><b>Haroldo · Haroldo Concurso</b><small>${MARCA.autor}</small></div></div></div>
+      <div class="ccgrid" id="carrH">${disp.map(d => `<button class="cc a${d.k}" data-cargo="${d.t.slug}" data-cn="${esc(junta(d.nomes))}">
+        <span class="cc-ic">${d.ic}</span><small>${esc(d.area)}</small><b>${esc(junta(d.nomes))}</b>
+        <span class="cc-n">${num(d.t)}${d.st === 2 ? '<em>Base comum</em>' : ''}</span><span class="cc-go">Ver amostra grátis ›</span></button>`).join('')}</div>
+      ${breve.length ? `<div class="breve"><b>Em breve</b>${breve.map(n => `<span>${esc(n)}</span>`).join('')}</div>` : ''}
+      <div class="sec">O que vem em cada semana</div>
+      <div class="rec">${rec.map(([i, t, d]) => `<div><span>${i}</span><b>${t}</b><small>${d}</small></div>`).join('')}</div>
+      ${this.edTeaser()}
+      ${this.cta(true)}</div>`;
+    this.ligarItens(c);
+  },
   renderCargo() {
     const c = $('conteudo'), t = (this.trilhas || []).find(x => x.slug === this.cargo);
     if (!t) { this.cargo = null; return this.render() }
     window.scrollTo(0, 0);
-    const pl = t.plano || {}, its = t.itens || [];
-    const etapas = [1, 2, 3, 4, 5, 6].filter(d => pl[d]).map(d => `<div class="ce-et ${d === 1 ? 'livre' : ''}"><div class="ce-n">${d === 6 ? '🏆' : d}</div><div style="flex:1"><b>${d === 6 ? 'Simulado da semana' : 'Etapa ' + d}</b><span>${pl[d].map(esc).join(' + ')}</span></div>${d === 1 ? '<em>Grátis</em>' : '<i>🔒</i>'}</div>`).join('');
-    const discs = [...new Set(its.map(i => i.disciplina))];
-    const corpo = discs.map(dn => `<div class="dsec" style="--dc:${corDisc(dn)}"><div class="disc-h"><i></i>${esc(dn)}</div>` + its.filter(i => i.disciplina === dn).sort((a, b) => ORDEM_CAT.indexOf(a.categoria) - ORDEM_CAT.indexOf(b.categoria)).map(i => Aluno.item.call(this.ctx, i)).join('') + '</div>').join('');
-    c.innerHTML = `<div class="demo">
-      <button class="lnk ce-volta" id="ceVolta">‹ Todas as carreiras</button>
-      <div class="dhero"><div class="cta-k">${MARCA.kicker} · AMOSTRA DO CARGO</div><h2>${esc(this.cargoNome || t.nome)}</h2>
-        <p>Veja como é a sua preparação e teste a <b>Etapa 1</b> agora, sem cadastro.</p></div>
-      <div class="sec">Como funciona a sua semana</div>
-      <div class="card ce-como"><p>A preparação vem em <b>semanas</b>. Cada semana tem <b>5 etapas de cerca de 4 horas</b>, com 2 disciplinas cada, e fecha com um <b>simulado</b>. Você encaixa as etapas na sua rotina pelo cronograma da plataforma.</p>
-        <div class="ce-itens"><span>📘 <b>Aula Completa</b> com esquemas e lei seca</span><span>✍️ <b>Questões comentadas</b> em mini aula</span><span>🃏 <b>Flashcards</b> para revisar</span><span>🧠 <b>Mapas mentais</b></span></div></div>
-      <div class="sec">Semana 1 · ${esc(t.titulo || '')}</div>
-      <div class="ce-ets">${etapas}</div>
-      <div class="sec" id="ceTeste">Teste agora · Etapa 1</div>
-      <div class="wd" style="margin:-4px 4px 10px">Nesta amostra, suas respostas não ficam salvas.</div>
-      <div class="card ce-et1">${corpo || '<p class="wd">Amostra em preparação.</p>'}</div>
+    const A = this.areaDe(t.slug), nome = this.cargoNome || t.nome;
+    const pl = t.plano || {}, its = (t.itens || []).slice().sort((a, b) => ORDEM_CAT.indexOf(a.categoria) - ORDEM_CAT.indexOf(b.categoria));
+    const aula1 = its.find(i => i.categoria === 'aula');
+    const nums = [[t.n_semanas, t.n_semanas > 1 ? 'semanas prontas' : 'semana pronta'], [t.n_aulas, 'aulas completas'], [t.n_questoes, 'questões comentadas']].filter(x => +x[0]);
+    const titAula = i => { const x = String(i.titulo || ''), k = x.indexOf(': '); return k > 0 && k < 32 ? x.slice(k + 2) : x };
+    const cards = its.map(i => i.categoria === 'aula'
+      ? `<div class="tc" style="--dc:${corDisc(i.disciplina)}"><div class="tc-k">📘 AULA COMPLETA · ${esc(i.disciplina)}</div><b>${esc(titAula(i))}</b><small>Teoria completa, esquemas visuais e mapa mental. Leia no celular ou baixe em PDF.</small><button class="btn" data-aula="${i.id}" data-t="${esc(i.titulo)}" data-n="${esc(nomeArq(i))}">Ler a aula ›</button></div>`
+      : i.categoria === 'questoes' ? `<div class="tc q" style="--dc:${corDisc(i.disciplina)}"><div class="tc-k">✍️ ${i.nq || ''} QUESTÕES COMENTADAS</div><b>${esc(titAula(i))}</b><small>Responda e veja o comentário em mini aula: por que a certa está certa e onde está a armadilha.</small><button class="btn" data-jogo="questoes" data-sem="${i.semana_id}" data-mat="${i.id}">Resolver agora ›</button></div>`
+      : Aluno.item.call(this.ctx, i)).join('');
+    const etapas = [1, 2, 3, 4, 5, 6].filter(d => pl[d] || d === 6).map(d => `<div class="tl ${d === 1 ? 'livre' : ''}"><div class="tl-n">${d === 6 ? '🏆' : d}</div><div class="tl-t"><b>${d === 6 ? 'Simulado da semana' : 'Etapa ' + d}</b><span>${d === 6 ? 'Questões das disciplinas da semana, com tempo de prova' : (pl[d] || []).map(esc).join(' + ')}</span></div>${d === 1 ? '<em>Grátis</em>' : '<i>🔒</i>'}</div>`).join('');
+    const wa = `https://wa.me/5565996818656?text=${encodeURIComponent(`Oi Haroldo! Vi a amostra de ${nome} na ${MARCA.turma} e quero assinar.`)}`;
+    c.innerHTML = `<div class="demo cargo2">
+      <div class="chero a${A.k}"><button class="ce-volta" id="ceVolta">‹ Todas as carreiras</button>
+        <div class="chero-t"><span class="chero-ic">${A.ic}</span><div><small>${esc(A.area)} · amostra grátis</small><h2>${esc(nome)}</h2></div></div>
+        ${nums.length ? `<div class="cnum">${nums.map(([n, l]) => `<div><b>${n}</b><span>${l}</span></div>`).join('')}</div>` : ''}
+        ${aula1 ? `<button class="btn chero-b" id="ceAula">▶ Abrir a aula grátis</button>` : ''}</div>
+      <div class="sec">Teste agora · Etapa 1</div>
+      <div class="tcs">${its.length ? cards : '<div class="card wd">Amostra em preparação.</div>'}</div>
+      <div class="wd" style="margin:2px 4px 0">Nesta amostra, suas respostas não ficam salvas.</div>
+      <div class="sec">Como você estuda cada etapa</div>
+      <div class="cpassos"><div><span>📘</span><b>1. Aula</b><small>teoria e lei seca</small></div><i>›</i><div><span>✍️</span><b>2. Questões</b><small>com comentário</small></div><i>›</i><div><span>🃏</span><b>3. Flashcards</b><small>revisão no dia seguinte</small></div></div>
+      <div class="wd" style="margin:8px 4px 0;text-align:center">São 5 etapas de cerca de 4h por semana, mais o simulado. Você encaixa no seu horário pelo cronograma.</div>
+      <div class="sec">Sua Semana 1${t.titulo ? ' · ' + esc(t.titulo) : ''}</div>
+      <div class="tls">${etapas}</div>
+      ${this.edTeaser()}
       ${this.cta(true)}</div>
-      <div class="dbarra"><div><b>R$ 49,90</b><small>por mês, no Pix</small></div><a class="btn" href="https://wa.me/5565996818656?text=${encodeURIComponent(`Oi Haroldo! Vi a amostra de ${this.cargoNome || t.nome} na ${MARCA.turma} e quero assinar.`)}" target="_blank" rel="noopener">💬 Quero assinar</a></div>`;
+      <div class="dbarra"><div><b>R$ 49,90</b><small>por mês, no Pix</small></div><a class="btn" href="${wa}" target="_blank" rel="noopener">💬 Quero assinar</a></div>`;
     $('ceVolta').onclick = () => { this.cargo = null; this.render(); setTimeout(() => $('carrH')?.scrollIntoView({ block: 'start' }), 30) };
-    c.querySelectorAll('[data-aula]').forEach(b => b.onclick = () => Aula.abrir(b.dataset.aula, b.dataset.t, b.dataset.n));
-    c.querySelectorAll('[data-jogo]').forEach(b => b.onclick = () => b.dataset.jogo === 'flashcards' ? Flash.abrir(b.dataset.sem, b.dataset.mat) : b.dataset.jogo === 'simulado' ? Prova.abrir(b.dataset.mat) : Quiz.abrir(b.dataset.sem, b.dataset.mat, false));
+    if ($('ceAula')) $('ceAula').onclick = () => Aula.abrir(aula1.id, aula1.titulo, nomeArq(aula1));
+    this.ligarItens(c);
   },
   sair(modo) {
     this.ativo = false; $('bSair').textContent = 'Sair';
@@ -103,6 +143,7 @@ const Demo = {
       <button class="btn sec2" data-assinar>Já decidi: criar minha conta</button></div>`;
   },
   render() {
+    if (MARCA.cargos) return this.renderCapa();
     const c = $('conteudo'), its = this.itens;
     const como = [
       ['🗓️', 'Uma semana por vez', 'Da Etapa 1 à Etapa 5, cerca de 4 horas cada, com 2 disciplinas. Na Etapa 6, o simulado semanal.'],
