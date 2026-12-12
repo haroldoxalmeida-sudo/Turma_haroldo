@@ -743,3 +743,21 @@ button.tchip{cursor:pointer;border-color:var(--gold)}button.tchip b{color:var(--
 .carr-leg span{display:flex;align-items:center;gap:5px}.carr-leg i{font-style:normal;width:16px;height:16px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:9px}
 .auth .carr-chips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:4px 0 14px}
 .auth .carr-chips span{font-size:12px;font-weight:600;color:#fff;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);border-radius:20px;padding:4px 10px}
+/* ---- v46: amostra por carreira ---- */
+.carr-h small{display:block;font-size:13px;color:var(--ink);margin:2px 0 4px}
+.carr .cargo.clic{width:100%;border:0;border-top:1px solid #EEF1F6;background:#fff;font-family:inherit;text-align:left;cursor:pointer;flex-wrap:wrap}
+.carr .cargo.clic:hover{background:#F7F9FC}
+.carr .cargo .ver{flex-basis:100%;margin:2px 0 0 34px;font-size:12px;color:#2F5DA8}
+.ce-volta{margin:4px 2px 10px;font-weight:600}
+.ce-como p{margin:0 0 10px;font-size:14px;line-height:1.55}
+.ce-itens{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.ce-itens span{font-size:12.5px;background:#EEF2F9;border-radius:10px;padding:8px 10px;line-height:1.35}
+.ce-ets{display:grid;gap:8px}
+.ce-et{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.ce-et b{display:block;font-size:14px;color:var(--navy)}.ce-et span{font-size:12.5px;color:var(--grey)}
+.ce-n{width:36px;height:36px;border-radius:10px;background:#EEF2F9;color:var(--navy);font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.ce-et.livre{border:2px solid #1FA855}.ce-et.livre .ce-n{background:#1FA855;color:#fff}
+.ce-et em{font-style:normal;font-size:11px;font-weight:700;color:#fff;background:#1FA855;border-radius:20px;padding:3px 10px}
+.ce-et i{font-style:normal;opacity:.6}
+.ce-et1{padding-top:4px}
+@media(min-width:960px){.ce-ets{grid-template-columns:1fr 1fr}}

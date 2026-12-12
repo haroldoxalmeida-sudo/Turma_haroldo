@@ -30,10 +30,10 @@ const MARCA = {
   policial: { turma: 'Turma Carreiras Policiais', kicker: 'TURMA CARREIRAS POLICIAIS', publico: 'Preparação para carreiras policiais: Polícia Civil, Polícia Penal, PRF e outras que vamos acrescentando.', estilo: 'no estilo das bancas de concursos policiais', autor: 'Aprovado na Polícia Penal e na Polícia Civil' },
   prefeituras: { turma: 'Turma Concursos Públicos', kicker: 'TURMA CONCURSOS PÚBLICOS', publico: 'Preparação para concursos públicos nas áreas de saúde, educação, administração e cargos operacionais.',
     cargos: [
-      ['🏥', 'Saúde', [['Técnico de Enfermagem', 1], ['Enfermeiro', 1], ['Agente Comunitário de Saúde (ACS)', 0], ['Agente de Combate às Endemias (ACE)', 0]]],
-      ['📋', 'Administrativo', [['Auxiliar, Agente e Assistente Administrativo', 1], ['Recepcionista e Atendente', 0]]],
-      ['🎓', 'Educação', [['Professor de Anos Iniciais', 1], ['Professor de Educação Infantil', 1], ['Profissional de Apoio à Inclusão Escolar', 0], ['Técnico em Desenvolvimento Infantil e Monitor', 0]]],
-      ['🛠️', 'Operacional (nível fundamental)', [['Motorista', 2], ['Vigia', 2], ['Auxiliar de Serviços Gerais', 2]]]
+      ['🏥', 'Saúde', [['Técnico de Enfermagem', 1, 'tecnico-enfermagem'], ['Enfermeiro', 1, 'enfermeiro'], ['Agente Comunitário de Saúde (ACS)', 0], ['Agente de Combate às Endemias (ACE)', 0]]],
+      ['📋', 'Administrativo', [['Auxiliar, Agente e Assistente Administrativo', 1, 'administrativo'], ['Recepcionista e Atendente', 0]]],
+      ['🎓', 'Educação', [['Professor de Anos Iniciais', 1, 'professor-anos-iniciais'], ['Professor de Educação Infantil', 1, 'professor-educacao-infantil'], ['Profissional de Apoio à Inclusão Escolar', 0], ['Técnico em Desenvolvimento Infantil e Monitor', 0]]],
+      ['🛠️', 'Operacional (nível fundamental)', [['Motorista', 2, 'nivel-fundamental'], ['Vigia', 2, 'nivel-fundamental'], ['Auxiliar de Serviços Gerais', 2, 'nivel-fundamental']]]
     ], estilo: 'no estilo das bancas de concursos públicos', autor: 'Aprovado na Polícia Penal e na Polícia Civil' }
 }[PLAT];
 
@@ -57,8 +57,35 @@ const Demo = {
       const { data, error } = await sb.from('materiais').select('id,semana_id,dia,disciplina,categoria,titulo,ordem,storage_path').eq('amostra', true).eq('amostra_plataforma', PLAT);
       if (error) { c.innerHTML = '<div class="empty"><p>Não foi possível carregar a amostra. Verifique sua internet e tente de novo.</p></div>'; return }
       this.itens = data || [];
+      if (MARCA.cargos) { const r = await sb.rpc('amostra_trilhas', { plat: PLAT }); this.trilhas = r.data || [] }
     }
-    if (this.ativo) this.render();
+    if (this.ativo) this.cargo ? this.renderCargo() : this.render();
+  },
+  renderCargo() {
+    const c = $('conteudo'), t = (this.trilhas || []).find(x => x.slug === this.cargo);
+    if (!t) { this.cargo = null; return this.render() }
+    window.scrollTo(0, 0);
+    const pl = t.plano || {}, its = t.itens || [];
+    const etapas = [1, 2, 3, 4, 5, 6].filter(d => pl[d]).map(d => `<div class="ce-et ${d === 1 ? 'livre' : ''}"><div class="ce-n">${d === 6 ? '🏆' : d}</div><div style="flex:1"><b>${d === 6 ? 'Simulado da semana' : 'Etapa ' + d}</b><span>${pl[d].map(esc).join(' + ')}</span></div>${d === 1 ? '<em>Grátis</em>' : '<i>🔒</i>'}</div>`).join('');
+    const discs = [...new Set(its.map(i => i.disciplina))];
+    const corpo = discs.map(dn => `<div class="dsec" style="--dc:${corDisc(dn)}"><div class="disc-h"><i></i>${esc(dn)}</div>` + its.filter(i => i.disciplina === dn).sort((a, b) => ORDEM_CAT.indexOf(a.categoria) - ORDEM_CAT.indexOf(b.categoria)).map(i => Aluno.item.call(this.ctx, i)).join('') + '</div>').join('');
+    c.innerHTML = `<div class="demo">
+      <button class="lnk ce-volta" id="ceVolta">‹ Todas as carreiras</button>
+      <div class="dhero"><div class="cta-k">${MARCA.kicker} · AMOSTRA DO CARGO</div><h2>${esc(this.cargoNome || t.nome)}</h2>
+        <p>Veja como é a sua preparação e teste a <b>Etapa 1</b> agora, sem cadastro.</p></div>
+      <div class="sec">Como funciona a sua semana</div>
+      <div class="card ce-como"><p>A preparação vem em <b>semanas</b>. Cada semana tem <b>5 etapas de cerca de 4 horas</b>, com 2 disciplinas cada, e fecha com um <b>simulado</b>. Você encaixa as etapas na sua rotina pelo cronograma da plataforma.</p>
+        <div class="ce-itens"><span>📘 <b>Aula Completa</b> com esquemas e lei seca</span><span>✍️ <b>Questões comentadas</b> em mini aula</span><span>🃏 <b>Flashcards</b> para revisar</span><span>🧠 <b>Mapas mentais</b></span></div></div>
+      <div class="sec">Semana 1 · ${esc(t.titulo || '')}</div>
+      <div class="ce-ets">${etapas}</div>
+      <div class="sec" id="ceTeste">Teste agora · Etapa 1</div>
+      <div class="wd" style="margin:-4px 4px 10px">Nesta amostra, suas respostas não ficam salvas.</div>
+      <div class="card ce-et1">${corpo || '<p class="wd">Amostra em preparação.</p>'}</div>
+      ${this.cta(true)}</div>
+      <div class="dbarra"><div><b>R$ 49,90</b><small>por mês, no Pix</small></div><a class="btn" href="https://wa.me/5565996818656?text=${encodeURIComponent(`Oi Haroldo! Vi a amostra de ${this.cargoNome || t.nome} na ${MARCA.turma} e quero assinar.`)}" target="_blank" rel="noopener">💬 Quero assinar</a></div>`;
+    $('ceVolta').onclick = () => { this.cargo = null; this.render(); setTimeout(() => $('carrH')?.scrollIntoView({ block: 'start' }), 30) };
+    c.querySelectorAll('[data-aula]').forEach(b => b.onclick = () => Aula.abrir(b.dataset.aula, b.dataset.t, b.dataset.n));
+    c.querySelectorAll('[data-jogo]').forEach(b => b.onclick = () => b.dataset.jogo === 'flashcards' ? Flash.abrir(b.dataset.sem, b.dataset.mat) : b.dataset.jogo === 'simulado' ? Prova.abrir(b.dataset.mat) : Quiz.abrir(b.dataset.sem, b.dataset.mat, false));
   },
   sair(modo) {
     this.ativo = false; $('bSair').textContent = 'Sair';
@@ -113,20 +140,21 @@ const Demo = {
         <p>${MARCA.publico} A <b>Etapa 1</b> e a <b>Etapa 2</b> estão liberadas, sem cadastro. Use do jeito que o aluno usa.</p>
         <div class="dchips2"><span>✍️ Questões inéditas comentadas</span><span>⚖️ Lei seca dentro da aula</span><span>🏆 Simulado toda semana</span></div>
         <div class="dautor"><div class="avatar">H</div><div><b>Haroldo · Haroldo Concurso</b><small>${MARCA.autor}</small></div></div>
-        <div class="dbtns"><button class="btn" id="dComecar">▶ Testar agora</button><a class="btn wa2" href="${WA_DEMO}" target="_blank" rel="noopener">💬 WhatsApp</a></div></div>
+        <div class="dbtns"><button class="btn" id="dComecar">${MARCA.cargos ? '👇 Escolher minha carreira' : '▶ Testar agora'}</button><a class="btn wa2" href="${WA_DEMO}" target="_blank" rel="noopener">💬 WhatsApp</a></div></div>
       ${MARCA.cargos ? `<div class="carr">
-        <div class="carr-h"><b>Carreiras da turma</b><span>${MARCA.cargos.reduce((a, c) => a + c[2].filter(x => x[1] === 1).length, 0)} com material completo · novas entram sem custo extra</span></div>
-        <div class="cgrid">${MARCA.cargos.map(([ic, area, cs], k) => `<div class="carea a${k}"><div class="carea-h"><span>${ic}</span>${area}</div>${cs.map(([n, st]) => `<div class="cargo s${st}"><i>${st === 1 ? '✓' : st === 2 ? '•' : '…'}</i><span>${esc(n)}</span><em>${st === 1 ? 'Disponível' : st === 2 ? 'Base comum' : 'Em breve'}</em></div>`).join('')}</div>`).join('')}</div>
+        <div class="carr-h" id="carrH"><b>Escolha sua carreira</b><small>Toque no seu cargo para ver como é a preparação e testar a primeira etapa, de graça.</small><span>${MARCA.cargos.reduce((a, c) => a + c[2].filter(x => x[1] === 1).length, 0)} com material completo · novas entram sem custo extra</span></div>
+        <div class="cgrid">${MARCA.cargos.map(([ic, area, cs], k) => `<div class="carea a${k}"><div class="carea-h"><span>${ic}</span>${area}</div>${cs.map(([n, st, sl]) => { const ok = sl && (this.trilhas || []).some(t => t.slug === sl); return `<${ok ? 'button' : 'div'} class="cargo s${st} ${ok ? 'clic' : ''}" ${ok ? `data-cargo="${sl}" data-cn="${esc(n)}"` : ''}><i>${st === 1 ? '✓' : st === 2 ? '•' : '…'}</i><span>${esc(n)}</span><em>${st === 1 ? 'Disponível' : st === 2 ? 'Base comum' : 'Em breve'}</em>${ok ? '<b class="ver">Ver amostra ›</b>' : ''}</${ok ? 'button' : 'div'}>` }).join('')}</div>`).join('')}</div>
         <div class="carr-leg"><span><i class="s1">✓</i> Disponível: aulas do cargo prontas</span><span><i class="s2">•</i> Base comum: Português e Matemática; específico a caminho</span></div></div>` : ''}
       <div class="sec">O que você recebe toda semana</div>
       <div class="dgrid2">${como.map(([ic, t, d]) => `<details class="dtile"><summary><span>${ic}</span><b>${t}</b></summary><p>${d}</p></details>`).join('')}</div>
       <div class="dextra"><div class="wd" style="margin-bottom:6px">E ainda, na área do assinante:</div>${['📅 Cronograma na sua rotina', '🔁 Revisão do dia', '📕 Caderno de erros', '📋 Edital vivo', '⚖️ Lei seca completa', '💻 Celular e computador'].map(x => `<span>${x}</span>`).join('')}</div>
-      <div class="sec" id="demoSem">Semana 1 · teste agora</div>
+      ${MARCA.cargos ? '' : `<div class="sec" id="demoSem">Semana 1 · teste agora</div>
       <div class="wd" style="margin:-4px 4px 10px">Toque em uma etapa para abrir. Nesta amostra, suas respostas não ficam salvas.</div>
-      ${its.length ? `<div class="dias">${[1, 2, 3, 4, 5, 6].map(blocoDia).join('')}</div>` : `<div class="card" style="text-align:center"><b>🛠️ Amostra em preparação</b><p class="wd" style="margin-top:6px">O material da Semana 1 está sendo finalizado. Chame o Haroldo no WhatsApp para garantir sua vaga no lançamento.</p></div>`}
+      ${its.length ? `<div class="dias">${[1, 2, 3, 4, 5, 6].map(blocoDia).join('')}</div>` : `<div class="card" style="text-align:center"><b>🛠️ Amostra em preparação</b><p class="wd" style="margin-top:6px">O material da Semana 1 está sendo finalizado. Chame o Haroldo no WhatsApp para garantir sua vaga no lançamento.</p></div>`}`}
       ${this.cta(true)}</div>
       <div class="dbarra"><div><b>R$ 49,90</b><small>por mês, no Pix</small></div><a class="btn" href="${WA_DEMO}" target="_blank" rel="noopener">💬 Quero assinar</a></div>`;
-    $('dComecar').onclick = () => { this.abertas[1] = true; this.render(); setTimeout(() => $('demoSem')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 30) };
+    $('dComecar').onclick = () => { if (MARCA.cargos) return $('carrH')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); this.abertas[1] = true; this.render(); setTimeout(() => $('demoSem')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 30) };
+    c.querySelectorAll('[data-cargo]').forEach(b => b.onclick = () => { this.cargo = b.dataset.cargo; this.cargoNome = b.dataset.cn; this.renderCargo() });
     c.querySelectorAll('[data-dtog]').forEach(b => b.onclick = () => { const d = +b.dataset.dtog; this.abertas[d] = !(this.abertas[d] ?? false); this.render() });
     c.querySelectorAll('[data-aula]').forEach(b => b.onclick = () => Aula.abrir(b.dataset.aula, b.dataset.t, b.dataset.n));
     c.querySelectorAll('[data-jogo]').forEach(b => b.onclick = () => b.dataset.jogo === 'flashcards' ? Flash.abrir(b.dataset.sem, b.dataset.mat) : b.dataset.jogo === 'simulado' ? Prova.abrir(b.dataset.mat) : Quiz.abrir(b.dataset.sem, b.dataset.mat, false));
