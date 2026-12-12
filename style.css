@@ -817,3 +817,15 @@ button.tchip{cursor:pointer;border-color:var(--gold)}button.tchip b{color:var(--
 .tl em{font-style:normal;font-size:11px;font-weight:800;background:var(--greenl);color:var(--green);border-radius:99px;padding:3px 9px}.tl>i{font-style:normal;opacity:.55}
 .cargo2{padding-bottom:84px}.capa2{padding-bottom:20px}
 @media(min-width:760px){.ccgrid{grid-template-columns:repeat(3,1fr)}.rec{grid-template-columns:repeat(6,1fr)}.tcs{grid-template-columns:1fr 1fr}}
+/* v49 · como funciona o curso */
+.cf{background:#fff;border-radius:16px;padding:8px 14px;box-shadow:0 1px 8px rgba(20,36,63,.06)}
+.cfp{align-items:flex-start}.cfp .tl-n{background:var(--navy);border-color:var(--navy);color:#fff;width:32px;height:32px;font-size:14px}
+.cfp:not(:last-child)::after{left:15px;top:42px}
+.cfp .tl-t span{display:block;margin-top:2px;line-height:1.45}
+.cfc{display:grid;gap:8px}
+.cfc>div{display:flex;gap:12px;align-items:flex-start;background:#fff;border-radius:14px;padding:12px;box-shadow:0 1px 6px rgba(20,36,63,.06)}
+.cfc>div>span{font-size:22px;width:42px;height:42px;border-radius:12px;background:var(--goldl);display:grid;place-items:center;flex:none}
+.cfc b{display:block;font-size:14px;color:var(--navy)}.cfc small{font-size:12.5px;color:var(--grey);line-height:1.45;display:block;margin-top:2px}
+.chero-l{display:block;margin:12px auto 0;background:none;border:0;color:inherit;font:inherit;font-size:13px;font-weight:700;text-decoration:underline;text-underline-offset:3px;opacity:.95;cursor:pointer}
+.dhero .chero-l{color:var(--gold);margin:10px 0 0}
+@media(min-width:760px){.cfc{grid-template-columns:1fr 1fr}}

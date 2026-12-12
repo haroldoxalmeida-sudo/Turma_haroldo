@@ -67,6 +67,26 @@ const Demo = {
     c.querySelectorAll('[data-jogo]').forEach(b => b.onclick = () => b.dataset.jogo === 'flashcards' ? Flash.abrir(b.dataset.sem, b.dataset.mat) : b.dataset.jogo === 'simulado' ? Prova.abrir(b.dataset.mat) : Quiz.abrir(b.dataset.sem, b.dataset.mat, false));
     c.querySelectorAll('[data-cargo]').forEach(b => b.onclick = () => { this.cargo = b.dataset.cargo; this.cargoNome = b.dataset.cn; this.renderCargo() });
   },
+  comoFunciona() {
+    const passos = [
+      ['Assine e entre', 'R$ 49,90 por mês no Pix. Você cria sua conta e o acesso é liberado no mesmo dia, no celular e no computador.'],
+      ['Monte seu cronograma', 'Diga quais dias e quantas horas você tem. A plataforma encaixa as etapas na sua rotina e mostra o que estudar hoje.'],
+      ['Uma semana nova por vez', 'Toda semana chega um pacote: 5 etapas de cerca de 4h, com 2 disciplinas cada, e um simulado para fechar.'],
+      ['Estude cada etapa em 3 passos', 'Revise os flashcards do dia anterior, leia a Aula Completa e resolva as questões comentadas.'],
+      ['Acompanhe sua evolução', 'Marque o que concluiu, refaça o que errou no Caderno de erros e veja quanto do edital já estudou.']
+    ];
+    const cont = [
+      ['📘', 'Aula Completa', 'Teoria completa, sem resumão. Quando cita um artigo de lei, o texto vem ali mesmo. Tem esquemas visuais e mapa mental no fim. Leia na tela ou baixe em PDF.'],
+      ['✍️', 'Questões comentadas', `Questões ${MARCA.estilo}. O comentário é uma mini aula: por que a certa está certa, por que cada errada está errada e qual é a armadilha.`],
+      ['🃏', 'Flashcards', 'Um ponto por card, tirado da aula. Cada card volta em 1, 3, 7, 15 e 30 dias, para você não esquecer.'],
+      ['🏆', 'Simulado semanal', 'Questões das disciplinas da semana, com tempo de prova e resultado por disciplina.'],
+      ['📋', 'Edital do seu concurso', 'Mande o edital da sua prova e o Haroldo organiza as aulas na ordem do conteúdo programático.']
+    ];
+    return `<div class="sec" id="comoF">Como funciona o curso</div>
+      <div class="cf"><div class="tls">${passos.map(([t, d], i) => `<div class="tl cfp"><div class="tl-n">${i + 1}</div><div class="tl-t"><b>${t}</b><span>${d}</span></div></div>`).join('')}</div></div>
+      <div class="sec">Como é o conteúdo</div>
+      <div class="cfc">${cont.map(([ic, t, d]) => `<div><span>${ic}</span><div><b>${t}</b><small>${d}</small></div></div>`).join('')}</div>`;
+  },
   edTeaser() { return `<div class="edtz"><span>🎯</span><div><b>Seu concurso tem edital próprio?</b><small>Na assinatura, você envia o edital pela plataforma e o Haroldo organiza as aulas na ordem do conteúdo programático da sua prova.</small></div></div>` },
   renderCapa() {
     const c = $('conteudo'), T = this.trilhas || [], disp = [], breve = [];
@@ -77,19 +97,17 @@ const Demo = {
     }));
     const junta = l => l.length > 1 ? l.slice(0, -1).join(', ') + ' e ' + l[l.length - 1] : l[0];
     const num = t => [t.n_aulas ? t.n_aulas + ' aulas' : '', t.n_questoes ? t.n_questoes + ' questões' : ''].filter(Boolean).join(' · ');
-    const rec = [['📘', 'Aula Completa', 'teoria + lei seca'], ['✍️', 'Questões', 'comentário em mini aula'], ['🃏', 'Flashcards', 'revisão espaçada'], ['🧠', 'Mapa mental', 'resumo visual'], ['🏆', 'Simulado', 'toda semana'], ['📅', 'Cronograma', 'na sua rotina']];
     c.innerHTML = `<div class="demo capa2">
       <div class="dhero cap"><div class="cta-k">${MARCA.kicker}</div><h2>Qual é o seu cargo?</h2>
-        <p>Escolha abaixo e teste grátis a primeira etapa de estudos do seu cargo, sem cadastro.</p>
+        <p>Escolha abaixo e teste grátis a primeira etapa de estudos do seu cargo, sem cadastro.</p><button class="chero-l" id="cpComo">Entenda como funciona o curso ›</button>
         <div class="dautor"><div class="avatar">H</div><div><b>Haroldo · Haroldo Concurso</b><small>${MARCA.autor}</small></div></div></div>
       <div class="ccgrid" id="carrH">${disp.map(d => `<button class="cc a${d.k}" data-cargo="${d.t.slug}" data-cn="${esc(junta(d.nomes))}">
         <span class="cc-ic">${d.ic}</span><small>${esc(d.area)}</small><b>${esc(junta(d.nomes))}</b>
         <span class="cc-n">${num(d.t)}${d.st === 2 ? '<em>Base comum</em>' : ''}</span><span class="cc-go">Ver amostra grátis ›</span></button>`).join('')}</div>
       ${breve.length ? `<div class="breve"><b>Em breve</b>${breve.map(n => `<span>${esc(n)}</span>`).join('')}</div>` : ''}
-      <div class="sec">O que vem em cada semana</div>
-      <div class="rec">${rec.map(([i, t, d]) => `<div><span>${i}</span><b>${t}</b><small>${d}</small></div>`).join('')}</div>
-      ${this.edTeaser()}
+      ${this.comoFunciona()}
       ${this.cta(true)}</div>`;
+    $('cpComo').onclick = () => $('comoF')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     this.ligarItens(c);
   },
   renderCargo() {
@@ -111,19 +129,17 @@ const Demo = {
       <div class="chero a${A.k}"><button class="ce-volta" id="ceVolta">‹ Todas as carreiras</button>
         <div class="chero-t"><span class="chero-ic">${A.ic}</span><div><small>${esc(A.area)} · amostra grátis</small><h2>${esc(nome)}</h2></div></div>
         ${nums.length ? `<div class="cnum">${nums.map(([n, l]) => `<div><b>${n}</b><span>${l}</span></div>`).join('')}</div>` : ''}
-        ${aula1 ? `<button class="btn chero-b" id="ceAula">▶ Abrir a aula grátis</button>` : ''}</div>
+        ${aula1 ? `<button class="btn chero-b" id="ceAula">▶ Abrir a aula grátis</button>` : ''}<button class="chero-l" id="ceComo">Como funciona o curso ›</button></div>
       <div class="sec">Teste agora · Etapa 1</div>
       <div class="tcs">${its.length ? cards : '<div class="card wd">Amostra em preparação.</div>'}</div>
       <div class="wd" style="margin:2px 4px 0">Nesta amostra, suas respostas não ficam salvas.</div>
-      <div class="sec">Como você estuda cada etapa</div>
-      <div class="cpassos"><div><span>📘</span><b>1. Aula</b><small>teoria e lei seca</small></div><i>›</i><div><span>✍️</span><b>2. Questões</b><small>com comentário</small></div><i>›</i><div><span>🃏</span><b>3. Flashcards</b><small>revisão no dia seguinte</small></div></div>
-      <div class="wd" style="margin:8px 4px 0;text-align:center">São 5 etapas de cerca de 4h por semana, mais o simulado. Você encaixa no seu horário pelo cronograma.</div>
       <div class="sec">Sua Semana 1${t.titulo ? ' · ' + esc(t.titulo) : ''}</div>
       <div class="tls">${etapas}</div>
-      ${this.edTeaser()}
+      ${this.comoFunciona()}
       ${this.cta(true)}</div>
       <div class="dbarra"><div><b>R$ 49,90</b><small>por mês, no Pix</small></div><a class="btn" href="${wa}" target="_blank" rel="noopener">💬 Quero assinar</a></div>`;
     $('ceVolta').onclick = () => { this.cargo = null; this.render(); setTimeout(() => $('carrH')?.scrollIntoView({ block: 'start' }), 30) };
+    $('ceComo').onclick = () => $('comoF')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     if ($('ceAula')) $('ceAula').onclick = () => Aula.abrir(aula1.id, aula1.titulo, nomeArq(aula1));
     this.ligarItens(c);
   },
