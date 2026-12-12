@@ -32,7 +32,7 @@ const MARCA = {
     cargos: [
       ['🏥', 'Saúde', [['Técnico de Enfermagem', 1], ['Enfermeiro', 0], ['Agente Comunitário de Saúde (ACS)', 0], ['Agente de Combate às Endemias (ACE)', 0]]],
       ['📋', 'Administrativo', [['Auxiliar, Agente e Assistente Administrativo', 1], ['Recepcionista e Atendente', 0]]],
-      ['🎓', 'Educação', [['Professor de Anos Iniciais', 1], ['Professor de Educação Infantil', 0], ['Técnico em Desenvolvimento Infantil e Monitor', 0]]],
+      ['🎓', 'Educação', [['Professor de Anos Iniciais', 1], ['Professor de Educação Infantil', 1], ['Profissional de Apoio à Inclusão Escolar', 0], ['Técnico em Desenvolvimento Infantil e Monitor', 0]]],
       ['🛠️', 'Operacional', [['Motorista', 0], ['Vigia', 0], ['Auxiliar de Serviços Gerais', 0]]]
     ], estilo: 'no estilo das bancas de concursos municipais', autor: 'Aprovado na Polícia Penal e na Polícia Civil' }
 }[PLAT];
