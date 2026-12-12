@@ -33,7 +33,7 @@ const MARCA = {
       ['🏥', 'Saúde', [['Técnico de Enfermagem', 1], ['Enfermeiro', 1], ['Agente Comunitário de Saúde (ACS)', 0], ['Agente de Combate às Endemias (ACE)', 0]]],
       ['📋', 'Administrativo', [['Auxiliar, Agente e Assistente Administrativo', 1], ['Recepcionista e Atendente', 0]]],
       ['🎓', 'Educação', [['Professor de Anos Iniciais', 1], ['Professor de Educação Infantil', 1], ['Profissional de Apoio à Inclusão Escolar', 0], ['Técnico em Desenvolvimento Infantil e Monitor', 0]]],
-      ['🛠️', 'Operacional', [['Motorista', 0], ['Vigia', 0], ['Auxiliar de Serviços Gerais', 0]]]
+      ['🛠️', 'Operacional', [['Motorista', 2], ['Vigia', 2], ['Auxiliar de Serviços Gerais', 2]]]
     ], estilo: 'no estilo das bancas de concursos municipais', autor: 'Aprovado na Polícia Penal e na Polícia Civil' }
 }[PLAT];
 
@@ -115,7 +115,7 @@ const Demo = {
         <div class="dautor"><div class="avatar">H</div><div><b>Haroldo · Haroldo Concurso</b><small>${MARCA.autor}</small></div></div>
         <div class="dbtns"><button class="btn" id="dComecar">▶ Testar agora</button><a class="btn wa2" href="${WA_DEMO}" target="_blank" rel="noopener">💬 WhatsApp</a></div></div>
       ${MARCA.cargos ? `<div class="sec">Cargos da turma</div>
-      <div class="cgrid">${MARCA.cargos.map(([ic, area, cs]) => `<div class="carea"><div class="carea-h"><span>${ic}</span>${area}</div>${cs.map(([n, lanc]) => `<div class="cargo"><span>${esc(n)}</span>${lanc ? '<em class="lanc">Lançamento</em>' : '<em>Em breve</em>'}</div>`).join('')}</div>`).join('')}</div>
+      <div class="cgrid">${MARCA.cargos.map(([ic, area, cs]) => `<div class="carea"><div class="carea-h"><span>${ic}</span>${area}</div>${cs.map(([n, lanc]) => `<div class="cargo"><span>${esc(n)}</span>${lanc === 1 ? '<em class="lanc">Lançamento</em>' : lanc === 2 ? '<em class="basec">Base comum</em>' : '<em>Em breve</em>'}</div>`).join('')}</div>`).join('')}</div>
       <div class="wd" style="margin:8px 4px 0">Cada cargo tem a <b>base comum</b> da sua escolaridade (Português, Matemática, Informática e noções de serviço público) e o <b>conteúdo específico</b> do cargo. Os cargos novos entram na assinatura sem custo extra.</div>` : ''}
       <div class="sec">O que você recebe toda semana</div>
       <div class="dgrid2">${como.map(([ic, t, d]) => `<details class="dtile"><summary><span>${ic}</span><b>${t}</b></summary><p>${d}</p></details>`).join('')}</div>

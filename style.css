@@ -720,3 +720,4 @@ button.tchip{cursor:pointer;border-color:var(--gold)}button.tchip b{color:var(--
 .qrich .bx{margin:10px 0}.qrich ol.rp{margin:6px 0 0;padding-left:20px}.qrich ol.rp li{margin:4px 0}
 .qrich h4{margin:14px 0 6px}.qbase{margin-top:10px;font-size:12.5px;color:var(--grey)}.qbase summary{cursor:pointer;font-weight:600}
 .qbase p{word-break:break-word}
+.cargo em.basec{color:#8A5A00;background:var(--goldl)}
