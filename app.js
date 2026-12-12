@@ -67,7 +67,7 @@ const Demo = {
     const como = [
       ['🗓️', 'Uma semana por vez', 'Da Etapa 1 à Etapa 5, cerca de 4 horas cada, com 2 disciplinas. Na Etapa 6, o simulado semanal.'],
       ['📘', 'Aula Completa', 'Teoria aprofundada no conteúdo do edital, com o texto da lei transcrito, jurisprudência separada e esquemas visuais. Leia no celular ou baixe em PDF.'],
-      ['✍️', 'Questões comentadas', 'Inéditas, no estilo da UFMT. Cada comentário é uma mini aula: por que a certa está certa, por que cada errada está errada, como a banca cobra e onde está a armadilha.'],
+      ['✍️', 'Questões comentadas', 'Inéditas, no estilo das bancas de concursos policiais. Cada comentário é uma mini aula: por que a certa está certa, por que cada errada está errada, como a banca cobra e onde está a armadilha.'],
       ['🃏', 'Flashcards', 'Revisão ativa da aula: cada card volta em 1, 3, 7, 15 e 30 dias, conforme você acerta.'],
       ['🧠', 'Mapa mental', 'O resumo visual de cada aula, para revisar rápido.'],
       ['🏆', 'Simulado semanal', '50 questões em 2h30 cronometradas, com nota por disciplina e gabarito comentado. Toda semana tem um novo.']
@@ -95,10 +95,10 @@ const Demo = {
         <div class="dright"><span class="dpill hoje">Grátis</span><span class="seta">${aberto ? '▴' : '▾'}</span></div></button>${corpo}</div>`;
     };
     c.innerHTML = `<div class="demo">
-      <div class="dhero"><div class="cta-k">TURMA CARREIRAS POLICIAIS · PJC-MT</div>
+      <div class="dhero"><div class="cta-k">TURMA CARREIRAS POLICIAIS</div>
         <h2>Teste grátis a Semana 1</h2>
-        <p>Escrivão e Investigador da Polícia Civil-MT (edital UFMT). A <b>Etapa 1</b> e a <b>Etapa 2</b> estão liberadas, sem cadastro. Use do jeito que o aluno usa.</p>
-        <div class="dchips2"><span>✍️ Questões inéditas estilo UFMT</span><span>⚖️ Lei seca dentro da aula</span><span>🏆 Simulado toda semana</span></div>
+        <p>Preparação para carreiras policiais: Polícia Civil, Polícia Penal, PRF e outras que vamos acrescentando. A <b>Etapa 1</b> e a <b>Etapa 2</b> estão liberadas, sem cadastro. Use do jeito que o aluno usa.</p>
+        <div class="dchips2"><span>✍️ Questões inéditas comentadas</span><span>⚖️ Lei seca dentro da aula</span><span>🏆 Simulado toda semana</span></div>
         <div class="dautor"><div class="avatar">H</div><div><b>Haroldo · Haroldo Concurso</b><small>Aprovado na Polícia Penal e na Polícia Civil</small></div></div>
         <div class="dbtns"><button class="btn" id="dComecar">▶ Testar agora</button><a class="btn wa2" href="${WA_DEMO}" target="_blank" rel="noopener">💬 WhatsApp</a></div></div>
       <div class="sec">O que você recebe toda semana</div>
