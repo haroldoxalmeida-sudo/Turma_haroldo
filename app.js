@@ -28,13 +28,13 @@ async function copiar(t) { try { await navigator.clipboard.writeText(t); toast('
 const PLAT = window.PLAT === 'prefeituras' ? 'prefeituras' : 'policial';
 const MARCA = {
   policial: { turma: 'Turma Carreiras Policiais', kicker: 'TURMA CARREIRAS POLICIAIS', publico: 'Preparação para carreiras policiais: Polícia Civil, Polícia Penal, PRF e outras que vamos acrescentando.', estilo: 'no estilo das bancas de concursos policiais', autor: 'Aprovado na Polícia Penal e na Polícia Civil' },
-  prefeituras: { turma: 'Turma Prefeituras', kicker: 'TURMA PREFEITURAS', publico: 'Preparação para os cargos que mais caem em concursos de prefeitura: saúde, administrativo, educação e operacional.',
+  prefeituras: { turma: 'Turma Concursos Públicos', kicker: 'TURMA CONCURSOS PÚBLICOS', publico: 'Preparação para concursos públicos nas áreas de saúde, educação, administração e cargos operacionais.',
     cargos: [
       ['🏥', 'Saúde', [['Técnico de Enfermagem', 1], ['Enfermeiro', 1], ['Agente Comunitário de Saúde (ACS)', 0], ['Agente de Combate às Endemias (ACE)', 0]]],
       ['📋', 'Administrativo', [['Auxiliar, Agente e Assistente Administrativo', 1], ['Recepcionista e Atendente', 0]]],
       ['🎓', 'Educação', [['Professor de Anos Iniciais', 1], ['Professor de Educação Infantil', 1], ['Profissional de Apoio à Inclusão Escolar', 0], ['Técnico em Desenvolvimento Infantil e Monitor', 0]]],
-      ['🛠️', 'Operacional', [['Motorista', 2], ['Vigia', 2], ['Auxiliar de Serviços Gerais', 2]]]
-    ], estilo: 'no estilo das bancas de concursos municipais', autor: 'Aprovado na Polícia Penal e na Polícia Civil' }
+      ['🛠️', 'Operacional (nível fundamental)', [['Motorista', 2], ['Vigia', 2], ['Auxiliar de Serviços Gerais', 2]]]
+    ], estilo: 'no estilo das bancas de concursos públicos', autor: 'Aprovado na Polícia Penal e na Polícia Civil' }
 }[PLAT];
 
 // ---------- AMOSTRA GRÁTIS (visitante sem cadastro) ----------
@@ -114,9 +114,10 @@ const Demo = {
         <div class="dchips2"><span>✍️ Questões inéditas comentadas</span><span>⚖️ Lei seca dentro da aula</span><span>🏆 Simulado toda semana</span></div>
         <div class="dautor"><div class="avatar">H</div><div><b>Haroldo · Haroldo Concurso</b><small>${MARCA.autor}</small></div></div>
         <div class="dbtns"><button class="btn" id="dComecar">▶ Testar agora</button><a class="btn wa2" href="${WA_DEMO}" target="_blank" rel="noopener">💬 WhatsApp</a></div></div>
-      ${MARCA.cargos ? `<div class="sec">Cargos da turma</div>
-      <div class="cgrid">${MARCA.cargos.map(([ic, area, cs]) => `<div class="carea"><div class="carea-h"><span>${ic}</span>${area}</div>${cs.map(([n, lanc]) => `<div class="cargo"><span>${esc(n)}</span>${lanc === 1 ? '<em class="lanc">Lançamento</em>' : lanc === 2 ? '<em class="basec">Base comum</em>' : '<em>Em breve</em>'}</div>`).join('')}</div>`).join('')}</div>
-      <div class="wd" style="margin:8px 4px 0">Cada cargo tem a <b>base comum</b> da sua escolaridade (Português, Matemática, Informática e noções de serviço público) e o <b>conteúdo específico</b> do cargo. Os cargos novos entram na assinatura sem custo extra.</div>` : ''}
+      ${MARCA.cargos ? `<div class="carr">
+        <div class="carr-h"><b>Carreiras da turma</b><span>${MARCA.cargos.reduce((a, c) => a + c[2].filter(x => x[1] === 1).length, 0)} com material completo · novas entram sem custo extra</span></div>
+        <div class="cgrid">${MARCA.cargos.map(([ic, area, cs], k) => `<div class="carea a${k}"><div class="carea-h"><span>${ic}</span>${area}</div>${cs.map(([n, st]) => `<div class="cargo s${st}"><i>${st === 1 ? '✓' : st === 2 ? '•' : '…'}</i><span>${esc(n)}</span><em>${st === 1 ? 'Disponível' : st === 2 ? 'Base comum' : 'Em breve'}</em></div>`).join('')}</div>`).join('')}</div>
+        <div class="carr-leg"><span><i class="s1">✓</i> Disponível: aulas do cargo prontas</span><span><i class="s2">•</i> Base comum: Português e Matemática; específico a caminho</span></div></div>` : ''}
       <div class="sec">O que você recebe toda semana</div>
       <div class="dgrid2">${como.map(([ic, t, d]) => `<details class="dtile"><summary><span>${ic}</span><b>${t}</b></summary><p>${d}</p></details>`).join('')}</div>
       <div class="dextra"><div class="wd" style="margin-bottom:6px">E ainda, na área do assinante:</div>${['📅 Cronograma na sua rotina', '🔁 Revisão do dia', '📕 Caderno de erros', '📋 Edital vivo', '⚖️ Lei seca completa', '💻 Celular e computador'].map(x => `<span>${x}</span>`).join('')}</div>

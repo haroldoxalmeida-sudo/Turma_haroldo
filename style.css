@@ -721,3 +721,25 @@ button.tchip{cursor:pointer;border-color:var(--gold)}button.tchip b{color:var(--
 .qrich h4{margin:14px 0 6px}.qbase{margin-top:10px;font-size:12.5px;color:var(--grey)}.qbase summary{cursor:pointer;font-weight:600}
 .qbase p{word-break:break-word}
 .cargo em.basec{color:#8A5A00;background:var(--goldl)}
+/* ---- v45: carreiras em destaque na capa ---- */
+.carr{margin:16px 0 4px}
+.carr-h{margin:0 2px 10px}.carr-h b{display:block;font-size:19px;color:var(--navy)}.carr-h span{font-size:12.5px;color:var(--grey)}
+.carr .carea{padding:0;overflow:hidden;border-radius:16px}
+.carr .carea-h{margin:0;padding:12px 14px;color:#fff;font-size:15.5px;background:var(--navy)}
+.carr .carea.a0 .carea-h{background:linear-gradient(135deg,#0E7C6B,#14967f)}
+.carr .carea.a1 .carea-h{background:linear-gradient(135deg,#2F5DA8,#3c72c9)}
+.carr .carea.a2 .carea-h{background:linear-gradient(135deg,#6C4AB6,#8461cc)}
+.carr .carea.a3 .carea-h{background:linear-gradient(135deg,#A8641E,#c47a2c)}
+.carr .carea-h span{font-size:22px}
+.carr .cargo{padding:10px 14px;gap:10px;justify-content:flex-start}
+.carr .cargo span{flex:1;font-size:14px;font-weight:600;color:var(--navy)}
+.carr .cargo i{font-style:normal;width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0;background:#EEF1F6;color:var(--grey)}
+.carr .cargo.s1 i,.carr-leg i.s1{background:#1FA855;color:#fff}
+.carr .cargo.s2 i,.carr-leg i.s2{background:var(--gold);color:#fff}
+.carr .cargo.s0 span{color:var(--grey);font-weight:500}
+.carr .cargo em{font-style:normal;font-size:10.5px;font-weight:700;border-radius:20px;padding:2px 9px;background:#EEF1F6;color:var(--grey)}
+.carr .cargo.s1 em{background:#E3F6EA;color:#157a3e}.carr .cargo.s2 em{background:var(--goldl);color:#8A5A00}
+.carr-leg{display:flex;flex-wrap:wrap;gap:6px 14px;margin:10px 4px 0;font-size:11.5px;color:var(--grey)}
+.carr-leg span{display:flex;align-items:center;gap:5px}.carr-leg i{font-style:normal;width:16px;height:16px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:9px}
+.auth .carr-chips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:4px 0 14px}
+.auth .carr-chips span{font-size:12px;font-weight:600;color:#fff;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);border-radius:20px;padding:4px 10px}
