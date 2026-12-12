@@ -698,3 +698,12 @@ button.tchip{cursor:pointer;border-color:var(--gold)}button.tchip b{color:var(--
 .dbarra .btn{margin:0;width:auto;padding:12px 18px;background:#1FA855;color:#fff;text-decoration:none}
 .demo{padding-bottom:70px}
 @media(min-width:960px){.demo{max-width:860px;margin:0 auto}.dgrid2{grid-template-columns:repeat(3,1fr)}.dbarra{justify-content:center;gap:28px}}
+/* ---- v40: cargos da Turma Prefeituras ---- */
+.cgrid{display:grid;gap:10px}
+.carea{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px;box-shadow:0 1px 2px rgba(20,36,63,.05)}
+.carea-h{display:flex;align-items:center;gap:8px;font-weight:700;color:var(--navy);font-size:14.5px;margin-bottom:6px}
+.carea-h span{font-size:20px}
+.cargo{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:7px 0;border-top:1px solid #EEF1F6;font-size:13.5px;color:var(--ink)}
+.cargo em{flex-shrink:0;font-style:normal;font-size:10.5px;font-weight:700;color:var(--grey);background:#EEF1F6;border-radius:20px;padding:2px 9px}
+.cargo em.lanc{color:#fff;background:#1FA855}
+@media(min-width:960px){.cgrid{grid-template-columns:1fr 1fr}}
