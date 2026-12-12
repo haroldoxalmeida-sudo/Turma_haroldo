@@ -24,8 +24,15 @@ const diasAte = s => Math.round((dataLocal(s) - hoje()) / 864e5);
 function toast(t) { const e = document.createElement('div'); e.className = 'toast'; e.textContent = t; document.body.appendChild(e); setTimeout(() => e.remove(), 2800) }
 async function copiar(t) { try { await navigator.clipboard.writeText(t); toast('Copiado!') } catch { prompt('Copie:', t) } }
 
+// ---------- PLATAFORMA: a mesma base atende a Turma Carreiras Policiais e a Turma Prefeituras ----------
+const PLAT = window.PLAT === 'prefeituras' ? 'prefeituras' : 'policial';
+const MARCA = {
+  policial: { turma: 'Turma Carreiras Policiais', kicker: 'TURMA CARREIRAS POLICIAIS', publico: 'Preparação para carreiras policiais: Polícia Civil, Polícia Penal, PRF e outras que vamos acrescentando.', estilo: 'no estilo das bancas de concursos policiais', autor: 'Aprovado na Polícia Penal e na Polícia Civil' },
+  prefeituras: { turma: 'Turma Prefeituras', kicker: 'TURMA PREFEITURAS', publico: 'Preparação para concursos de prefeitura: Técnico de Enfermagem, Administrativo e outras carreiras que vamos acrescentando.', estilo: 'no estilo das bancas de concursos municipais', autor: 'Aprovado na Polícia Penal e na Polícia Civil' }
+}[PLAT];
+
 // ---------- AMOSTRA GRÁTIS (visitante sem cadastro) ----------
-const WA_DEMO = 'https://wa.me/5565996818656?text=' + encodeURIComponent('Oi Haroldo! Vi a amostra grátis da Turma Carreiras Policiais e quero assinar.');
+const WA_DEMO = 'https://wa.me/5565996818656?text=' + encodeURIComponent(`Oi Haroldo! Vi a amostra grátis da ${MARCA.turma} e quero assinar.`);
 const Demo = {
   ativo: false, itens: null, abertas: { 1: true },
   ctx: { d: { feitos: new Set() } },
@@ -41,7 +48,7 @@ const Demo = {
     const c = $('conteudo');
     if (!this.itens) {
       c.innerHTML = '<div class="spin">Carregando…</div>';
-      const { data, error } = await sb.from('materiais').select('id,semana_id,dia,disciplina,categoria,titulo,ordem,storage_path').eq('amostra', true);
+      const { data, error } = await sb.from('materiais').select('id,semana_id,dia,disciplina,categoria,titulo,ordem,storage_path').eq('amostra', true).eq('amostra_plataforma', PLAT);
       if (error) { c.innerHTML = '<div class="empty"><p>Não foi possível carregar a amostra. Verifique sua internet e tente de novo.</p></div>'; return }
       this.itens = data || [];
     }
@@ -67,7 +74,7 @@ const Demo = {
     const como = [
       ['🗓️', 'Uma semana por vez', 'Da Etapa 1 à Etapa 5, cerca de 4 horas cada, com 2 disciplinas. Na Etapa 6, o simulado semanal.'],
       ['📘', 'Aula Completa', 'Teoria aprofundada no conteúdo do edital, com o texto da lei transcrito, jurisprudência separada e esquemas visuais. Leia no celular ou baixe em PDF.'],
-      ['✍️', 'Questões comentadas', 'Inéditas, no estilo das bancas de concursos policiais. Cada comentário é uma mini aula: por que a certa está certa, por que cada errada está errada, como a banca cobra e onde está a armadilha.'],
+      ['✍️', 'Questões comentadas', `Inéditas, ${MARCA.estilo}. Cada comentário é uma mini aula: por que a certa está certa, por que cada errada está errada, como a banca cobra e onde está a armadilha.`],
       ['🃏', 'Flashcards', 'Revisão ativa da aula: cada card volta em 1, 3, 7, 15 e 30 dias, conforme você acerta.'],
       ['🧠', 'Mapa mental', 'O resumo visual de cada aula, para revisar rápido.'],
       ['🏆', 'Simulado semanal', '50 questões em 2h30 cronometradas, com nota por disciplina e gabarito comentado. Toda semana tem um novo.']
@@ -95,18 +102,18 @@ const Demo = {
         <div class="dright"><span class="dpill hoje">Grátis</span><span class="seta">${aberto ? '▴' : '▾'}</span></div></button>${corpo}</div>`;
     };
     c.innerHTML = `<div class="demo">
-      <div class="dhero"><div class="cta-k">TURMA CARREIRAS POLICIAIS</div>
+      <div class="dhero"><div class="cta-k">${MARCA.kicker}</div>
         <h2>Teste grátis a Semana 1</h2>
-        <p>Preparação para carreiras policiais: Polícia Civil, Polícia Penal, PRF e outras que vamos acrescentando. A <b>Etapa 1</b> e a <b>Etapa 2</b> estão liberadas, sem cadastro. Use do jeito que o aluno usa.</p>
+        <p>${MARCA.publico} A <b>Etapa 1</b> e a <b>Etapa 2</b> estão liberadas, sem cadastro. Use do jeito que o aluno usa.</p>
         <div class="dchips2"><span>✍️ Questões inéditas comentadas</span><span>⚖️ Lei seca dentro da aula</span><span>🏆 Simulado toda semana</span></div>
-        <div class="dautor"><div class="avatar">H</div><div><b>Haroldo · Haroldo Concurso</b><small>Aprovado na Polícia Penal e na Polícia Civil</small></div></div>
+        <div class="dautor"><div class="avatar">H</div><div><b>Haroldo · Haroldo Concurso</b><small>${MARCA.autor}</small></div></div>
         <div class="dbtns"><button class="btn" id="dComecar">▶ Testar agora</button><a class="btn wa2" href="${WA_DEMO}" target="_blank" rel="noopener">💬 WhatsApp</a></div></div>
       <div class="sec">O que você recebe toda semana</div>
       <div class="dgrid2">${como.map(([ic, t, d]) => `<details class="dtile"><summary><span>${ic}</span><b>${t}</b></summary><p>${d}</p></details>`).join('')}</div>
       <div class="dextra"><div class="wd" style="margin-bottom:6px">E ainda, na área do assinante:</div>${['📅 Cronograma na sua rotina', '🔁 Revisão do dia', '📕 Caderno de erros', '📋 Edital vivo', '⚖️ Lei seca completa', '💻 Celular e computador'].map(x => `<span>${x}</span>`).join('')}</div>
       <div class="sec" id="demoSem">Semana 1 · teste agora</div>
       <div class="wd" style="margin:-4px 4px 10px">Toque em uma etapa para abrir. Nesta amostra, suas respostas não ficam salvas.</div>
-      <div class="dias">${[1, 2, 3, 4, 5, 6].map(blocoDia).join('')}</div>
+      ${its.length ? `<div class="dias">${[1, 2, 3, 4, 5, 6].map(blocoDia).join('')}</div>` : `<div class="card" style="text-align:center"><b>🛠️ Amostra em preparação</b><p class="wd" style="margin-top:6px">O material da Semana 1 está sendo finalizado. Chame o Haroldo no WhatsApp para garantir sua vaga no lançamento.</p></div>`}
       ${this.cta(true)}</div>
       <div class="dbarra"><div><b>R$ 49,90</b><small>por mês, no Pix</small></div><a class="btn" href="${WA_DEMO}" target="_blank" rel="noopener">💬 Quero assinar</a></div>`;
     $('dComecar').onclick = () => { this.abertas[1] = true; this.render(); setTimeout(() => $('demoSem')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 30) };
@@ -238,8 +245,9 @@ const Aluno = {
     if (error) { c.innerHTML = '<div class="empty"><p>Erro ao carregar: ' + esc(error.message) + '</p></div>'; return }
     const validas = (mats || []).filter(m => m.ativo && (!m.vence_em || diasAte(m.vence_em) >= 0));
     if (!validas.length) return this.semAcesso((mats || []).length > 0);
-    const { data: tr } = await sb.from('trilhas').select('id,nome,descricao,ordem').order('ordem');
-    trilhas = (tr || []).map(t => ({ ...t, mat: validas.find(m => m.trilha_id === t.id) })).filter(t => t.mat);
+    const { data: tr } = await sb.from('trilhas').select('id,nome,descricao,ordem,plataforma').order('ordem');
+    trilhas = (tr || []).map(t => ({ ...t, mat: validas.find(m => m.trilha_id === t.id) })).filter(t => t.mat && (t.plataforma || 'policial') === PLAT);
+    if (!trilhas.length) return this.semAcesso(false);
     const salva = ls.get('trilha');
     this.trilha = trilhas.find(t => t.id === salva) || trilhas[0];
     await this.carregar();
@@ -249,7 +257,7 @@ const Aluno = {
 
   semAcesso(pausada) {
     $('ttl').textContent = pausada ? 'Acesso pausado' : 'Quase lá!';
-    const txt = encodeURIComponent(pausada ? 'Oi Haroldo! Quero renovar meu acesso à Turma (' + usuario.email + ').' : 'Oi Haroldo! Criei minha conta na Turma (' + usuario.email + '). Pode liberar meu acesso?');
+    const txt = encodeURIComponent(pausada ? `Oi Haroldo! Quero renovar meu acesso à ${MARCA.turma} (${usuario.email}).` : `Oi Haroldo! Criei minha conta na ${MARCA.turma} (${usuario.email}). Pode liberar meu acesso?`);
     const c = $('conteudo');
     c.innerHTML = `<div class="empty card"><h3>${pausada ? 'Sua mensalidade venceu' : 'Cadastro recebido ✅'}</h3>
       <p>${pausada ? 'Para continuar estudando, faça o Pix da mensalidade e envie o comprovante ao Haroldo.' : 'Agora é só o Haroldo confirmar seu pagamento e liberar sua trilha.'}</p>
@@ -894,7 +902,7 @@ window.addEventListener('popstate', e => {
 });
 
 // ---------- app instalável ----------
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => { });
+if ('serviceWorker' in navigator) navigator.serviceWorker.register(PLAT === 'prefeituras' ? '../sw.js' : 'sw.js').catch(() => { });
 
 // ---------- QUESTÕES INTERATIVAS ----------
 // ---------- AULA DENTRO DO SITE ----------
@@ -909,7 +917,7 @@ const Aula = {
     $('jCorpo').innerHTML = `<div class="rprog"><div id="aProg"></div></div><div class="rbar"><button class="rb" id="aSum">☰ <span>Sumário</span></button><button class="rb" id="aMenos" aria-label="Diminuir letra">A−</button><button class="rb" id="aMais" aria-label="Aumentar letra">A+</button><button class="rb" id="aTema" aria-label="Modo noturno">🌙</button><span class="rtempo" id="aTempo"></span><button class="dl gold" id="aPdf">Baixar PDF</button></div>
       <div class="rlay"><aside class="rsum" id="rSum"></aside><div class="rtexto">
       <div class="wm" aria-hidden="true">${Array(40).fill(`<span>${marca}</span>`).join('')}</div>
-      <article class="aula">${html}<p class="uso">${usuario ? `Material de uso exclusivo de ${marca}.` : 'Amostra grátis da Turma Carreiras Policiais.'} Proibida a reprodução ou o compartilhamento.</p></article><div id="aFim"></div>${Demo.cta()}</div></div>`;
+      <article class="aula">${html}<p class="uso">${usuario ? `Material de uso exclusivo de ${marca}.` : `Amostra grátis da ${MARCA.turma}.`} Proibida a reprodução ou o compartilhamento.</p></article><div id="aFim"></div>${Demo.cta()}</div></div>`;
     $('jCorpo').scrollTop = 0;
     this.leitor(id);
     $('jCorpo').querySelectorAll('figure.esq').forEach(f => f.onclick = () => f.classList.toggle('zoom'));
