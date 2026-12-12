@@ -707,3 +707,12 @@ button.tchip{cursor:pointer;border-color:var(--gold)}button.tchip b{color:var(--
 .cargo em{flex-shrink:0;font-style:normal;font-size:10.5px;font-weight:700;color:var(--grey);background:#EEF1F6;border-radius:20px;padding:2px 9px}
 .cargo em.lanc{color:#fff;background:#1FA855}
 @media(min-width:960px){.cgrid{grid-template-columns:1fr 1fr}}
+/* ---- v41: aulas convertidas dos PDFs ---- */
+.aula h4{font-size:1.02em;color:#2C5282;margin:18px 0 6px}
+.aula figure.des{padding:8px;background:#fff}
+.aula figure.des img{display:block;width:100%;height:auto;border-radius:8px}
+.aula figure.des figcaption{font-size:.85em;color:var(--grey);margin-top:6px}
+.aula .bx ul{margin:4px 0 0;padding-left:18px}
+.jogo.noite .aula figure.des{background:#fff}
+.aula figure.des.zoom{overflow-x:auto}.aula figure.des.zoom img{width:760px;max-width:none}
+.aula ul.lx{list-style:none;padding-left:0}.aula ul.lx li{margin:6px 0}
