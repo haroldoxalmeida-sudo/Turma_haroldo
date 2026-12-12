@@ -273,6 +273,8 @@ function ligarCopia(root) { root.querySelectorAll('[data-copia]').forEach(b => b
 function ligarInstalar() { const b = $('bInstalar'); if (b) b.onclick = async () => { if (!instalarEvt) return; instalarEvt.prompt(); await instalarEvt.userChoice; instalarEvt = null; b.closest('.install').remove() } }
 function carregarAluno() { Aluno.iniciar() }
 
+const PED_ST = { recebido: ['📥', 'Recebido', 'O Haroldo vai conferir o seu edital.'], analise: ['🔎', 'Em análise', 'O conteúdo programático está sendo comparado com as aulas da Turma.'], montando: ['🛠️', 'Montando', 'As aulas estão sendo organizadas na ordem do seu edital.'], pronto: ['✅', 'Pronto', 'Sua trilha pelo edital está liberada.'] };
+const PED_ORD = ['recebido', 'analise', 'montando', 'pronto'];
 const Aluno = {
   aba: 'inicio', d: null, trilha: null, filtro: 'todos', abertas: {},
 
@@ -306,7 +308,7 @@ const Aluno = {
 
   async carregar() {
     const t = this.trilha;
-    const [sem, mt, av, pm, ed, lei, lk, cg] = await Promise.all([
+    const [sem, mt, av, pm, ed, lei, lk, cg, pe] = await Promise.all([
       sb.from('semanas').select('id,numero,titulo,descricao,dias_para_liberar,plano').eq('trilha_id', t.id).order('numero'),
       sb.from('materiais').select('id,semana_id,titulo,categoria,ordem,storage_path,dia,disciplina').order('ordem'),
       sb.from('avisos').select('id,titulo,texto,link,trilha_id,criado_em').eq('ativo', true).or(`trilha_id.is.null,trilha_id.eq.${t.id}`).order('criado_em', { ascending: false }).limit(10),
@@ -314,8 +316,10 @@ const Aluno = {
       sb.from('editais').select('id,nome,data_prova').eq('trilha_id', t.id).limit(1).maybeSingle(),
       sb.from('leis').select('id,grupo,nome,numero,url_oficial,ordem,conferida_em').or(`trilha_id.is.null,trilha_id.eq.${t.id}`).order('ordem'),
       sb.from('semana_materiais').select('semana_id,material_id,dia,ordem'),
-      sb.from('cronograma').select('dias,horas').eq('user_id', usuario.id).maybeSingle()
+      sb.from('cronograma').select('dias,horas').eq('user_id', usuario.id).maybeSingle(),
+      sb.from('pedidos_edital').select('*').eq('user_id', usuario.id).order('criado_em', { ascending: false })
     ]);
+    this.pedidos = pe.error ? [] : pe.data || [];
     const porId = new Map((mt.data || []).map(m => [m.id, m]));
     const ini = dataLocal(t.mat.inicio), h = hoje();
     const feitos = new Set((pm.data || []).map(x => x.material_id));
@@ -368,7 +372,7 @@ const Aluno = {
     this.atual = abertas[abertas.length - 1] || null;
     $('nav').classList.remove('hidden');
     $('nav').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.nav === this.aba));
-    const titulos = { inicio: 'Sua semana de estudos', materiais: 'Seus materiais', edital: 'Edital vivo', conta: 'Minha conta', leis: 'Legislação' };
+    const titulos = { inicio: 'Sua semana de estudos', materiais: 'Seus materiais', edital: 'Meu edital', conta: 'Minha conta', leis: 'Legislação' };
     $('ttl').textContent = titulos[this.aba];
     $('prog').classList.add('hidden');
     if (this.aba === 'inicio') { this.topo(); if (!ls.get('tour1') && usuario) setTimeout(() => Tour.iniciar(), 600) }
@@ -594,10 +598,47 @@ const Aluno = {
     return html;
   },
 
+  meuEdital() {
+    const P = this.pedidos || [], f = this.formEd;
+    const lista = P.map(p => { const st = PED_ST[p.status] || PED_ST.recebido; return `<div class="ped"><div class="ped-h"><div style="flex:1;min-width:0"><div class="wt" style="font-size:14px">${esc(p.concurso)}</div><div class="wd">${esc(p.cargo)} · enviado em ${new Date(p.criado_em).toLocaleDateString('pt-BR')}</div></div><span class="pst ${p.status}">${st[0]} ${st[1]}</span></div>
+      <div class="pstep">${['recebido', 'analise', 'montando', 'pronto'].map((k, i) => `<i class="${i <= PED_ORD.indexOf(p.status) ? 'on' : ''}"></i>`).join('')}</div>
+      ${p.resposta ? `<div class="pres"><b>Haroldo:</b> ${esc(p.resposta)}</div>` : `<div class="wd" style="margin-top:6px">${st[2]}</div>`}</div>` }).join('');
+    if (f) return `<div class="card pf medf"><div class="wt">📤 Enviar meu edital</div>
+      <label>Concurso</label><input id="eConc" maxlength="200" placeholder="Ex.: Prefeitura de Sorriso/MT 2027">
+      <label>Cargo</label><input id="eCargo" maxlength="200" placeholder="Ex.: Técnico de Enfermagem">
+      <label>Data da prova (se já tiver)</label><input id="eData" type="date">
+      <label>Edital em PDF</label><input id="eArq" type="file" accept="application/pdf">
+      <label>ou link do edital</label><input id="eLink" maxlength="500" placeholder="https://…">
+      <label>Observação (opcional)</label><textarea id="eObs" maxlength="1000" placeholder="Ex.: a prova tem 40 questões, 10 de Português"></textarea>
+      <button class="btn" id="eEnviar">Enviar edital</button><button class="lnk" id="eCanc" style="display:block;margin:10px auto 0">Cancelar</button></div>`;
+    return `<div class="card medital"><div class="me-top"><span class="me-ic">🎯</span><div style="flex:1"><div class="wt">Estude pelo edital do seu concurso</div>
+      <div class="wd">Envie o edital da sua prova. O Haroldo confere o conteúdo programático e organiza as aulas da Turma na ordem do seu edital. O que ainda não tiver aula entra na fila de produção.</div></div></div>
+      ${lista}<button class="btn" id="eNovo">${P.length ? '+ Enviar outro edital' : '📤 Enviar meu edital'}</button></div>`;
+  },
+  async enviarEdital(b) {
+    const conc = $('eConc').value.trim(), cargo = $('eCargo').value.trim(), link = $('eLink').value.trim(), arq = $('eArq').files[0];
+    if (conc.length < 3 || cargo.length < 2) { toast('Preencha o concurso e o cargo.'); return }
+    if (!arq && !/^https?:\/\//i.test(link)) { toast('Anexe o PDF do edital ou cole o link.'); return }
+    if (arq && arq.size > 15 * 1048576) { toast('O PDF passa de 15 MB. Envie o link do edital.'); return }
+    b.disabled = true; b.textContent = 'Enviando…';
+    let arquivo = null;
+    if (arq) {
+      arquivo = `${usuario.id}/${Date.now()}.pdf`;
+      const up = await sb.storage.from('editais').upload(arquivo, arq, { contentType: 'application/pdf' });
+      if (up.error) { toast('Erro no envio: ' + up.error.message); b.disabled = false; b.textContent = 'Enviar edital'; return }
+    }
+    const r = await sb.from('pedidos_edital').insert({ plataforma: PLAT, concurso: conc, cargo, data_prova: $('eData').value || null, link: link || null, arquivo, obs: $('eObs').value.trim() || null }).select().single();
+    if (r.error) { toast('Erro: ' + r.error.message); b.disabled = false; b.textContent = 'Enviar edital'; return }
+    this.pedidos.unshift(r.data); this.formEd = false;
+    toast('Edital enviado! O Haroldo vai analisar.'); this.render();
+    const msg = `Oi Haroldo! Enviei meu edital na ${MARCA.turma}: ${conc} (${cargo}).`;
+    setTimeout(() => { if (confirm('Quer avisar o Haroldo no WhatsApp?')) window.open('https://wa.me/' + (cfg.whatsapp || '5565996818656') + '?text=' + encodeURIComponent(msg), '_blank') }, 400);
+  },
+
   tela_edital() {
-    const e = this.d.edital;
-    if (!e) return `<div class="empty card"><h3>📋 Edital vivo</h3><p>Em breve aqui você vai acompanhar o edital da sua prova tópico por tópico e ver quanto já estudou de cada disciplina.</p></div>`;
-    let html = `<div class="card edtop"><div class="ring" style="--p:${e.pct}"><span>${e.pct}%</span></div><div style="flex:1"><div class="wt">${esc(e.nome)}</div>
+    const e = this.d.edital, me = this.meuEdital();
+    if (!e) return me;
+    let html = me + `<div class="card edtop"><div class="ring" style="--p:${e.pct}"><span>${e.pct}%</span></div><div style="flex:1"><div class="wt">${esc(e.nome)}</div>
       <div class="wd">${e.ok} de ${e.total} tópicos estudados${e.data_prova && diasAte(e.data_prova) >= 0 ? ` · prova em ${diasAte(e.data_prova)} dias` : ''}</div></div></div>
       <div class="wd" style="margin:0 4px 12px">Os tópicos são marcados sozinhos quando você conclui a semana correspondente. Estudou por conta própria? Toque no tópico para marcar.</div>`;
     const foco = [...e.disc].filter(d => d.tops.length && d.pct < 100).sort((a, b) => a.pct - b.pct).slice(0, 2);
@@ -667,6 +708,9 @@ const Aluno = {
     if ($('bFecharExp')) $('bFecharExp').onclick = () => { ls.set('comoFunciona', '1'); this.render() };
     if ($('bSenha')) $('bSenha').onclick = async () => { const s = $('novaSenha').value; if (s.length < 6) { toast('A senha precisa ter pelo menos 6 caracteres.'); return } const { error } = await sb.auth.updateUser({ password: s }); toast(error ? 'Erro: ' + error.message : 'Senha alterada!'); $('novaSenha').value = '' };
     if ($('bSair2')) $('bSair2').onclick = () => sb.auth.signOut();
+    if ($('eNovo')) $('eNovo').onclick = () => { this.formEd = true; this.render() };
+    if ($('eCanc')) $('eCanc').onclick = () => { this.formEd = false; this.render() };
+    if ($('eEnviar')) $('eEnviar').onclick = () => this.enviarEdital($('eEnviar'));
     ligarCopia(c); ligarInstalar();
   },
   async acaoCrono(acao, b) {
@@ -769,20 +813,21 @@ const Painel = {
     this.render();
   },
   async carregar() {
-    const [a, m, t, s, mt, av] = await Promise.all([
+    const [a, m, t, s, mt, av, pe] = await Promise.all([
       sb.from('alunos').select('*').order('criado_em', { ascending: false }),
       sb.from('matriculas').select('*'),
       sb.from('trilhas').select('*').order('ordem'),
       sb.from('semanas').select('*').order('numero'),
       sb.from('materiais').select('*').order('ordem'),
-      sb.from('avisos').select('*').order('criado_em', { ascending: false })
+      sb.from('avisos').select('*').order('criado_em', { ascending: false }),
+      sb.from('pedidos_edital').select('*').order('criado_em', { ascending: false })
     ]);
-    this.dados = { alunos: a.data || [], mats: m.data || [], trilhas: t.data || [], semanas: s.data || [], materiais: mt.data || [], avisos: av.data || [] };
+    this.dados = { peds: pe.data || [], alunos: a.data || [], mats: m.data || [], trilhas: t.data || [], semanas: s.data || [], materiais: mt.data || [], avisos: av.data || [] };
   },
   async render() {
     const c = $('conteudo'); c.innerHTML = '<div class="spin">Carregando painel…</div>';
     await this.carregar();
-    const abas = [['alunos', 'Alunos'], ['avisos', 'Mural'], ['material', 'Semanas e PDFs'], ['pix', 'Pix']];
+    const abas = [['alunos', 'Alunos'], ['editais', 'Editais'], ['avisos', 'Mural'], ['material', 'Semanas e PDFs'], ['pix', 'Pix']];
     c.innerHTML = `<div class="ptabs">${abas.map(([k, n]) => `<button data-aba="${k}" class="${this.aba === k ? 'on' : ''}">${n}</button>`).join('')}</div><div id="pBody"></div>`;
     c.querySelectorAll('[data-aba]').forEach(b => b.onclick = () => { this.aba = b.dataset.aba; this.render() });
     this['aba_' + this.aba]();
@@ -844,6 +889,24 @@ const Painel = {
     const r = await sb.from('matriculas').update({ ativo: false }).eq('id', id);
     toast(r.error ? 'Erro: ' + r.error.message : 'Acesso bloqueado');
     this.render();
+  },
+
+  // --- Editais enviados pelos alunos
+  aba_editais() {
+    const { peds, alunos } = this.dados, nome = u => { const a = alunos.find(x => x.user_id === u); return a ? (a.nome || a.email || 'Aluno') + (a.email && a.nome ? ' · ' + a.email : '') : 'Aluno' };
+    const zap = u => (alunos.find(x => x.user_id === u)?.whatsapp || '').replace(/\D/g, '');
+    $('pBody').innerHTML = `<div class="wd" style="margin:0 4px 10px">Editais enviados pelos alunos. Baixe o PDF, monte a trilha comigo e atualize o status: o aluno vê na aba Edital.</div>` + (peds.map(p => { const z = zap(p.user_id); return `<div class="card al"><div class="nm">${esc(p.concurso)}</div><div class="em">${esc(p.cargo)} · ${esc(nome(p.user_id))}${z ? ` · <a href="https://wa.me/${z.length <= 11 ? '55' + z : z}" target="_blank" rel="noopener">WhatsApp</a>` : ''}</div>
+      <div class="wd">${p.plataforma === 'prefeituras' ? 'Concursos Públicos' : 'Carreiras Policiais'} · ${new Date(p.criado_em).toLocaleDateString('pt-BR')}${p.data_prova ? ' · prova ' + dataLocal(p.data_prova).toLocaleDateString('pt-BR') : ''}</div>
+      ${p.obs ? `<div class="pres">${esc(p.obs)}</div>` : ''}
+      <div class="row">${p.arquivo ? `<button class="dl gold" data-edpdf="${esc(p.arquivo)}">Abrir PDF</button>` : ''}${p.link ? `<a class="dl" href="${esc(p.link)}" target="_blank" rel="noopener">Abrir link ↗</a>` : ''}</div>
+      <div class="pf"><label>Status</label><select data-edst="${p.id}">${PED_ORD.map(k => `<option value="${k}" ${k === p.status ? 'selected' : ''}>${PED_ST[k][1]}</option>`).join('')}</select>
+      <label>Recado para o aluno</label><textarea data-edres="${p.id}" placeholder="Ex.: Sua trilha foi organizada. Faltam 2 assuntos, que chegam na Semana 3.">${esc(p.resposta || '')}</textarea>
+      <button class="btn" data-edsalvar="${p.id}">Salvar</button></div></div>` }).join('') || '<div class="wd" style="margin:0 4px">Nenhum edital enviado ainda.</div>');
+    const B = $('pBody');
+    B.querySelectorAll('[data-edpdf]').forEach(b => b.onclick = async () => { const w = window.open('', '_blank'); const { data, error } = await sb.storage.from('editais').createSignedUrl(b.dataset.edpdf, 600); if (error) { w?.close(); toast('Erro: ' + error.message); return } if (w) w.location = data.signedUrl; else location.href = data.signedUrl });
+    B.querySelectorAll('[data-edsalvar]').forEach(b => b.onclick = async () => { const id = b.dataset.edsalvar; b.disabled = true;
+      const r = await sb.from('pedidos_edital').update({ status: B.querySelector(`[data-edst="${id}"]`).value, resposta: B.querySelector(`[data-edres="${id}"]`).value.trim() || null, atualizado_em: new Date().toISOString() }).eq('id', id);
+      toast(r.error ? 'Erro: ' + r.error.message : 'Salvo! O aluno já vê a atualização.'); b.disabled = false });
   },
 
   // --- Mural
