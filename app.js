@@ -58,9 +58,9 @@ const Demo = {
     if (usuario) return '';
     return `<div class="cta ${final ? 'final' : ''}"><div class="cta-k">GOSTOU?</div><h3>Libere a trilha completa</h3>
       <p>Assinatura mensal de <b>R$ 49,90</b> no Pix. Uma semana nova de estudos por vez, da Etapa 1 ao simulado.</p>
-      <ol><li>Crie sua conta</li><li>Faça o Pix</li><li>O Haroldo libera seu acesso</li></ol>
-      <button class="btn" data-assinar>Criar minha conta</button>
-      <a class="wa" href="${WA_DEMO}" target="_blank" rel="noopener">Tirar dúvidas no WhatsApp</a></div>`;
+      <ol><li>Chame o Haroldo no WhatsApp</li><li>Crie sua conta e faça o Pix</li><li>Seu acesso é liberado no mesmo dia</li></ol>
+      <a class="wa" href="${WA_DEMO}" target="_blank" rel="noopener">💬 Quero assinar: falar com o Haroldo</a>
+      <button class="btn sec2" data-assinar>Já decidi: criar minha conta</button></div>`;
   },
   render() {
     const c = $('conteudo'), its = this.itens;
@@ -96,16 +96,20 @@ const Demo = {
     };
     c.innerHTML = `<div class="demo">
       <div class="dhero"><div class="cta-k">TURMA CARREIRAS POLICIAIS · PJC-MT</div>
-        <h2>Experimente antes de assinar</h2>
-        <p>A <b>Etapa 1</b>, a <b>Etapa 2</b> e o <b>simulado semanal</b> da Semana 1 estão abertos para você, sem cadastro. Use do mesmo jeito que o aluno usa: leia a aula, resolva as questões, pratique os flashcards e faça o simulado.</p>
-        <small>Preparação para Escrivão e Investigador (edital UFMT), com material feito pelo Haroldo, aprovado na Polícia Penal e na Polícia Civil.</small></div>
-      <div class="sec">Como funciona</div>
-      <div class="card comof">${como.map(([ic, t, d]) => `<div class="cf"><span>${ic}</span><div><b>${t}</b><p>${d}</p></div></div>`).join('')}
-        <div class="cf-ext">Na área do assinante você também tem: progresso da semana, <b>revisão do dia</b>, <b>caderno de erros</b>, <b>edital vivo</b> (marca os tópicos que já estudou) e legislação.</div></div>
-      <div class="sec">Semana 1 · amostra</div>
-      <div class="wd" style="margin:-4px 4px 10px">Toque em um dia para abrir. Nesta amostra, suas respostas não ficam salvas.</div>
+        <h2>Teste grátis a Semana 1</h2>
+        <p>Escrivão e Investigador da Polícia Civil-MT (edital UFMT). A <b>Etapa 1</b>, a <b>Etapa 2</b> e o <b>simulado semanal</b> estão liberados, sem cadastro. Use do jeito que o aluno usa.</p>
+        <div class="dchips2"><span>✍️ Questões inéditas estilo UFMT</span><span>⚖️ Lei seca dentro da aula</span><span>🏆 Simulado toda semana</span></div>
+        <div class="dautor"><div class="avatar">H</div><div><b>Haroldo · Haroldo Concurso</b><small>Aprovado na Polícia Penal e na Polícia Civil</small></div></div>
+        <div class="dbtns"><button class="btn" id="dComecar">▶ Testar agora</button><a class="btn wa2" href="${WA_DEMO}" target="_blank" rel="noopener">💬 WhatsApp</a></div></div>
+      <div class="sec">O que você recebe toda semana</div>
+      <div class="dgrid2">${como.map(([ic, t, d]) => `<details class="dtile"><summary><span>${ic}</span><b>${t}</b></summary><p>${d}</p></details>`).join('')}</div>
+      <div class="dextra"><div class="wd" style="margin-bottom:6px">E ainda, na área do assinante:</div>${['📅 Cronograma na sua rotina', '🔁 Revisão do dia', '📕 Caderno de erros', '📋 Edital vivo', '⚖️ Lei seca completa', '💻 Celular e computador'].map(x => `<span>${x}</span>`).join('')}</div>
+      <div class="sec" id="demoSem">Semana 1 · teste agora</div>
+      <div class="wd" style="margin:-4px 4px 10px">Toque em uma etapa para abrir. Nesta amostra, suas respostas não ficam salvas.</div>
       <div class="dias">${[1, 2, 3, 4, 5, 6].map(blocoDia).join('')}</div>
-      ${this.cta(true)}</div>`;
+      ${this.cta(true)}</div>
+      <div class="dbarra"><div><b>R$ 49,90</b><small>por mês, no Pix</small></div><a class="btn" href="${WA_DEMO}" target="_blank" rel="noopener">💬 Quero assinar</a></div>`;
+    $('dComecar').onclick = () => { this.abertas[1] = true; this.render(); setTimeout(() => $('demoSem')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 30) };
     c.querySelectorAll('[data-dtog]').forEach(b => b.onclick = () => { const d = +b.dataset.dtog; this.abertas[d] = !(this.abertas[d] ?? false); this.render() });
     c.querySelectorAll('[data-aula]').forEach(b => b.onclick = () => Aula.abrir(b.dataset.aula, b.dataset.t, b.dataset.n));
     c.querySelectorAll('[data-jogo]').forEach(b => b.onclick = () => b.dataset.jogo === 'flashcards' ? Flash.abrir(b.dataset.sem, b.dataset.mat) : b.dataset.jogo === 'simulado' ? Prova.abrir(b.dataset.mat) : Quiz.abrir(b.dataset.sem, b.dataset.mat, false));
