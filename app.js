@@ -74,8 +74,8 @@ const Demo = {
     ];
     const blocoDia = d => {
       const di = its.filter(i => i.dia === d);
-      if (d >= 3 && d <= 5) return `<div class="dia lock"><div class="btnhead"><div class="ddot"><small>ETAPA</small>${d}</div>
-        <div class="dinfo"><div class="dlbl">Etapa ${d}</div><div class="wd">Aula, questões e flashcards de mais 2 disciplinas</div></div>
+      if (d >= 3) return `<div class="dia lock"><div class="btnhead"><div class="ddot"><small>ETAPA</small>${d}</div>
+        <div class="dinfo"><div class="dlbl">Etapa ${d}</div><div class="wd">${d === 6 ? 'Simulado semanal: 50 questões em 2h30' : 'Aula, questões e flashcards de mais 2 disciplinas'}</div></div>
         <div class="dright"><span class="dpill soon">🔒 Assinantes</span></div></div></div>`;
       const aberto = this.abertas[d] ?? false;
       const discs = [...new Set(di.map(i => i.disciplina))];
@@ -97,7 +97,7 @@ const Demo = {
     c.innerHTML = `<div class="demo">
       <div class="dhero"><div class="cta-k">TURMA CARREIRAS POLICIAIS · PJC-MT</div>
         <h2>Teste grátis a Semana 1</h2>
-        <p>Escrivão e Investigador da Polícia Civil-MT (edital UFMT). A <b>Etapa 1</b>, a <b>Etapa 2</b> e o <b>simulado semanal</b> estão liberados, sem cadastro. Use do jeito que o aluno usa.</p>
+        <p>Escrivão e Investigador da Polícia Civil-MT (edital UFMT). A <b>Etapa 1</b> e a <b>Etapa 2</b> estão liberadas, sem cadastro. Use do jeito que o aluno usa.</p>
         <div class="dchips2"><span>✍️ Questões inéditas estilo UFMT</span><span>⚖️ Lei seca dentro da aula</span><span>🏆 Simulado toda semana</span></div>
         <div class="dautor"><div class="avatar">H</div><div><b>Haroldo · Haroldo Concurso</b><small>Aprovado na Polícia Penal e na Polícia Civil</small></div></div>
         <div class="dbtns"><button class="btn" id="dComecar">▶ Testar agora</button><a class="btn wa2" href="${WA_DEMO}" target="_blank" rel="noopener">💬 WhatsApp</a></div></div>
