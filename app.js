@@ -242,10 +242,16 @@ const Demo = {
         <div class="as-preco"><small>Assinatura mensal</small><b>${PRECO}</b><span>por mês, no Pix</span></div>
         <div class="as-bt"><button class="btn" id="asTeste">👀 Testar grátis</button><a class="btn as-wa" href="${WA_DEMO}" target="_blank" rel="noopener">💬 Quero assinar</a></div>
         <div class="dautor"><div class="avatar">H</div><div><b>Haroldo · Haroldo Concurso</b><small>${MARCA.autor}</small></div></div></div>
-      <div class="as-3">${[['Escolha seu cargo', 'e teste grátis a Etapa 1, sem cadastro'], ['Assine', `por ${PRECO} por mês, no Pix`], ['Estude', 'uma semana por vez, com simulado no fim']].map(([t, d], i) => `<div><i>${i + 1}</i><b>${t}</b><span>${d}</span></div>`).join('')}</div>
-      <div class="as-sec" id="carrH"><span>Passo 1</span>Escolha seu cargo e teste grátis</div>
-      <div class="ccgrid">${disp.map(d => `<button class="cc a${d.k}" data-cargo="${esc(d.t.slug)}" data-cn="${esc(d.n)}"><span class="cc-ic">${d.ic}</span><small>${esc(d.area)}</small><b>${esc(d.n)}</b><span class="cc-n">${num(d.t)}</span><span class="cc-go">Ver amostra grátis ›</span></button>`).join('')}</div>
+      <div class="as-sec" id="carrH"><span>Comece por aqui</span>Qual é o seu cargo?</div>
+      <div class="as-cg">${disp.map(d => `<button class="as-cv c${d.k}" data-cargo="${esc(d.t.slug)}" data-cn="${esc(d.n)}">
+        <div class="as-cv-top"><span class="as-cv-marca">HAROLDO CONCURSO</span><span class="as-cv-selo">AMOSTRA GRÁTIS</span></div>
+        <div class="as-cv-ic">${d.ic}</div>
+        <div class="as-cv-k">${esc(d.area)}</div>
+        <div class="as-cv-nome">${esc(d.n)}</div>
+        <div class="as-cv-chips">${d.t.n_aulas ? `<span>📘 ${d.t.n_aulas} aulas</span>` : ''}${d.t.n_questoes ? `<span>✍️ ${d.t.n_questoes} questões</span>` : ''}<span>🧠 mapas</span><span>🃏 flashcards</span></div>
+        <div class="as-cv-go">Testar grátis a Etapa 1 ›</div></button>`).join('')}</div>
       ${breve.length ? `<div class="breve"><b>Em breve</b>${breve.map(n => `<span>${esc(n)}</span>`).join('')}</div>` : ''}
+      <div class="as-3" style="margin-top:16px">${[['Escolha seu cargo', 'e teste grátis a Etapa 1, sem cadastro'], ['Assine', `por ${PRECO} por mês, no Pix`], ['Estude', 'uma semana por vez, com simulado no fim']].map(([t, d], i) => `<div><i>${i + 1}</i><b>${t}</b><span>${d}</span></div>`).join('')}</div>
       <div class="as-sec"><span>Na assinatura</span>Você estuda as duas partes da prova</div>
       <div class="as-partes">
         <div class="as-p bas"><div class="as-ph">PARTE BÁSICA<small>a mesma para todos os cargos</small></div>${MARCA.basica.map(([ic, t, d]) => `<div class="as-pi"><span>${ic}</span><div><b>${t}</b><small>${d}</small></div></div>`).join('')}</div>

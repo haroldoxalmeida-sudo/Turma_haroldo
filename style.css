@@ -926,3 +926,20 @@ body.tema-escuro .mx-card svg{filter:brightness(.92)}
 .as-faq summary{cursor:pointer;padding:12px 14px;font-size:14px;font-weight:600;color:var(--navy)}
 .as-faq p{padding:0 14px 12px;font-size:13.5px;line-height:1.5;color:var(--grey)}
 @media(min-width:760px){.as-partes{grid-template-columns:1fr 1fr}.as-inc{grid-template-columns:repeat(3,1fr)}.as-hero h2{font-size:30px}}
+.as-cg{display:grid;gap:12px}
+.as-cv{position:relative;overflow:hidden;text-align:left;border:0;border-radius:22px;padding:16px 18px 18px;font:inherit;color:#fff;cursor:pointer;box-shadow:0 10px 26px rgba(20,36,63,.22);transition:transform .15s}
+.as-cv:active{transform:scale(.98)}
+.as-cv.c0{background:radial-gradient(90% 80% at 100% 0,#2FB487 0,transparent 60%),linear-gradient(150deg,#0F6E56,#0B3D33)}
+.as-cv.c1{background:radial-gradient(90% 80% at 100% 0,#4F86D9 0,transparent 60%),linear-gradient(150deg,#1F4E8C,#14243F)}
+.as-cv::after{content:'';position:absolute;right:-40px;bottom:-40px;width:170px;height:170px;border-radius:50%;border:26px solid rgba(255,255,255,.07)}
+.as-cv-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.as-cv-marca{font-size:10.5px;font-weight:700;letter-spacing:1.2px;opacity:.8}
+.as-cv-selo{font-size:10.5px;font-weight:800;letter-spacing:.6px;background:var(--gold);color:var(--navy);border-radius:99px;padding:4px 10px}
+.as-cv-ic{font-size:34px;width:60px;height:60px;border-radius:16px;background:rgba(255,255,255,.14);display:grid;place-items:center;margin:14px 0 10px}
+.as-cv-k{font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:#F2D27E}
+.as-cv-nome{font-size:28px;font-weight:700;line-height:1.1;margin:2px 0 12px}
+.as-cv-chips{display:flex;flex-wrap:wrap;gap:6px;position:relative;z-index:1}
+.as-cv-chips span{font-size:12px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);border-radius:99px;padding:4px 10px}
+.as-cv-go{position:relative;z-index:1;margin-top:14px;background:#fff;color:var(--navy);border-radius:12px;padding:12px;text-align:center;font-weight:700;font-size:15px}
+.as-cv.c0 .as-cv-go{color:#0F6E56}
+@media(min-width:760px){.as-cg{grid-template-columns:1fr 1fr}}
