@@ -40,17 +40,20 @@ const MARCA = {
       ['🔎', 'Controle Interno', [['Auditor Público Interno · Guiratinga/MT', 1, 'auditor-publico-interno-guiratinga']]],
       ['🧾', 'Fiscal e Tributária', [['Auditor Fiscal de Tributos', 0], ['Fiscal de Tributos', 0], ['Agente Fazendário', 0]]]
     ], estilo: 'no estilo das bancas da área fiscal e de controle', autor: 'Aprovado na Polícia Penal e na Polícia Civil',
+    curso: { preco: 'Consulte no WhatsApp', acesso: 'até 14/02/2027, dia da prova' },
     destaques: [{
-      ic: '🔎', titulo: 'Auditor Público Interno · Prefeitura de Guiratinga/MT', sub: 'Concurso Público 01/2026 · Edital nº 002/2026 · Instituto Selecon',
+      slug: 'auditor-publico-interno-guiratinga', ic: '🔎', titulo: 'Auditor Público Interno · Prefeitura de Guiratinga/MT', sub: 'Concurso Público 01/2026 · Edital nº 002/2026 · Instituto Selecon',
       dados: [['Vagas', '1 + cadastro reserva'], ['Salário', 'R$ 9.578,01'], ['Jornada', '30h semanais'], ['Inscrições', '10/12/2026 a 20/01/2027'], ['Prova objetiva', '14/02/2027 (manhã)'], ['Etapas', 'Objetiva + títulos']],
       provas: [['Língua Portuguesa', 5, '1,0'], ['Raciocínio Lógico e Matemático', 5, '1,0'], ['Conhecimentos Gerais e Legislação Municipal', 5, '1,0'], ['Noções de Informática', 5, '1,0'], ['Conhecimentos Específicos', 20, '1,5']],
       nota: '40 questões de 4 alternativas · mínimo de 25 dos 50 pontos',
       especificos: ['Constituição Federal, arts. 70 a 75', 'Sistema de controle interno', 'Lei Municipal nº 1.938/2026 (CGMG)', 'Lei nº 4.320/1964', 'Lei Complementar nº 101/2000 (LRF)', 'Contabilidade aplicada ao setor público (NBC TSP e MCASP)', 'PPA, LDO e LOA', 'Licitações e contratos (Lei nº 14.133/2021)', 'Lei nº 8.429/1992, com as alterações da Lei nº 14.230/2021', 'Lei nº 12.846/2013', 'Lei nº 12.527/2011', 'Auditoria governamental: planejamento, execução, papéis de trabalho, evidências e relatório', 'Gestão de riscos e controles internos', 'Tomada de contas especial', 'Normas e atuação do TCE-MT']
     }] }
 }[PLAT];
+const CURSO = MARCA.curso || null;
+const NA_ASSIN = CURSO ? 'No curso completo' : 'Na assinatura';
 
 // ---------- AMOSTRA GRÁTIS (visitante sem cadastro) ----------
-const WA_DEMO = 'https://wa.me/5565996818656?text=' + encodeURIComponent(`Oi Haroldo! Vi a amostra grátis da ${MARCA.turma} e quero assinar.`);
+const WA_DEMO = 'https://wa.me/5565996818656?text=' + encodeURIComponent(`Oi Haroldo! Vi a amostra grátis da ${MARCA.turma} e quero ${CURSO ? 'comprar o curso' : 'assinar'}.`);
 const Demo = {
   ativo: false, itens: null, abertas: { 1: true },
   ctx: { d: { feitos: new Set() } },
@@ -81,7 +84,7 @@ const Demo = {
   },
   comoFunciona() {
     const passos = [
-      ['Assine e entre', 'R$ 49,90 por mês no Pix. Você cria sua conta e o acesso é liberado no mesmo dia, no celular e no computador.'],
+      CURSO ? ['Compre o curso e entre', 'Pagamento único no Pix, sem mensalidade. Você cria sua conta e o acesso ao curso é liberado no mesmo dia, até a data definida para o seu curso, no celular e no computador.'] : ['Assine e entre', 'R$ 49,90 por mês no Pix. Você cria sua conta e o acesso é liberado no mesmo dia, no celular e no computador.'],
       ['Monte seu cronograma', 'Diga quais dias e quantas horas você tem. A plataforma encaixa as etapas na sua rotina e mostra o que estudar hoje.'],
       ['Uma semana nova por vez', 'Toda semana chega um pacote: 5 etapas de cerca de 4h, com 2 disciplinas cada, e um simulado para fechar.'],
       ['Estude cada etapa em 3 passos', 'Revise os flashcards do dia anterior, leia a Aula Completa e resolva as questões comentadas.'],
@@ -102,16 +105,19 @@ const Demo = {
   destaques() {
     const D = MARCA.destaques || [];
     if (!D.length) return '';
-    return `<div class="sec">Concurso que estamos preparando</div>${D.map(d => `<div class="dq">
+    return `<div class="sec">${CURSO ? 'Cursos disponíveis' : 'Concurso que estamos preparando'}</div>${D.map(d => `<div class="dq">
       <div class="dq-h"><span>${d.ic}</span><div><b>${esc(d.titulo)}</b><small>${esc(d.sub)}</small></div></div>
       <div class="dq-g">${d.dados.map(([k, v]) => `<div><small>${esc(k)}</small><b>${esc(v)}</b></div>`).join('')}</div>
       <table class="dq-t"><tr><th>Disciplina</th><th>Questões</th><th>Peso</th></tr>${d.provas.map(([n, q, v]) => `<tr><td>${esc(n)}</td><td>${q}</td><td>${v}</td></tr>`).join('')}</table>
       <small class="dq-n">${esc(d.nota)}</small>
       <details class="dq-d"><summary>Ver os conhecimentos específicos do edital</summary><ul>${d.especificos.map(x => `<li>${esc(x)}</li>`).join('')}</ul></details>
-      <div class="dq-s">📚 Aulas completas e questões comentadas em produção. Assinantes recebem a primeira semana assim que ela for liberada.</div>
+      <div class="dq-p"><div><small>Investimento</small><b>${esc(d.preco || CURSO?.preco || '')}</b><small>Pagamento único · acesso ${esc(d.acesso || CURSO?.acesso || '')}</small></div></div>
+      <div class="dq-b">${(this.trilhas || []).some(t => t.slug === d.slug) ? `<button class="btn" data-cargo="${esc(d.slug)}" data-cn="${esc(d.titulo)}">👀 Ver amostra grátis</button>` : '<div class="dq-s" style="margin:0">📚 Amostra grátis em preparação: a primeira aula entra aqui em breve.</div>'}
+        <a class="wa" href="https://wa.me/5565996818656?text=${encodeURIComponent(`Oi Haroldo! Quero comprar o curso ${d.titulo} da ${MARCA.turma}.`)}" target="_blank" rel="noopener">💬 Quero comprar este curso</a>
+        <button class="btn sec2" data-assinar>Já comprei: criar minha conta</button></div>
     </div>`).join('')}`;
   },
-  edTeaser() { return `<div class="edtz"><span>🎯</span><div><b>Seu concurso tem edital próprio?</b><small>Na assinatura, você envia o edital pela plataforma e o Haroldo organiza as aulas na ordem do conteúdo programático da sua prova.</small></div></div>` },
+  edTeaser() { if (CURSO) return ''; return `<div class="edtz"><span>🎯</span><div><b>Seu concurso tem edital próprio?</b><small>Na assinatura, você envia o edital pela plataforma e o Haroldo organiza as aulas na ordem do conteúdo programático da sua prova.</small></div></div>` },
   renderCapa() {
     const c = $('conteudo'), T = this.trilhas || [], disp = [], breve = [];
     MARCA.cargos.forEach(([ic, area, cs], k) => cs.forEach(([n, st, sl]) => {
@@ -125,7 +131,7 @@ const Demo = {
       <div class="dhero cap"><div class="cta-k">${MARCA.kicker}</div><h2>Qual é o seu cargo?</h2>
         <p>Escolha abaixo e teste grátis a primeira etapa de estudos do seu cargo, sem cadastro.</p><button class="chero-l" id="cpComo">Entenda como funciona o curso ›</button>
         <div class="dautor"><div class="avatar">H</div><div><b>Haroldo · Haroldo Concurso</b><small>${MARCA.autor}</small></div></div></div>
-      ${disp.length ? '' : '<div class="dq-s" style="margin-top:12px">A primeira semana de aulas está em produção. Veja abaixo o concurso que já estamos preparando e o que cai na prova.</div>'}
+      ${disp.length ? '' : `<div class="dq-s" style="margin-top:12px">${CURSO ? 'Veja abaixo os cursos disponíveis: toque em Ver amostra grátis ou compre direto pelo WhatsApp.' : 'A primeira semana de aulas está em produção. Veja abaixo o concurso que já estamos preparando e o que cai na prova.'}</div>`}
       <div class="ccgrid" id="carrH">${disp.map(d => `<button class="cc a${d.k}" data-cargo="${d.t.slug}" data-cn="${esc(junta(d.nomes))}">
         <span class="cc-ic">${d.ic}</span><small>${esc(d.area)}</small><b>${esc(junta(d.nomes))}</b>
         <span class="cc-n">${num(d.t)}${d.st === 2 ? '<em>Base comum</em>' : ''}</span><span class="cc-go">Ver amostra grátis ›</span></button>`).join('')}</div>
@@ -150,7 +156,7 @@ const Demo = {
       : i.categoria === 'questoes' ? `<div class="tc q" style="--dc:${corDisc(i.disciplina)}"><div class="tc-k">✍️ ${i.nq || ''} QUESTÕES COMENTADAS</div><b>${esc(titAula(i))}</b><small>Responda e veja o comentário em mini aula: por que a certa está certa e onde está a armadilha.</small><button class="btn" data-jogo="questoes" data-sem="${i.semana_id}" data-mat="${i.id}">Resolver agora ›</button></div>`
       : Aluno.item.call(this.ctx, i)).join('');
     const etapas = [1, 2, 3, 4, 5, 6].filter(d => pl[d] || d === 6).map(d => `<div class="tl ${d === 1 ? 'livre' : ''}"><div class="tl-n">${d === 6 ? '🏆' : d}</div><div class="tl-t"><b>${d === 6 ? 'Simulado da semana' : 'Etapa ' + d}</b><span>${d === 6 ? 'Questões das disciplinas da semana, com tempo de prova' : (pl[d] || []).map(esc).join(' + ')}</span></div>${d === 1 ? '<em>Grátis</em>' : '<i>🔒</i>'}</div>`).join('');
-    const wa = `https://wa.me/5565996818656?text=${encodeURIComponent(`Oi Haroldo! Vi a amostra de ${nome} na ${MARCA.turma} e quero assinar.`)}`;
+    const wa = `https://wa.me/5565996818656?text=${encodeURIComponent(`Oi Haroldo! Vi a amostra de ${nome} na ${MARCA.turma} e quero ${CURSO ? 'comprar o curso' : 'assinar'}.`)}`;
     c.innerHTML = `<div class="demo cargo2">
       <div class="chero a${A.k}"><button class="ce-volta" id="ceVolta">‹ Todas as carreiras</button>
         <div class="chero-t"><span class="chero-ic">${A.ic}</span><div><small>${esc(A.area)} · amostra grátis</small><h2>${esc(nome)}</h2></div></div>
@@ -163,7 +169,7 @@ const Demo = {
       <div class="tls">${etapas}</div>
       ${this.comoFunciona()}
       ${this.cta(true)}</div>
-      <div class="dbarra"><div><b>R$ 49,90</b><small>por mês, no Pix</small></div><a class="btn" href="${wa}" target="_blank" rel="noopener">💬 Quero assinar</a></div>`;
+      ${CURSO ? `<div class="dbarra"><div><b>Curso completo</b><small>pagamento único, no Pix</small></div><a class="btn" href="${wa}" target="_blank" rel="noopener">💬 Quero comprar</a></div>` : `<div class="dbarra"><div><b>R$ 49,90</b><small>por mês, no Pix</small></div><a class="btn" href="${wa}" target="_blank" rel="noopener">💬 Quero assinar</a></div>`}`;
     $('ceVolta').onclick = () => { this.cargo = null; this.render(); setTimeout(() => $('carrH')?.scrollIntoView({ block: 'start' }), 30) };
     $('ceComo').onclick = () => $('comoF')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     if ($('ceAula')) $('ceAula').onclick = () => Aula.abrir(aula1.id, aula1.titulo, nomeArq(aula1));
@@ -178,6 +184,11 @@ const Demo = {
   },
   cta(final) {
     if (usuario) return '';
+    if (CURSO) return `<div class="cta ${final ? 'final' : ''}"><div class="cta-k">GOSTOU?</div><h3>Garanta o curso completo</h3>
+      <p>Curso avulso com <b>pagamento único</b> no Pix, sem mensalidade. O acesso fica liberado até a data definida para o seu curso.</p>
+      <ol><li>Chame o Haroldo no WhatsApp</li><li>Crie sua conta e faça o Pix</li><li>Seu curso é liberado no mesmo dia</li></ol>
+      <a class="wa" href="${WA_DEMO}" target="_blank" rel="noopener">💬 Quero comprar: falar com o Haroldo</a>
+      <button class="btn sec2" data-assinar>Já comprei: criar minha conta</button></div>`;
     return `<div class="cta ${final ? 'final' : ''}"><div class="cta-k">GOSTOU?</div><h3>Libere a trilha completa</h3>
       <p>Assinatura mensal de <b>R$ 49,90</b> no Pix. Uma semana nova de estudos por vez, da Etapa 1 ao simulado.</p>
       <ol><li>Chame o Haroldo no WhatsApp</li><li>Crie sua conta e faça o Pix</li><li>Seu acesso é liberado no mesmo dia</li></ol>
@@ -382,9 +393,9 @@ const Aluno = {
     $('ttl').textContent = pausada ? 'Acesso pausado' : 'Quase lá!';
     const txt = encodeURIComponent(pausada ? `Oi Haroldo! Quero renovar meu acesso à ${MARCA.turma} (${usuario.email}).` : `Oi Haroldo! Criei minha conta na ${MARCA.turma} (${usuario.email}). Pode liberar meu acesso?`);
     const c = $('conteudo');
-    c.innerHTML = `<div class="empty card"><h3>${pausada ? 'Sua mensalidade venceu' : 'Cadastro recebido ✅'}</h3>
-      <p>${pausada ? 'Para continuar estudando, faça o Pix da mensalidade e envie o comprovante ao Haroldo.' : 'Agora é só o Haroldo confirmar seu pagamento e liberar sua trilha.'}</p>
-      ${cfg.chave_pix ? `<div class="alerta venc" style="margin-top:16px;text-align:left">Pix (${esc(cfg.valor_mensal || '')}): <div class="pix"><code>${esc(cfg.chave_pix)}</code><button class="dl" data-copia="${esc(cfg.chave_pix)}">Copiar</button></div>${cfg.nome_pix ? '<div style="margin-top:6px">Nome: ' + esc(cfg.nome_pix) + '</div>' : ''}</div>` : ''}
+    c.innerHTML = `<div class="empty card"><h3>${pausada ? (CURSO ? 'Seu acesso ao curso terminou' : 'Sua mensalidade venceu') : 'Cadastro recebido ✅'}</h3>
+      <p>${pausada ? (CURSO ? 'O prazo de acesso deste curso acabou. Fale com o Haroldo para conhecer os próximos cursos.' : 'Para continuar estudando, faça o Pix da mensalidade e envie o comprovante ao Haroldo.') : (CURSO ? 'Agora é só o Haroldo confirmar seu pagamento e liberar o seu curso.' : 'Agora é só o Haroldo confirmar seu pagamento e liberar sua trilha.')}</p>
+      ${cfg.chave_pix && !CURSO ? `<div class="alerta venc" style="margin-top:16px;text-align:left">Pix (${esc(cfg.valor_mensal || '')}): <div class="pix"><code>${esc(cfg.chave_pix)}</code><button class="dl" data-copia="${esc(cfg.chave_pix)}">Copiar</button></div>${cfg.nome_pix ? '<div style="margin-top:6px">Nome: ' + esc(cfg.nome_pix) + '</div>' : ''}</div>` : ''}
       <a class="wa" href="https://wa.me/${esc(cfg.whatsapp || '5565996818656')}?text=${txt}" target="_blank" rel="noopener">Falar com o Haroldo no WhatsApp</a></div>`;
     ligarCopia(c);
   },
@@ -602,6 +613,7 @@ const Aluno = {
   barra(pct, txt) { return `<div class="pbar"><div style="width:${pct}%"></div></div>${txt ? `<div class="ptxt">${txt}</div>` : ''}` },
   vencimento() {
     const m = this.trilha.mat; if (!m.vence_em) return '';
+    if (CURSO) return `<div class="assin"><div class="assin-h"><span class="assin-ic">✅</span><div style="flex:1;text-align:left"><b>Curso liberado</b><small>acesso até ${dataLocal(m.vence_em).toLocaleDateString('pt-BR')} · faltam ${diasAte(m.vence_em)} dias</small></div></div></div>`;
     const d = diasAte(m.vence_em), urg = d <= 5, ab = this.renovarAberto || urg;
     const tz = encodeURIComponent('Oi Haroldo! Fiz o Pix da renovação da Turma (' + usuario.email + '). Segue o comprovante:');
     return `<div class="assin ${urg ? 'urg' : ''}"><button class="assin-h" id="bRenovar">
@@ -612,7 +624,7 @@ const Aluno = {
         <div class="wd" style="margin-top:6px">Assim que o Haroldo confirmar, sua assinatura ganha mais 30 dias.</div></div>` : ''}</div>`;
   },
   vencimentoAntigo() {
-    const m = this.trilha.mat; if (!m.vence_em) return '';
+    const m = this.trilha.mat; if (!m.vence_em || CURSO) return '';
     const d = diasAte(m.vence_em); if (d > 3) return '';
     const quando = d === 0 ? '<b>vence hoje</b>' : `vence em <b>${d} dia${d > 1 ? 's' : ''}</b> (${fmt(dataLocal(m.vence_em))})`;
     return `<div class="alerta venc">⏰ Sua mensalidade ${quando}. Renove para não perder o acesso.
@@ -751,12 +763,12 @@ const Aluno = {
     const nome = usuario.user_metadata?.nome || '';
     const ini = (nome || usuario.email).trim().split(/\s+/).slice(0, 2).map(x => x[0]).join('').toUpperCase();
     return `<div class="card perfil"><div class="avatar">${esc(ini)}</div><div style="flex:1;min-width:0"><div class="wt">${esc(nome || 'Aluno')}</div><div class="wd" style="overflow:hidden;text-overflow:ellipsis">${esc(usuario.email)}</div><span class="tag okk" style="margin-top:6px;display:inline-block">${esc(this.trilha.nome)}</span></div></div>
-      <div class="card"><div class="sec" style="margin-top:0">Sua assinatura</div>
+      <div class="card"><div class="sec" style="margin-top:0">${CURSO ? 'Seu curso' : 'Sua assinatura'}</div>
         <div class="linha"><span>Trilha</span><b>${esc(this.trilha.nome)}</b></div>
         <div class="linha"><span>Cronograma</span><b>${this.d.crono ? [1, 2, 3, 4, 5, 6, 0].filter(i => this.d.crono.dias.includes(i)).map(i => SEMANA_CURTA[i]).join(', ') + ' · ' + this.hrs(this.d.crono.horas) : 'não montado'} <button class="lnk" data-crono="editar">${this.d.crono ? 'Editar' : 'Montar'}</button></b></div>
         <div class="linha"><span>Aluno desde</span><b>${fmt(dataLocal(m.inicio))}</b></div>
-        ${m.vence_em ? `<div class="linha"><span>Próximo vencimento</span><b>${dataLocal(m.vence_em).toLocaleDateString('pt-BR')} ${d <= 3 ? '<span class="tag new">em ' + d + 'd</span>' : '<span class="tag okk">em dia</span>'}</b></div>` : ''}
-        ${cfg.chave_pix ? `<div class="alerta venc" style="margin:10px 0 0">Para renovar (${esc(cfg.valor_mensal || '')}):<div class="pix"><code>${esc(cfg.chave_pix)}</code><button class="dl" data-copia="${esc(cfg.chave_pix)}">Copiar Pix</button></div></div>` : ''}
+        ${m.vence_em ? `<div class="linha"><span>${CURSO ? 'Acesso até' : 'Próximo vencimento'}</span><b>${dataLocal(m.vence_em).toLocaleDateString('pt-BR')} ${d <= 3 ? '<span class="tag new">em ' + d + 'd</span>' : '<span class="tag okk">em dia</span>'}</b></div>` : ''}
+        ${cfg.chave_pix && !CURSO ? `<div class="alerta venc" style="margin:10px 0 0">Para renovar (${esc(cfg.valor_mensal || '')}):<div class="pix"><code>${esc(cfg.chave_pix)}</code><button class="dl" data-copia="${esc(cfg.chave_pix)}">Copiar Pix</button></div></div>` : ''}
         <a class="wa" style="display:block;text-align:center" href="https://wa.me/${esc(cfg.whatsapp || '5565996818656')}" target="_blank" rel="noopener">Falar com o Haroldo</a></div>
       ${cartaoInstalar()}
       <div class="card pf"><div class="wt">Trocar senha</div><input id="novaSenha" type="password" placeholder="Nova senha (mínimo 6 caracteres)" style="margin-top:8px"><button class="btn" id="bSenha">Salvar nova senha</button></div>
@@ -937,7 +949,7 @@ const Painel = {
       }).join('');
       return `<div class="card al"><div class="nm">${esc(a.nome || 'Sem nome')}</div><div class="em">${esc(a.email || '')}${zap ? ` · <a href="https://wa.me/${zap.length <= 11 ? '55' + zap : zap}" target="_blank" rel="noopener">WhatsApp ${esc(a.whatsapp)}</a>` : ''}</div>
         ${linhas}
-        <div class="row"><select data-tsel="${a.user_id}">${this.opcoesTrilha()}</select><button class="dl" data-liberar="${a.user_id}">Liberar 30 dias</button></div></div>`;
+        <div class="row"><select data-tsel="${a.user_id}">${this.opcoesTrilha()}</select><button class="dl" data-liberar="${a.user_id}">Liberar acesso</button></div></div>`;
     };
     const busca = `<div class="pf" style="margin-bottom:10px"><input id="pBusca" placeholder="Buscar aluno por nome ou e-mail"></div>`;
     $('pBody').innerHTML = busca +
@@ -952,7 +964,8 @@ const Painel = {
   async liberar(uid, trilha, b) {
     b.disabled = true;
     const ex = this.dados.mats.find(m => m.user_id === uid && m.trilha_id === trilha);
-    const venc = iso(addDias(hoje(), 30));
+    const ac = this.dados.trilhas.find(t => t.id === trilha)?.acesso_ate;
+    const venc = ac || iso(addDias(hoje(), 30));
     const r = ex ? await sb.from('matriculas').update({ ativo: true, vence_em: venc }).eq('id', ex.id)
       : await sb.from('matriculas').insert({ user_id: uid, trilha_id: trilha, inicio: iso(hoje()), ativo: true, vence_em: venc });
     toast(r.error ? 'Erro: ' + r.error.message : 'Acesso liberado até ' + fmt(dataLocal(venc)));
@@ -1297,7 +1310,7 @@ const Quiz = {
     if (usuario && this.matId && this.todas.every(x => this.resp.has(x.id)) && !Aluno.d.feitos.has(this.matId)) { await sb.from('progresso_materiais').insert({ material_id: this.matId }); Jogo.mudou = true }
     $('jCorpo').innerHTML = `<div class="qstart"><div class="ring" style="--p:${pct}"><span>${pct}%</span></div>
       <h3>${pct >= 80 ? 'Excelente! 🔥' : pct >= 60 ? 'Bom resultado! 💪' : 'Continue treinando! 📚'}</h3>
-      <p class="wd">Você acertou ${ac} de ${ids.length} nesta rodada.${ids.length - ac ? (usuario ? ' As que você errou foram para o seu Caderno de erros.' : ' Na assinatura, as que você errou vão para o seu Caderno de erros.') : ''}</p>
+      <p class="wd">Você acertou ${ac} de ${ids.length} nesta rodada.${ids.length - ac ? (usuario ? ' As que você errou foram para o seu Caderno de erros.' : ' ' + NA_ASSIN + ', as que você errou vão para o seu Caderno de erros.') : ''}</p>
       ${ids.length - ac ? '<button class="btn" id="qErr2">Refazer as que errei</button>' : ''}<button class="btn sec2" id="qSair">Voltar</button></div>${Demo.cta()}`;
     if ($('qErr2')) $('qErr2').onclick = () => { this.fila = this.fila.filter(x => !this.resp.get(x.id)?.acertou); this.mostrar(0) };
     $('qSair').onclick = () => fecharCamada(() => Jogo.fechar());
@@ -1490,7 +1503,7 @@ const Flash = {
   async fim() {
     if (usuario && this.matId && this.cards.every(c => this.rev.has(c.id)) && !Aluno.d.feitos.has(this.matId)) { await sb.from('progresso_materiais').insert({ material_id: this.matId }); Jogo.mudou = true }
     $('jCorpo').innerHTML = `<div class="qstart"><div style="font-size:48px">🎉</div><h3>Sessão concluída!</h3>
-      <p class="wd">${usuario ? 'Os cards voltam para revisão em 1, 3, 7, 15 e 30 dias, conforme você for acertando. Fique de olho na <b>Revisão do dia</b> no Início.' : 'Na assinatura, os cards voltam sozinhos para revisão em 1, 3, 7, 15 e 30 dias, conforme você for acertando.'}</p>
+      <p class="wd">${usuario ? 'Os cards voltam para revisão em 1, 3, 7, 15 e 30 dias, conforme você for acertando. Fique de olho na <b>Revisão do dia</b> no Início.' : NA_ASSIN + ', os cards voltam sozinhos para revisão em 1, 3, 7, 15 e 30 dias, conforme você for acertando.'}</p>
       <button class="btn" id="fSair">Voltar</button></div>${Demo.cta()}`;
     $('fSair').onclick = () => fecharCamada(() => Jogo.fechar());
   }

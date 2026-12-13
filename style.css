@@ -840,3 +840,5 @@ button.tchip{cursor:pointer;border-color:var(--gold)}button.tchip b{color:var(--
 .dq-n{display:block;color:var(--grey);font-size:12px;margin-top:6px}
 .dq-d{margin-top:10px;font-size:13px}.dq-d summary{cursor:pointer;font-weight:600;color:var(--navy)}.dq-d ul{margin:8px 0 0;padding-left:18px;line-height:1.5}
 .dq-s{background:var(--goldl);border:1px solid #EAD9AE;border-radius:12px;padding:10px 12px;font-size:12.5px;color:#5c4a1e;margin-top:10px}
+.dq-p{margin-top:12px;background:#F4F6FA;border-radius:12px;padding:10px 12px}.dq-p small{display:block;font-size:11.5px;color:var(--grey)}.dq-p b{display:block;font-size:17px;color:var(--navy);margin:2px 0}
+.dq-b{display:grid;gap:8px;margin-top:10px}.dq-b .wa{display:block;text-align:center;margin:0}.dq-b .btn{width:100%}
