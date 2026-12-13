@@ -157,7 +157,7 @@ const Demo = {
       <div class="cv-ic">${d.ic}</div>
       <div class="cv-k">Curso completo · ${esc(d.banca)}</div>
       <div class="cv-cargo">${esc(d.cargo)}</div>
-      <div class="cv-org">${esc(d.orgao)}</div>
+      <div class="cv-org"><span>📍</span>${esc(d.orgao)}</div>
       <div class="cv-chips"><span>📅 Prova ${esc(d.prova)}</span><span>💰 ${esc(d.salario)}</span></div>
       <div class="cv-go">Ver o curso e a amostra grátis ›</div></button>`;
   },
@@ -272,7 +272,7 @@ const Demo = {
       return;
     }
     c.innerHTML = `<div class="demo capa2 as"><div class="as-topo"><div class="cta-k">${MARCA.kicker}</div><b>Como você quer estudar?</b></div>${abas}
-      ${D.length ? `<button class="as-aviso" data-aba="concurso"><span>🎯</span><div><b>${D.length > 1 ? D.length + ' concursos com inscrições abertas' : 'Concurso com inscrições abertas'}</b><small>${[...new Set(D.map(d => d.orgao))].map(esc).join(' · ')}: ${D.map(d => esc(d.cargo)).join(', ')}</small></div><em>Ver ›</em></button>` : ''}
+      ${D.length ? `<button class="as-aviso" data-aba="concurso"><span>🎯</span><div><b>${D.length > 1 ? D.length + ' concursos com inscrições abertas' : 'Concurso com inscrições abertas'}</b><small><strong class="as-org">📍 ${[...new Set(D.map(d => d.orgao))].map(esc).join(' · ')}</strong> ${D.map(d => esc(d.cargo)).join(', ')}</small></div><em>Ver ›</em></button>` : ''}
       <div class="as-hero"><div class="cta-k">${MARCA.kicker}</div>
         <h2>Sua preparação completa para concursos de ${MARCA.area}</h2>
         <p>Parte básica e parte específica no mesmo lugar, organizadas em <b>uma semana de estudos por vez</b>. Você abre a plataforma e já sabe o que estudar hoje.</p>
