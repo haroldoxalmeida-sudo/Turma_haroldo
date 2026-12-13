@@ -57,7 +57,19 @@ const MARCA = {
     basica: [['📝', 'Língua Portuguesa', 'interpretação, gramática e redação oficial'], ['🔢', 'Matemática e Raciocínio Lógico', 'razão, porcentagem, regra de três e lógica'], ['💻', 'Informática', 'hardware, Windows, Word, Excel, internet e segurança']],
     vazio: { t: 'Os cursos entram aqui conforme os editais saem', d: 'Cada concurso ou seletivo da enfermagem ganha um curso próprio, montado pelo edital: aula completa de enfermagem com a lei no texto, questões reais e inéditas comentadas no estilo da banca, flashcards e simulado. Tem um edital em vista? Mande no WhatsApp que o curso dele entra na fila.',
       base: ['Fundamentos e técnicas de enfermagem', 'Processo de enfermagem e SAE', 'Biossegurança, NR 32 e controle de infecção', 'Cálculo de medicação e gotejamento', 'Imunização e calendário vacinal', 'Saúde da mulher, da criança e do idoso', 'Urgência e emergência', 'Saúde mental', 'Atenção básica e Estratégia Saúde da Família', 'Vigilância epidemiológica e doenças de notificação', 'SUS: CF/88 e Leis 8.080 e 8.142', 'Lei do exercício profissional e Código de Ética de Enfermagem'] },
-    destaques: [] },
+    destaques: [{
+      slug: 'tecnico-enfermagem-rio-branco-mt', trilha: 'enfermagem-tecnico', ic: '🩺', cargo: 'Técnico de Enfermagem', orgao: 'Prefeitura de Rio Branco/MT', banca: 'CEIBTEC', prova: '24/01/2027', salario: 'R$ 1.841,62', selo: 'Inscrições até 07/01/2027', cor: 'a0', titulo: 'Técnico de Enfermagem · Prefeitura de Rio Branco/MT', sub: 'Concurso Público nº 001/2026 · Prefeitura e Câmara de Rio Branco/MT · CEIBTEC',
+      dados: [['Vagas', '5 + cadastro reserva'], ['Salário', 'R$ 1.841,62'], ['Jornada', '40h semanais'], ['Inscrições', '04/12/2026 a 07/01/2027'], ['Prova objetiva', '24/01/2027'], ['Etapas', 'Prova objetiva']],
+      provas: [['Conhecimentos Específicos', 15, '2,0'], ['Língua Portuguesa', 8, '2,0'], ['Conhecimentos Gerais', 7, '2,0']],
+      nota: '30 questões de 5 alternativas (60 pontos) · elimina com menos de 20 pontos, menos de 50% em Específicos ou menos de 8 acertos em Específicos',
+      especificos: ['Lei nº 7.498/1986, Decreto nº 94.406/1987 e Código de Ética dos Profissionais de Enfermagem', 'SUS e atenção primária à saúde', 'Processo de trabalho e registros de enfermagem', 'Procedimentos básicos: sinais vitais, curativos e administração de medicamentos', 'Imunização e rede de frio', 'Saúde da criança, da mulher, do adulto e do idoso', 'Doenças transmissíveis e crônicas', 'Urgência, emergência e primeiros socorros', 'Biossegurança e segurança do paciente'], preco: 'Consulte no WhatsApp', acesso: 'até o dia da prova'
+    }, {
+      slug: 'enfermeiro-rio-branco-mt', trilha: 'enfermagem-enfermeiro', ic: '🏥', cargo: 'Enfermeiro', orgao: 'Prefeitura de Rio Branco/MT', banca: 'CEIBTEC', prova: '24/01/2027', salario: 'R$ 4.822,32', selo: 'Inscrições até 07/01/2027', cor: 'a1', titulo: 'Enfermeiro · Prefeitura de Rio Branco/MT', sub: 'Concurso Público nº 001/2026 · Prefeitura e Câmara de Rio Branco/MT · CEIBTEC',
+      dados: [['Vagas', '2 + cadastro reserva'], ['Salário', 'R$ 4.822,32'], ['Jornada', '40h semanais'], ['Inscrições', '04/12/2026 a 07/01/2027'], ['Prova objetiva e redação', '24/01/2027'], ['Etapas', 'Objetiva + redação + títulos']],
+      provas: [['Conhecimentos Específicos', 30, '1,2'], ['Língua Portuguesa', 10, '1,2'], ['Conhecimentos Gerais', 10, '1,2']],
+      nota: '50 questões de 5 alternativas (60 pontos) + redação dissertativo-argumentativa (20 pontos, mínimo de 10) + títulos (até 10 pontos) · elimina com menos de 20 pontos na objetiva, menos de 50% em Específicos ou menos de 15 acertos em Específicos',
+      especificos: ['Legislação e ética de enfermagem', 'SUS, atenção primária e redes de atenção', 'Processo de enfermagem e registros', 'Gestão de equipe e educação permanente', 'Saúde nos ciclos de vida', 'Imunização e vigilância epidemiológica', 'Condições crônicas', 'Urgência e emergência', 'Medicamentos e feridas', 'Prevenção e controle de infecções'], preco: 'Consulte no WhatsApp', acesso: 'até o dia da prova'
+    }] },
   medicina: { turma: 'Turma Área Médica', kicker: 'TURMA ÁREA MÉDICA', publico: 'Preparação para concursos e seletivos da área médica: Médico de Atenção Básica e Saúde da Família, Clínico Geral, Plantonista e especialidades.',
     cargos: [
       ['🩺', 'Atenção Primária', [['Médico de Atenção Básica · ESF', 1, 'medicina-atencao-basica'], ['Médico Clínico Geral', 1, 'medicina-clinico-geral']]],
@@ -175,8 +187,8 @@ const Demo = {
   },
   renderCurso() {
     const c = $('conteudo'), d = (MARCA.destaques || []).find(x => x.slug === this.curso);
-    if (!d) { this.curso = null; return this.renderVitrine() }
-    const t = (this.trilhas || []).find(x => x.slug === d.slug);
+    if (!d) { this.curso = null; return this.render() }
+    const t = (this.trilhas || []).find(x => x.slug === (d.trilha || d.slug));
     const wa = `https://wa.me/5565996818656?text=${encodeURIComponent(`Oi Haroldo! Quero comprar o curso ${d.cargo} · ${d.orgao} da ${MARCA.turma}.`)}`;
     const link = location.origin + location.pathname + '?curso=' + encodeURIComponent(d.slug) + '#amostra';
     c.innerHTML = `<div class="demo curso">
@@ -190,7 +202,7 @@ const Demo = {
         <small class="dq-n">${esc(d.nota)}</small>
         <details class="dq-d"><summary>Ver os conhecimentos específicos do edital</summary><ul>${d.especificos.map(x => `<li>${esc(x)}</li>`).join('')}</ul></details></div>
       <div class="sec">Amostra grátis do material</div>
-      ${t ? `<div class="dq"><b style="color:var(--navy)">Teste a Etapa 1 do curso, sem cadastro</b><p class="wd" style="margin:4px 0 10px">Aula completa e questões comentadas, do jeito que o aluno usa.</p><button class="btn" style="width:100%" data-cargo="${esc(d.slug)}" data-cn="${esc(d.cargo + ' · ' + d.orgao)}">👀 Abrir a amostra grátis</button></div>`
+      ${t ? `<div class="dq"><b style="color:var(--navy)">Teste a Etapa 1 do curso, sem cadastro</b><p class="wd" style="margin:4px 0 10px">Aula completa e questões comentadas, do jeito que o aluno usa.</p><button class="btn" style="width:100%" data-cargo="${esc(d.trilha || d.slug)}" data-cn="${esc(d.cargo + ' · ' + d.orgao)}">👀 Abrir a amostra grátis</button></div>`
         : `<div class="dq-s" style="margin-top:0">📚 A amostra grátis deste curso está em preparação. A primeira aula entra aqui em breve.</div>`}
       <div class="sec">Garanta o seu curso</div>
       <div class="dq"><div class="dq-p" style="margin-top:0"><small>Investimento</small><b>${esc(d.preco || (CURSO || {}).preco || '')}</b><small>Pagamento único no Pix · acesso ${esc(d.acesso || (CURSO || {}).acesso || '')}</small></div>
@@ -260,7 +272,7 @@ const Demo = {
       return;
     }
     c.innerHTML = `<div class="demo capa2 as"><div class="as-topo"><div class="cta-k">${MARCA.kicker}</div><b>Como você quer estudar?</b></div>${abas}
-      ${D.length ? `<button class="as-aviso" data-aba="concurso"><span>🎯</span><div><b>${D.length > 1 ? D.length + ' concursos com inscrições abertas' : 'Concurso com inscrições abertas'}</b><small>${D.map(d => esc(d.orgao)).join(' · ')}</small></div><em>Ver ›</em></button>` : ''}
+      ${D.length ? `<button class="as-aviso" data-aba="concurso"><span>🎯</span><div><b>${D.length > 1 ? D.length + ' concursos com inscrições abertas' : 'Concurso com inscrições abertas'}</b><small>${[...new Set(D.map(d => d.orgao))].map(esc).join(' · ')}: ${D.map(d => esc(d.cargo)).join(', ')}</small></div><em>Ver ›</em></button>` : ''}
       <div class="as-hero"><div class="cta-k">${MARCA.kicker}</div>
         <h2>Sua preparação completa para concursos de ${MARCA.area}</h2>
         <p>Parte básica e parte específica no mesmo lugar, organizadas em <b>uma semana de estudos por vez</b>. Você abre a plataforma e já sabe o que estudar hoje.</p>
