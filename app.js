@@ -50,8 +50,8 @@ const MARCA = {
     }] },
   enfermagem: { turma: 'Turma Área de Enfermagem', kicker: 'TURMA ÁREA DE ENFERMAGEM', publico: 'Preparação para concursos e seletivos da área de enfermagem: Técnico de Enfermagem, Auxiliar de Enfermagem, Enfermeiro e especialidades.',
     cargos: [
-      ['🩺', 'Nível técnico', [['Técnico de Enfermagem', 0], ['Auxiliar de Enfermagem', 0]]],
-      ['🏥', 'Nível superior', [['Enfermeiro', 0], ['Enfermeiro da Estratégia Saúde da Família', 0], ['Enfermeiro Plantonista', 0]]]
+      ['🩺', 'Nível técnico', [['Técnico de Enfermagem', 1, 'enfermagem-tecnico'], ['Auxiliar de Enfermagem', 0]]],
+      ['🏥', 'Nível superior', [['Enfermeiro', 1, 'enfermagem-enfermeiro'], ['Enfermeiro da Estratégia Saúde da Família', 0], ['Enfermeiro Plantonista', 0]]]
     ], estilo: 'no estilo das bancas de concursos da área de saúde', autor: 'Aprovado na Polícia Penal e na Polícia Civil',
     curso: { preco: 'Consulte no WhatsApp', acesso: 'até o dia da prova' },
     vazio: { t: 'Os cursos entram aqui conforme os editais saem', d: 'Cada concurso ou seletivo da enfermagem ganha um curso próprio, montado pelo edital: aula completa de enfermagem com a lei no texto, questões reais e inéditas comentadas no estilo da banca, flashcards e simulado. Tem um edital em vista? Mande no WhatsApp que o curso dele entra na fila.',
@@ -139,12 +139,16 @@ const Demo = {
   },
   renderVitrine() {
     const c = $('conteudo'), D = MARCA.destaques || [];
-    const breve = []; (MARCA.cargos || []).forEach(([, , cs]) => cs.forEach(([n, st, sl]) => { if (!D.some(d => d.slug === sl)) breve.push(n) }));
+    const T = this.trilhas || [], amo = [], breve = [];
+    (MARCA.cargos || []).forEach(([ic, area, cs], k) => cs.forEach(([n, st, sl]) => { const t = sl && T.find(x => x.slug === sl); if (t && !D.some(d => d.slug === sl)) amo.push({ t, n, ic, area, k }); else if (!D.some(d => d.slug === sl)) breve.push(n) }));
+    const num = t => [t.n_aulas ? t.n_aulas + ' aulas' : '', t.n_questoes ? t.n_questoes + ' questões' : ''].filter(Boolean).join(' · ');
     c.innerHTML = `<div class="demo capa2">
       <div class="dhero cap"><div class="cta-k">${MARCA.kicker}</div><h2>Escolha o seu curso</h2>
         <p>Cursos completos para cada concurso, com aula, questões comentadas e simulado. Toque no curso para ver o edital, o dia da prova e a amostra grátis.</p><button class="chero-l" id="cpComo">Entenda como funciona o curso ›</button>
         <div class="dautor"><div class="avatar">H</div><div><b>Haroldo · Haroldo Concurso</b><small>${MARCA.autor}</small></div></div></div>
-      <div class="cvgrid" id="carrH">${D.map(d => this.criativo(d)).join('')}</div>
+      <div class="cvgrid" ${D.length ? 'id="carrH"' : ''}>${D.map(d => this.criativo(d)).join('')}</div>
+      ${amo.length ? `<div class="sec">Amostra grátis do material</div><div class="wd" style="margin:-4px 4px 10px">Teste a Etapa 1 de graça, sem cadastro: aula completa e questões comentadas, do jeito que o aluno usa.</div>
+      <div class="ccgrid" ${D.length ? '' : 'id="carrH"'}>${amo.map(d => `<button class="cc a${d.k}" data-cargo="${esc(d.t.slug)}" data-cn="${esc(d.n)}"><span class="cc-ic">${d.ic}</span><small>${esc(d.area)}</small><b>${esc(d.n)}</b><span class="cc-n">${num(d.t)}</span><span class="cc-go">Ver amostra grátis ›</span></button>`).join('')}</div>` : ''}
       ${!D.length && MARCA.vazio ? `<div class="dq" style="margin-top:14px"><div class="dq-h"><span>📣</span><div><b>${esc(MARCA.vazio.t)}</b><small>${esc(MARCA.publico)}</small></div></div>
         <p class="wd" style="margin:8px 0 10px">${esc(MARCA.vazio.d)}</p>
         <details class="dq-d" open><summary>A base que todo curso de enfermagem traz</summary><ul>${MARCA.vazio.base.map(x => `<li>${esc(x)}</li>`).join('')}</ul></details>
@@ -154,6 +158,8 @@ const Demo = {
       ${this.cta(true)}</div>`;
     $('cpComo').onclick = () => $('comoF')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     c.querySelectorAll('[data-curso]').forEach(b => b.onclick = () => { this.curso = b.dataset.curso; this.render(); window.scrollTo(0, 0) });
+
+    this.ligarItens(c);
   },
   renderCurso() {
     const c = $('conteudo'), d = (MARCA.destaques || []).find(x => x.slug === this.curso);
