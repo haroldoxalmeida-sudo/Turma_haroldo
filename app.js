@@ -95,7 +95,7 @@ const Demo = {
       this.itens = data || [];
       if (MARCA.cargos) { const r = await sb.rpc('amostra_trilhas', { plat: PLAT }); this.trilhas = r.data || [] }
     }
-    if (CURSO && !this._q) { this._q = 1; const q = new URLSearchParams(location.search).get('curso'); if (q && (MARCA.destaques || []).some(d => d.slug === q)) this.curso = q }
+    if ((CURSO || MARCA.assin) && !this._q) { this._q = 1; const sp = new URLSearchParams(location.search), q = sp.get('curso'); if (q && (MARCA.destaques || []).some(d => d.slug === q)) { this.curso = q; this.aba = 'concurso' } if (sp.get('aba') === 'concurso') this.aba = 'concurso' }
     if (this.ativo) this.cargo ? this.renderCargo() : this.render();
   },
   areaDe(sl, nome) { let r = null; (MARCA.cargos || []).forEach(([ic, area, cs], k) => cs.forEach(c => { if (c[2] === sl && (!r || c[0] === nome)) r = { ic, area: c[3] || area, k, st: c[1] } })); return r || { ic: '📚', area: '', k: 0, st: 1 } },
@@ -180,7 +180,7 @@ const Demo = {
     const wa = `https://wa.me/5565996818656?text=${encodeURIComponent(`Oi Haroldo! Quero comprar o curso ${d.cargo} · ${d.orgao} da ${MARCA.turma}.`)}`;
     const link = location.origin + location.pathname + '?curso=' + encodeURIComponent(d.slug) + '#amostra';
     c.innerHTML = `<div class="demo curso">
-      <button class="ce-volta cvv" id="cuVolta">‹ Todos os cursos</button>
+      <button class="ce-volta cvv" id="cuVolta">‹ ${MARCA.assin ? 'Voltar' : 'Todos os cursos'}</button>
       <div class="cvbig">${this.criativo(d)}</div>
       <div class="sec">Sobre o concurso</div>
       <div class="dq"><div class="dq-h"><span>${d.ic}</span><div><b>${esc(d.titulo)}</b><small>${esc(d.sub)}</small></div></div>
@@ -193,7 +193,7 @@ const Demo = {
       ${t ? `<div class="dq"><b style="color:var(--navy)">Teste a Etapa 1 do curso, sem cadastro</b><p class="wd" style="margin:4px 0 10px">Aula completa e questões comentadas, do jeito que o aluno usa.</p><button class="btn" style="width:100%" data-cargo="${esc(d.slug)}" data-cn="${esc(d.cargo + ' · ' + d.orgao)}">👀 Abrir a amostra grátis</button></div>`
         : `<div class="dq-s" style="margin-top:0">📚 A amostra grátis deste curso está em preparação. A primeira aula entra aqui em breve.</div>`}
       <div class="sec">Garanta o seu curso</div>
-      <div class="dq"><div class="dq-p" style="margin-top:0"><small>Investimento</small><b>${esc(d.preco || CURSO.preco || '')}</b><small>Pagamento único no Pix · acesso ${esc(d.acesso || CURSO.acesso || '')}</small></div>
+      <div class="dq"><div class="dq-p" style="margin-top:0"><small>Investimento</small><b>${esc(d.preco || (CURSO || {}).preco || '')}</b><small>Pagamento único no Pix · acesso ${esc(d.acesso || (CURSO || {}).acesso || '')}</small></div>
         <div class="dq-b"><a class="wa" href="${wa}" target="_blank" rel="noopener">💬 Quero comprar este curso</a><button class="btn sec2" data-assinar>Já comprei: criar minha conta</button>
         <button class="btn sec2" id="cuLink">🔗 Copiar link deste curso</button></div></div>
       ${this.comoFunciona()}</div>
@@ -245,7 +245,22 @@ const Demo = {
       ['Como funciona o pagamento?', `A assinatura é de ${PRECO} por mês, no Pix. Você chama o Haroldo no WhatsApp, cria sua conta e o acesso é liberado no mesmo dia.`],
       ['Serve para o meu concurso?', `A trilha cobre o conteúdo que mais cai nos concursos e seletivos de ${MARCA.area}. Tem um edital em vista? Mande no WhatsApp.`],
       ['Funciona no celular?', 'Sim. Você estuda no celular e no computador, e pode baixar as aulas em PDF.']];
-    c.innerHTML = `<div class="demo capa2 as">
+    const aba = this.aba || 'assin', D = MARCA.destaques || [];
+    const abas = `<div class="as-abas" id="asAbas"><button class="as-aba ${aba === 'assin' ? 'on' : ''}" data-aba="assin"><span>📚</span><b>Assinatura mensal</b><small>Todo o conteúdo · ${PRECO}/mês</small></button><button class="as-aba ${aba === 'concurso' ? 'on' : ''}" data-aba="concurso"><span>🎯</span><b>Material por concurso</b><small>${D.length ? D.length + (D.length > 1 ? ' concursos abertos' : ' concurso aberto') : 'Para o edital da sua prova'}</small></button></div>`;
+    if (aba === 'concurso') {
+      const waEd = `https://wa.me/5565996818656?text=${encodeURIComponent(`Oi Haroldo! Quero material de ${MARCA.area} para o meu concurso.`)}`;
+      c.innerHTML = `<div class="demo capa2 as"><div class="as-topo"><div class="cta-k">${MARCA.kicker}</div><b>Como você quer estudar?</b></div>${abas}
+        <div class="as-sec"><span>Material por concurso</span>Curso feito para o edital da sua prova</div>
+        <div class="as-expl">${[['📄', 'Só o que o edital cobra', 'O conteúdo programático do seu cargo, conferido item por item.'], ['🎯', 'No estilo da banca', 'Questões da banca organizadora e inéditas no mesmo formato da prova.'], ['📅', 'Cronograma até a prova', 'Estudo organizado até o dia da prova, com simulado no final.'], ['💳', 'Pagamento único', 'Acesso ao curso até o dia da prova.']].map(([ic, t, d]) => `<div><span>${ic}</span><b>${t}</b><small>${d}</small></div>`).join('')}</div>
+        ${D.length ? `<div class="as-sec"><span>Inscrições abertas</span>Escolha o seu concurso</div><div class="cvgrid">${D.map(d => this.criativo(d)).join('')}</div>`
+          : `<div class="as-vazio"><span>📣</span><b>Nenhum concurso aberto nesta área no momento</b><small>Os cursos entram aqui assim que os editais saem. Vai fazer um concurso? Mande o edital pelo WhatsApp.</small><a class="wa" href="${waEd}" target="_blank" rel="noopener">💬 Enviar meu edital no WhatsApp</a><button class="btn sec2" data-aba="assin">📚 Enquanto isso, conhecer a assinatura</button></div>`}
+      </div>`;
+      c.querySelectorAll('[data-aba]').forEach(x => x.onclick = () => { this.aba = x.dataset.aba; this.render(); $('asAbas')?.scrollIntoView({ block: 'start' }) });
+      c.querySelectorAll('[data-curso]').forEach(x => x.onclick = () => { this.curso = x.dataset.curso; this.render(); window.scrollTo(0, 0) });
+      return;
+    }
+    c.innerHTML = `<div class="demo capa2 as"><div class="as-topo"><div class="cta-k">${MARCA.kicker}</div><b>Como você quer estudar?</b></div>${abas}
+      ${D.length ? `<button class="as-aviso" data-aba="concurso"><span>🎯</span><div><b>${D.length > 1 ? D.length + ' concursos com inscrições abertas' : 'Concurso com inscrições abertas'}</b><small>${D.map(d => esc(d.orgao)).join(' · ')}</small></div><em>Ver ›</em></button>` : ''}
       <div class="as-hero"><div class="cta-k">${MARCA.kicker}</div>
         <h2>Sua preparação completa para concursos de ${MARCA.area}</h2>
         <p>Parte básica e parte específica no mesmo lugar, organizadas em <b>uma semana de estudos por vez</b>. Você abre a plataforma e já sabe o que estudar hoje.</p>
@@ -253,13 +268,7 @@ const Demo = {
         <div class="as-bt"><button class="btn" id="asTeste">👀 Testar grátis</button><a class="btn as-wa" href="${WA_DEMO}" target="_blank" rel="noopener">💬 Quero assinar</a></div>
         <div class="dautor"><div class="avatar">H</div><div><b>Haroldo · Haroldo Concurso</b><small>${MARCA.autor}</small></div></div></div>
       <div class="as-sec" id="carrH"><span>Comece por aqui</span>Qual é o seu cargo?</div>
-      <div class="as-cg">${disp.map(d => `<button class="as-cv c${d.k}" data-cargo="${esc(d.t.slug)}" data-cn="${esc(d.n)}">
-        <div class="as-cv-top"><span class="as-cv-marca">HAROLDO CONCURSO</span><span class="as-cv-selo">AMOSTRA GRÁTIS</span></div>
-        <div class="as-cv-ic">${d.ic}</div>
-        <div class="as-cv-k">${esc(d.area)}</div>
-        <div class="as-cv-nome">${esc(d.n)}</div>
-        ${d.n !== d.t.nome ? `<div class="as-cv-obs">Estuda pela trilha do ${esc(d.t.nome)}: o conteúdo é o mesmo</div>` : ''}<div class="as-cv-chips"><span>📘 aulas completas</span><span>✍️ questões comentadas</span><span>🧠 mapas mentais</span><span>🃏 flashcards</span></div>
-        <div class="as-cv-go">Testar grátis a Etapa 1 ›</div></button>`).join('')}</div>
+      <div class="as-cg">${disp.map(d => `<button class="as-cr c${d.k}" data-cargo="${esc(d.t.slug)}" data-cn="${esc(d.n)}"><span class="as-cr-ic">${d.ic}</span><span class="as-cr-t"><small>${esc(d.area)}</small><b>${esc(d.n)}</b>${d.n !== d.t.nome ? `<em>Mesmo conteúdo do ${esc(d.t.nome)}</em>` : ''}</span><span class="as-cr-go">Testar<br>grátis ›</span></button>`).join('')}</div>
       ${breve.length ? `<div class="breve"><b>Em breve</b>${breve.map(n => `<span>${esc(n)}</span>`).join('')}</div>` : ''}
       <div class="as-3" style="margin-top:16px">${[['Escolha seu cargo', 'e teste grátis a Etapa 1, sem cadastro'], ['Assine', `por ${PRECO} por mês, no Pix`], ['Estude', 'uma semana por vez, com simulado no fim']].map(([t, d], i) => `<div><i>${i + 1}</i><b>${t}</b><span>${d}</span></div>`).join('')}</div>
       <div class="as-sec"><span>Na assinatura</span>Você estuda as duas partes da prova</div>
@@ -278,12 +287,13 @@ const Demo = {
         <ol><li>Chame o Haroldo no WhatsApp</li><li>Crie sua conta e faça o Pix</li><li>Seu acesso é liberado no mesmo dia</li></ol>
         <a class="wa" href="${WA_DEMO}" target="_blank" rel="noopener">💬 Quero assinar: falar com o Haroldo</a>
         <button class="btn sec2" data-assinar>Já assinei: criar minha conta</button></div>
-      <div class="as-iso"><span>🎯</span><div><b>Cursos por concurso · em breve</b><small>Cursos fechados para um edital específico, com pagamento único. Vai fazer um concurso? Avise no WhatsApp.</small></div></div>
+      <button class="as-iso" data-aba="concurso"><span>🎯</span><div><b>Vai fazer um concurso específico?</b><small>Veja o material por concurso: curso feito para o edital da sua prova, com pagamento único.</small></div><em>›</em></button>
       <div class="as-sec"><span>Dúvidas</span>Perguntas frequentes</div>
       <div class="as-faq">${faq.map(([q, r]) => `<details><summary>${q}</summary><p>${r}</p></details>`).join('')}</div>
     </div>
     <div class="dbarra"><div><b>${PRECO}</b><small>por mês, no Pix</small></div><a class="btn" href="${WA_DEMO}" target="_blank" rel="noopener">💬 Quero assinar</a></div>`;
     $('asTeste').onclick = () => $('carrH')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    c.querySelectorAll('[data-aba]').forEach(x => x.onclick = () => { this.aba = x.dataset.aba; this.render(); $('asAbas')?.scrollIntoView({ block: 'start' }) });
     this.ligarItens(c);
   },
   renderCargo() {
@@ -345,7 +355,7 @@ const Demo = {
       <button class="btn sec2" data-assinar>Já decidi: criar minha conta</button></div>`;
   },
   render() {
-    if (MARCA.assin) return this.renderAssin();
+    if (MARCA.assin) return this.curso ? this.renderCurso() : this.renderAssin();
     if (CURSO) return this.curso ? this.renderCurso() : this.renderVitrine();
     if (MARCA.cargos) return this.renderCapa();
     const c = $('conteudo'), its = this.itens;
