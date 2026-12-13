@@ -88,7 +88,7 @@ const Demo = {
     if (CURSO && !this._q) { this._q = 1; const q = new URLSearchParams(location.search).get('curso'); if (q && (MARCA.destaques || []).some(d => d.slug === q)) this.curso = q }
     if (this.ativo) this.cargo ? this.renderCargo() : this.render();
   },
-  areaDe(sl) { let r = null; (MARCA.cargos || []).forEach(([ic, area, cs], k) => cs.forEach(c => { if (c[2] === sl && !r) r = { ic, area, k, st: c[1] } })); return r || { ic: '📚', area: '', k: 0, st: 1 } },
+  areaDe(sl, nome) { let r = null; (MARCA.cargos || []).forEach(([ic, area, cs], k) => cs.forEach(c => { if (c[2] === sl && (!r || c[0] === nome)) r = { ic, area: c[3] || area, k, st: c[1] } })); return r || { ic: '📚', area: '', k: 0, st: 1 } },
   ligarItens(c) {
     c.querySelectorAll('[data-aula]').forEach(b => b.onclick = () => Aula.abrir(b.dataset.aula, b.dataset.t, b.dataset.n));
     c.querySelectorAll('[data-jogo]').forEach(b => b.onclick = () => b.dataset.jogo === 'flashcards' ? Flash.abrir(b.dataset.sem, b.dataset.mat) : b.dataset.jogo === 'simulado' ? Prova.abrir(b.dataset.mat) : Quiz.abrir(b.dataset.sem, b.dataset.mat, false));
@@ -281,7 +281,7 @@ const Demo = {
     if (!t) { this.cargo = null; return this.render() }
     if (!history.state?.demoCargo) history.pushState({ demoCargo: t.slug }, '');
     window.scrollTo(0, 0);
-    const A = this.areaDe(t.slug), nome = this.cargoNome || t.nome;
+    const nome = this.cargoNome || t.nome, A = this.areaDe(t.slug, nome);
     const pl = t.plano || {}, its = (t.itens || []).slice().sort((a, b) => ORDEM_CAT.indexOf(a.categoria) - ORDEM_CAT.indexOf(b.categoria));
     const aula1 = its.find(i => i.categoria === 'aula');
     const nums = MARCA.assin ? [] : [[t.n_semanas, t.n_semanas > 1 ? 'semanas prontas' : 'semana pronta'], [t.n_aulas, 'aulas completas'], [t.n_questoes, 'questões comentadas']].filter(x => +x[0]);
