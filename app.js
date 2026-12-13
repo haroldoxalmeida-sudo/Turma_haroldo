@@ -218,6 +218,7 @@ const Demo = {
   renderCargo() {
     const c = $('conteudo'), t = (this.trilhas || []).find(x => x.slug === this.cargo);
     if (!t) { this.cargo = null; return this.render() }
+    if (!history.state?.demoCargo) history.pushState({ demoCargo: t.slug }, '');
     window.scrollTo(0, 0);
     const A = this.areaDe(t.slug), nome = this.cargoNome || t.nome;
     const pl = t.plano || {}, its = (t.itens || []).slice().sort((a, b) => ORDEM_CAT.indexOf(a.categoria) - ORDEM_CAT.indexOf(b.categoria));
@@ -233,7 +234,7 @@ const Demo = {
     const etapas = [1, 2, 3, 4, 5, 6].filter(d => pl[d] || d === 6).map(d => `<div class="tl ${d === 1 ? 'livre' : ''}"><div class="tl-n">${d === 6 ? '🏆' : d}</div><div class="tl-t"><b>${d === 6 ? 'Simulado da semana' : 'Etapa ' + d}</b><span>${d === 6 ? 'Questões das disciplinas da semana, com tempo de prova' : (pl[d] || []).map(esc).join(' + ')}</span></div>${d === 1 ? '<em>Grátis</em>' : '<i>🔒</i>'}</div>`).join('');
     const wa = `https://wa.me/5565996818656?text=${encodeURIComponent(`Oi Haroldo! Vi a amostra de ${nome} na ${MARCA.turma} e quero ${CURSO ? 'comprar o curso' : 'assinar'}.`)}`;
     c.innerHTML = `<div class="demo cargo2">
-      <div class="chero a${A.k}"><button class="ce-volta" id="ceVolta">‹ Todas as carreiras</button>
+      <div class="chero a${A.k}"><button class="ce-volta" id="ceVolta">‹ Voltar</button>
         <div class="chero-t"><span class="chero-ic">${A.ic}</span><div><small>${esc(A.area)} · amostra grátis</small><h2>${esc(nome)}</h2></div></div>
         ${nums.length ? `<div class="cnum">${nums.map(([n, l]) => `<div><b>${n}</b><span>${l}</span></div>`).join('')}</div>` : ''}
         ${aula1 ? `<button class="btn chero-b" id="ceAula">▶ Abrir a aula grátis</button>` : ''}<button class="chero-l" id="ceComo">Como funciona o curso ›</button></div>
@@ -243,9 +244,11 @@ const Demo = {
       <div class="sec">Sua Semana 1${t.titulo ? ' · ' + esc(t.titulo) : ''}</div>
       <div class="tls">${etapas}</div>
       ${this.comoFunciona()}
+      <button class="btn sec2 ce-volta2" id="ceVolta2">‹ Voltar para todas as carreiras</button>
       ${this.cta(true)}</div>
       ${CURSO ? `<div class="dbarra"><div><b>Curso completo</b><small>pagamento único, no Pix</small></div><a class="btn" href="${wa}" target="_blank" rel="noopener">💬 Quero comprar</a></div>` : `<div class="dbarra"><div><b>R$ 49,90</b><small>por mês, no Pix</small></div><a class="btn" href="${wa}" target="_blank" rel="noopener">💬 Quero assinar</a></div>`}`;
-    $('ceVolta').onclick = () => { this.cargo = null; this.render(); setTimeout(() => $('carrH')?.scrollIntoView({ block: 'start' }), 30) };
+    const volta = () => { if (history.state?.demoCargo) return history.back(); this.cargo = null; this.render(); setTimeout(() => $('carrH')?.scrollIntoView({ block: 'start' }), 30) };
+    $('ceVolta').onclick = volta; $('ceVolta2').onclick = volta;
     $('ceComo').onclick = () => $('comoF')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     if ($('ceAula')) $('ceAula').onclick = () => Aula.abrir(aula1.id, aula1.titulo, nomeArq(aula1));
     this.ligarItens(c);
@@ -1171,6 +1174,7 @@ function fecharCamada(fn) { if (history.state?.camada) history.back(); else fn()
 window.addEventListener('popstate', e => {
   if (!$('leitor').classList.contains('hidden')) return Leitor.fechar();
   if (!$('jogo').classList.contains('hidden')) return Jogo.fechar();
+  if (Demo.ativo && Demo.cargo && !history.state?.demoCargo) { Demo.cargo = null; Demo.render(); setTimeout(() => $('carrH')?.scrollIntoView({ block: 'start' }), 30); return }
   if (location.hash !== '#painel' && typeof Aluno !== 'undefined' && Aluno.d) { const a = location.hash.startsWith('#a-') ? location.hash.slice(3) : 'inicio'; Aluno.ir(a, true) }
 });
 
