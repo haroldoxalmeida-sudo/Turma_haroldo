@@ -248,7 +248,7 @@ const Demo = {
         <div class="as-cv-ic">${d.ic}</div>
         <div class="as-cv-k">${esc(d.area)}</div>
         <div class="as-cv-nome">${esc(d.n)}</div>
-        <div class="as-cv-chips">${d.t.n_aulas ? `<span>📘 ${d.t.n_aulas} aulas</span>` : ''}${d.t.n_questoes ? `<span>✍️ ${d.t.n_questoes} questões</span>` : ''}<span>🧠 mapas</span><span>🃏 flashcards</span></div>
+        <div class="as-cv-chips"><span>📘 aulas completas</span><span>✍️ questões comentadas</span><span>🧠 mapas mentais</span><span>🃏 flashcards</span></div>
         <div class="as-cv-go">Testar grátis a Etapa 1 ›</div></button>`).join('')}</div>
       ${breve.length ? `<div class="breve"><b>Em breve</b>${breve.map(n => `<span>${esc(n)}</span>`).join('')}</div>` : ''}
       <div class="as-3" style="margin-top:16px">${[['Escolha seu cargo', 'e teste grátis a Etapa 1, sem cadastro'], ['Assine', `por ${PRECO} por mês, no Pix`], ['Estude', 'uma semana por vez, com simulado no fim']].map(([t, d], i) => `<div><i>${i + 1}</i><b>${t}</b><span>${d}</span></div>`).join('')}</div>
@@ -284,7 +284,7 @@ const Demo = {
     const A = this.areaDe(t.slug), nome = this.cargoNome || t.nome;
     const pl = t.plano || {}, its = (t.itens || []).slice().sort((a, b) => ORDEM_CAT.indexOf(a.categoria) - ORDEM_CAT.indexOf(b.categoria));
     const aula1 = its.find(i => i.categoria === 'aula');
-    const nums = [[t.n_semanas, t.n_semanas > 1 ? 'semanas prontas' : 'semana pronta'], [t.n_aulas, 'aulas completas'], [t.n_questoes, 'questões comentadas']].filter(x => +x[0]);
+    const nums = MARCA.assin ? [] : [[t.n_semanas, t.n_semanas > 1 ? 'semanas prontas' : 'semana pronta'], [t.n_aulas, 'aulas completas'], [t.n_questoes, 'questões comentadas']].filter(x => +x[0]);
     const titAula = i => { const x = String(i.titulo || ''), k = x.indexOf(': '); return k > 0 && k < 32 ? x.slice(k + 2) : x };
     const cards = its.map(i => i.categoria === 'aula'
       ? `<div class="tc" style="--dc:${corDisc(i.disciplina)}"><div class="tc-k">📘 AULA COMPLETA · ${esc(i.disciplina)}</div><b>${esc(titAula(i))}</b><small>Teoria completa, esquemas visuais e mapa mental. Leia no celular ou baixe em PDF.</small><button class="btn" data-aula="${i.id}" data-t="${esc(i.titulo)}" data-n="${esc(nomeArq(i))}">Ler a aula ›</button></div>`
