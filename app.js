@@ -53,12 +53,14 @@ const MARCA = {
       ['🩺', 'Nível técnico', [['Técnico de Enfermagem', 1, 'enfermagem-tecnico'], ['Auxiliar de Enfermagem', 0]]],
       ['🏥', 'Nível superior', [['Enfermeiro', 1, 'enfermagem-enfermeiro'], ['Enfermeiro da Estratégia Saúde da Família', 0], ['Enfermeiro Plantonista', 0]]]
     ], estilo: 'no estilo das bancas de concursos da área de saúde', autor: 'Aprovado na Polícia Penal e na Polícia Civil',
-    curso: { preco: 'Consulte no WhatsApp', acesso: 'até o dia da prova' },
+    preco: '49,99', assin: true,
+    basica: [['📝', 'Língua Portuguesa', 'interpretação, gramática e redação oficial'], ['🔢', 'Matemática e Raciocínio Lógico', 'razão, porcentagem, regra de três e lógica'], ['💻', 'Informática', 'hardware, Windows, Word, Excel, internet e segurança']],
     vazio: { t: 'Os cursos entram aqui conforme os editais saem', d: 'Cada concurso ou seletivo da enfermagem ganha um curso próprio, montado pelo edital: aula completa de enfermagem com a lei no texto, questões reais e inéditas comentadas no estilo da banca, flashcards e simulado. Tem um edital em vista? Mande no WhatsApp que o curso dele entra na fila.',
       base: ['Fundamentos e técnicas de enfermagem', 'Processo de enfermagem e SAE', 'Biossegurança, NR 32 e controle de infecção', 'Cálculo de medicação e gotejamento', 'Imunização e calendário vacinal', 'Saúde da mulher, da criança e do idoso', 'Urgência e emergência', 'Saúde mental', 'Atenção básica e Estratégia Saúde da Família', 'Vigilância epidemiológica e doenças de notificação', 'SUS: CF/88 e Leis 8.080 e 8.142', 'Lei do exercício profissional e Código de Ética de Enfermagem'] },
     destaques: [] }
 }[PLAT];
 const CURSO = MARCA.curso || null;
+const PRECO = 'R$ ' + (MARCA.preco || '49,90');
 const NA_ASSIN = CURSO ? 'No curso completo' : 'Na assinatura';
 
 // ---------- AMOSTRA GRÁTIS (visitante sem cadastro) ----------
@@ -94,7 +96,7 @@ const Demo = {
   },
   comoFunciona() {
     const passos = [
-      CURSO ? ['Compre o curso e entre', 'Pagamento único no Pix, sem mensalidade. Você cria sua conta e o acesso ao curso é liberado no mesmo dia, até a data definida para o seu curso, no celular e no computador.'] : ['Assine e entre', 'R$ 49,90 por mês no Pix. Você cria sua conta e o acesso é liberado no mesmo dia, no celular e no computador.'],
+      CURSO ? ['Compre o curso e entre', 'Pagamento único no Pix, sem mensalidade. Você cria sua conta e o acesso ao curso é liberado no mesmo dia, até a data definida para o seu curso, no celular e no computador.'] : ['Assine e entre', `${PRECO} por mês no Pix. Você cria sua conta e o acesso é liberado no mesmo dia, no celular e no computador.`],
       ['Monte seu cronograma', 'Diga quais dias e quantas horas você tem. A plataforma encaixa as etapas na sua rotina e mostra o que estudar hoje.'],
       ['Uma semana nova por vez', 'Toda semana chega um pacote: 5 etapas de cerca de 4h, com 2 disciplinas cada, e um simulado para fechar.'],
       ['Estude cada etapa em 3 passos', 'Revise os flashcards do dia anterior, leia a Aula Completa e resolva as questões comentadas.'],
@@ -107,7 +109,7 @@ const Demo = {
       ['🏆', 'Simulado semanal', 'Questões das disciplinas da semana, com tempo de prova e resultado por disciplina.'],
       ['📋', 'Edital do seu concurso', 'Mande o edital da sua prova e o Haroldo organiza as aulas na ordem do conteúdo programático.']
     ];
-    return `<div class="sec" id="comoF">Como funciona o curso</div>
+    return `<div class="sec" id="comoF">${CURSO ? 'Como funciona o curso' : 'Como funciona a Turma'}</div>
       <div class="cf"><div class="tls">${passos.map(([t, d], i) => `<div class="tl cfp"><div class="tl-n">${i + 1}</div><div class="tl-t"><b>${t}</b><span>${d}</span></div></div>`).join('')}</div></div>
       <div class="sec">Como é o conteúdo</div>
       <div class="cfc">${cont.map(([ic, t, d]) => `<div><span>${ic}</span><div><b>${t}</b><small>${d}</small></div></div>`).join('')}</div>`;
@@ -215,6 +217,59 @@ const Demo = {
     $('cpComo').onclick = () => $('comoF')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     this.ligarItens(c);
   },
+  // capa da assinatura (Turma Área de Enfermagem): proposta, cargos com amostra, o que inclui e preço
+  renderAssin() {
+    const c = $('conteudo'), T = this.trilhas || [], disp = [], breve = [];
+    MARCA.cargos.forEach(([ic, area, cs], k) => cs.forEach(([n, st, sl]) => { const t = sl && T.find(x => x.slug === sl); t ? disp.push({ t, n, ic, area, k }) : breve.push(n) }));
+    const num = t => [t.n_aulas ? `<b>${t.n_aulas}</b> aulas` : '', t.n_questoes ? `<b>${t.n_questoes}</b> questões` : ''].filter(Boolean).join(' · ');
+    const pl = (disp[0] && disp[0].t.plano) || {};
+    const semana = [1, 2, 3, 4, 5].filter(d => pl[d]).map(d => `<div class="as-et"><i>${d}</i><div><b>Etapa ${d}</b><span>${pl[d].map(esc).join(' + ')}</span></div></div>`).join('') + '<div class="as-et sim"><i>🏆</i><div><b>Simulado da semana</b><span>Questões das disciplinas da semana, com tempo de prova</span></div></div>';
+    const inclui = [['📘', 'Aulas completas', 'Teoria sem resumão, com a lei no texto e esquemas visuais. Leia na tela ou baixe em PDF.'],
+      ['🧠', 'Mapas mentais', 'O resumo visual de cada aula, para revisar rápido. Também vem no fim do PDF.'],
+      ['🎯', 'Questões da banca', 'Questões de provas reais, com banca, órgão e ano, comentadas em mini aula.'],
+      ['✍️', 'Questões inéditas', 'Questões novas no estilo das bancas, para treinar o que mais cai.'],
+      ['🃏', 'Flashcards', 'Revisão ativa: os cards difíceis voltam antes, para você não esquecer.'],
+      ['🏆', 'Simulado semanal', 'Fecha a semana com tempo de prova e resultado por disciplina.']];
+    const faq = [['Tenho acesso à parte básica e à parte específica?', `Sim. Com uma única assinatura você estuda as duas: Português, Matemática e Informática, e os conhecimentos de enfermagem do seu cargo.`],
+      ['Posso testar antes de assinar?', 'Pode. Escolha o seu cargo acima e abra a Etapa 1 completa, sem cadastro: aula, mapa mental, flashcards e questões comentadas.'],
+      ['Como funciona o pagamento?', `A assinatura é de ${PRECO} por mês, no Pix. Você chama o Haroldo no WhatsApp, cria sua conta e o acesso é liberado no mesmo dia.`],
+      ['Serve para o meu concurso?', 'A trilha cobre o conteúdo que mais cai nos concursos e seletivos de enfermagem. Tem um edital em vista? Mande no WhatsApp.'],
+      ['Funciona no celular?', 'Sim. Você estuda no celular e no computador, e pode baixar as aulas em PDF.']];
+    c.innerHTML = `<div class="demo capa2 as">
+      <div class="as-hero"><div class="cta-k">${MARCA.kicker}</div>
+        <h2>Sua preparação completa para concursos de enfermagem</h2>
+        <p>Parte básica e parte específica no mesmo lugar, organizadas em <b>uma semana de estudos por vez</b>. Você abre a plataforma e já sabe o que estudar hoje.</p>
+        <div class="as-preco"><small>Assinatura mensal</small><b>${PRECO}</b><span>por mês, no Pix</span></div>
+        <div class="as-bt"><button class="btn" id="asTeste">👀 Testar grátis</button><a class="btn as-wa" href="${WA_DEMO}" target="_blank" rel="noopener">💬 Quero assinar</a></div>
+        <div class="dautor"><div class="avatar">H</div><div><b>Haroldo · Haroldo Concurso</b><small>${MARCA.autor}</small></div></div></div>
+      <div class="as-3">${[['Escolha seu cargo', 'e teste grátis a Etapa 1, sem cadastro'], ['Assine', `por ${PRECO} por mês, no Pix`], ['Estude', 'uma semana por vez, com simulado no fim']].map(([t, d], i) => `<div><i>${i + 1}</i><b>${t}</b><span>${d}</span></div>`).join('')}</div>
+      <div class="as-sec" id="carrH"><span>Passo 1</span>Escolha seu cargo e teste grátis</div>
+      <div class="ccgrid">${disp.map(d => `<button class="cc a${d.k}" data-cargo="${esc(d.t.slug)}" data-cn="${esc(d.n)}"><span class="cc-ic">${d.ic}</span><small>${esc(d.area)}</small><b>${esc(d.n)}</b><span class="cc-n">${num(d.t)}</span><span class="cc-go">Ver amostra grátis ›</span></button>`).join('')}</div>
+      ${breve.length ? `<div class="breve"><b>Em breve</b>${breve.map(n => `<span>${esc(n)}</span>`).join('')}</div>` : ''}
+      <div class="as-sec"><span>Na assinatura</span>Você estuda as duas partes da prova</div>
+      <div class="as-partes">
+        <div class="as-p bas"><div class="as-ph">PARTE BÁSICA<small>a mesma para todos os cargos</small></div>${MARCA.basica.map(([ic, t, d]) => `<div class="as-pi"><span>${ic}</span><div><b>${t}</b><small>${d}</small></div></div>`).join('')}</div>
+        <div class="as-p esp"><div class="as-ph">PARTE ESPECÍFICA<small>enfermagem, conforme o seu cargo</small></div><div class="as-chips">${MARCA.vazio.base.map(x => `<span>${esc(x)}</span>`).join('')}</div></div>
+      </div>
+      <div class="as-ok">✅ Uma única assinatura libera a parte básica e a parte específica.</div>
+      <div class="as-sec"><span>Toda semana</span>Como é uma semana de estudos</div>
+      <div class="as-sem"><div class="as-semh">Exemplo: Semana 1 · cerca de 4h por etapa</div>${semana}</div>
+      <div class="as-sec"><span>Em cada etapa</span>O que você recebe</div>
+      <div class="as-inc">${inclui.map(([ic, t, d]) => `<div><span>${ic}</span><b>${t}</b><small>${d}</small></div>`).join('')}</div>
+      <div class="as-card" id="asAssin"><div class="cta-k">ASSINATURA TURMA ÁREA DE ENFERMAGEM</div>
+        <div class="as-valor"><b>${PRECO}</b><span>/mês</span></div><small class="as-pix">no Pix · acesso liberado no mesmo dia</small>
+        <ul>${['Parte básica: Português, Matemática e Informática', 'Parte específica de enfermagem do seu cargo', 'Semana nova de estudos, da Etapa 1 ao simulado', 'Aulas completas em PDF, mapas mentais e flashcards', 'Questões da banca e inéditas, comentadas em mini aula', 'No celular e no computador'].map(x => `<li>${x}</li>`).join('')}</ul>
+        <ol><li>Chame o Haroldo no WhatsApp</li><li>Crie sua conta e faça o Pix</li><li>Seu acesso é liberado no mesmo dia</li></ol>
+        <a class="wa" href="${WA_DEMO}" target="_blank" rel="noopener">💬 Quero assinar: falar com o Haroldo</a>
+        <button class="btn sec2" data-assinar>Já assinei: criar minha conta</button></div>
+      <div class="as-iso"><span>🎯</span><div><b>Cursos por concurso · em breve</b><small>Cursos fechados para um edital específico, com pagamento único. Vai fazer um concurso? Avise no WhatsApp.</small></div></div>
+      <div class="as-sec"><span>Dúvidas</span>Perguntas frequentes</div>
+      <div class="as-faq">${faq.map(([q, r]) => `<details><summary>${q}</summary><p>${r}</p></details>`).join('')}</div>
+    </div>
+    <div class="dbarra"><div><b>${PRECO}</b><small>por mês, no Pix</small></div><a class="btn" href="${WA_DEMO}" target="_blank" rel="noopener">💬 Quero assinar</a></div>`;
+    $('asTeste').onclick = () => $('carrH')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    this.ligarItens(c);
+  },
   renderCargo() {
     const c = $('conteudo'), t = (this.trilhas || []).find(x => x.slug === this.cargo);
     if (!t) { this.cargo = null; return this.render() }
@@ -237,7 +292,7 @@ const Demo = {
       <div class="chero a${A.k}"><button class="ce-volta" id="ceVolta">‹ Voltar</button>
         <div class="chero-t"><span class="chero-ic">${A.ic}</span><div><small>${esc(A.area)} · amostra grátis</small><h2>${esc(nome)}</h2></div></div>
         ${nums.length ? `<div class="cnum">${nums.map(([n, l]) => `<div><b>${n}</b><span>${l}</span></div>`).join('')}</div>` : ''}
-        ${aula1 ? `<button class="btn chero-b" id="ceAula">▶ Abrir a aula grátis</button>` : ''}<button class="chero-l" id="ceComo">Como funciona o curso ›</button></div>
+        ${aula1 ? `<button class="btn chero-b" id="ceAula">▶ Abrir a aula grátis</button>` : ''}<button class="chero-l" id="ceComo">${CURSO ? 'Como funciona o curso' : 'Como funciona a Turma'} ›</button></div>
       <div class="sec">Teste agora · Etapa 1</div>
       <div class="tcs">${its.length ? cards : '<div class="card wd">Amostra em preparação.</div>'}</div>
       <div class="wd" style="margin:2px 4px 0">Nesta amostra, suas respostas não ficam salvas.</div>
@@ -246,7 +301,7 @@ const Demo = {
       ${this.comoFunciona()}
       <button class="btn sec2 ce-volta2" id="ceVolta2">‹ Voltar para todas as carreiras</button>
       ${this.cta(true)}</div>
-      ${CURSO ? `<div class="dbarra"><div><b>Curso completo</b><small>pagamento único, no Pix</small></div><a class="btn" href="${wa}" target="_blank" rel="noopener">💬 Quero comprar</a></div>` : `<div class="dbarra"><div><b>R$ 49,90</b><small>por mês, no Pix</small></div><a class="btn" href="${wa}" target="_blank" rel="noopener">💬 Quero assinar</a></div>`}`;
+      ${CURSO ? `<div class="dbarra"><div><b>Curso completo</b><small>pagamento único, no Pix</small></div><a class="btn" href="${wa}" target="_blank" rel="noopener">💬 Quero comprar</a></div>` : `<div class="dbarra"><div><b>${PRECO}</b><small>por mês, no Pix</small></div><a class="btn" href="${wa}" target="_blank" rel="noopener">💬 Quero assinar</a></div>`}`;
     const volta = () => { if (history.state?.demoCargo) return history.back(); this.cargo = null; this.render(); setTimeout(() => $('carrH')?.scrollIntoView({ block: 'start' }), 30) };
     $('ceVolta').onclick = volta; $('ceVolta2').onclick = volta;
     $('ceComo').onclick = () => $('comoF')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -268,12 +323,13 @@ const Demo = {
       <a class="wa" href="${WA_DEMO}" target="_blank" rel="noopener">💬 Quero comprar: falar com o Haroldo</a>
       <button class="btn sec2" data-assinar>Já comprei: criar minha conta</button></div>`;
     return `<div class="cta ${final ? 'final' : ''}"><div class="cta-k">GOSTOU?</div><h3>Libere a trilha completa</h3>
-      <p>Assinatura mensal de <b>R$ 49,90</b> no Pix. Uma semana nova de estudos por vez, da Etapa 1 ao simulado.</p>
+      <p>Assinatura mensal de <b>${PRECO}</b> no Pix. Uma semana nova de estudos por vez, da Etapa 1 ao simulado.</p>
       <ol><li>Chame o Haroldo no WhatsApp</li><li>Crie sua conta e faça o Pix</li><li>Seu acesso é liberado no mesmo dia</li></ol>
       <a class="wa" href="${WA_DEMO}" target="_blank" rel="noopener">💬 Quero assinar: falar com o Haroldo</a>
       <button class="btn sec2" data-assinar>Já decidi: criar minha conta</button></div>`;
   },
   render() {
+    if (MARCA.assin) return this.renderAssin();
     if (CURSO) return this.curso ? this.renderCurso() : this.renderVitrine();
     if (MARCA.cargos) return this.renderCapa();
     const c = $('conteudo'), its = this.itens;
@@ -325,7 +381,7 @@ const Demo = {
       <div class="wd" style="margin:-4px 4px 10px">Toque em uma etapa para abrir. Nesta amostra, suas respostas não ficam salvas.</div>
       ${its.length ? `<div class="dias">${[1, 2, 3, 4, 5, 6].map(blocoDia).join('')}</div>` : `<div class="card" style="text-align:center"><b>🛠️ Amostra em preparação</b><p class="wd" style="margin-top:6px">O material da Semana 1 está sendo finalizado. Chame o Haroldo no WhatsApp para garantir sua vaga no lançamento.</p></div>`}`}
       ${this.cta(true)}</div>
-      <div class="dbarra"><div><b>R$ 49,90</b><small>por mês, no Pix</small></div><a class="btn" href="${WA_DEMO}" target="_blank" rel="noopener">💬 Quero assinar</a></div>`;
+      <div class="dbarra"><div><b>${PRECO}</b><small>por mês, no Pix</small></div><a class="btn" href="${WA_DEMO}" target="_blank" rel="noopener">💬 Quero assinar</a></div>`;
     $('dComecar').onclick = () => { if (MARCA.cargos) return $('carrH')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); this.abertas[1] = true; this.render(); setTimeout(() => $('demoSem')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 30) };
     c.querySelectorAll('[data-cargo]').forEach(b => b.onclick = () => { this.cargo = b.dataset.cargo; this.cargoNome = b.dataset.cn; this.renderCargo() });
     c.querySelectorAll('[data-dtog]').forEach(b => b.onclick = () => { const d = +b.dataset.dtog; this.abertas[d] = !(this.abertas[d] ?? false); this.render() });
