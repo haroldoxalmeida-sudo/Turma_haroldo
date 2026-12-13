@@ -50,7 +50,7 @@ const MARCA = {
     }] },
   enfermagem: { turma: 'Turma Área de Enfermagem', kicker: 'TURMA ÁREA DE ENFERMAGEM', publico: 'Preparação para concursos e seletivos da área de enfermagem: Técnico de Enfermagem, Auxiliar de Enfermagem, Enfermeiro e especialidades.',
     cargos: [
-      ['🩺', 'Nível técnico', [['Técnico de Enfermagem', 1, 'enfermagem-tecnico'], ['Auxiliar de Enfermagem', 0]]],
+      ['🩺', 'Nível técnico', [['Técnico de Enfermagem', 1, 'enfermagem-tecnico'], ['Auxiliar de Enfermagem', 1, 'enfermagem-tecnico', 'Categoria auxiliar']]],
       ['🏥', 'Nível superior', [['Enfermeiro', 1, 'enfermagem-enfermeiro'], ['Enfermeiro da Estratégia Saúde da Família', 0], ['Enfermeiro Plantonista', 0]]]
     ], estilo: 'no estilo das bancas de concursos da área de saúde', autor: 'Aprovado na Polícia Penal e na Polícia Civil',
     preco: '49,99', assin: true,
@@ -220,7 +220,7 @@ const Demo = {
   // capa da assinatura (Turma Área de Enfermagem): proposta, cargos com amostra, o que inclui e preço
   renderAssin() {
     const c = $('conteudo'), T = this.trilhas || [], disp = [], breve = [];
-    MARCA.cargos.forEach(([ic, area, cs], k) => cs.forEach(([n, st, sl]) => { const t = sl && T.find(x => x.slug === sl); t ? disp.push({ t, n, ic, area, k }) : breve.push(n) }));
+    MARCA.cargos.forEach(([ic, area, cs], k) => cs.forEach(([n, st, sl, ar]) => { const t = sl && T.find(x => x.slug === sl); t ? disp.push({ t, n, ic, area: ar || area, k }) : breve.push(n) }));
     const num = t => [t.n_aulas ? `<b>${t.n_aulas}</b> aulas` : '', t.n_questoes ? `<b>${t.n_questoes}</b> questões` : ''].filter(Boolean).join(' · ');
     const pl = (disp[0] && disp[0].t.plano) || {};
     const semana = [1, 2, 3, 4, 5].filter(d => pl[d]).map(d => `<div class="as-et"><i>${d}</i><div><b>Etapa ${d}</b><span>${pl[d].map(esc).join(' + ')}</span></div></div>`).join('') + '<div class="as-et sim"><i>🏆</i><div><b>Simulado da semana</b><span>Questões das disciplinas da semana, com tempo de prova</span></div></div>';
@@ -248,7 +248,7 @@ const Demo = {
         <div class="as-cv-ic">${d.ic}</div>
         <div class="as-cv-k">${esc(d.area)}</div>
         <div class="as-cv-nome">${esc(d.n)}</div>
-        <div class="as-cv-chips"><span>📘 aulas completas</span><span>✍️ questões comentadas</span><span>🧠 mapas mentais</span><span>🃏 flashcards</span></div>
+        ${d.n !== d.t.nome ? `<div class="as-cv-obs">Estuda pela trilha do ${esc(d.t.nome)}: o conteúdo é o mesmo</div>` : ''}<div class="as-cv-chips"><span>📘 aulas completas</span><span>✍️ questões comentadas</span><span>🧠 mapas mentais</span><span>🃏 flashcards</span></div>
         <div class="as-cv-go">Testar grátis a Etapa 1 ›</div></button>`).join('')}</div>
       ${breve.length ? `<div class="breve"><b>Em breve</b>${breve.map(n => `<span>${esc(n)}</span>`).join('')}</div>` : ''}
       <div class="as-3" style="margin-top:16px">${[['Escolha seu cargo', 'e teste grátis a Etapa 1, sem cadastro'], ['Assine', `por ${PRECO} por mês, no Pix`], ['Estude', 'uma semana por vez, com simulado no fim']].map(([t, d], i) => `<div><i>${i + 1}</i><b>${t}</b><span>${d}</span></div>`).join('')}</div>

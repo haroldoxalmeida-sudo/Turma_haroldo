@@ -943,3 +943,4 @@ body.tema-escuro .mx-card svg{filter:brightness(.92)}
 .as-cv-go{position:relative;z-index:1;margin-top:14px;background:#fff;color:var(--navy);border-radius:12px;padding:12px;text-align:center;font-weight:700;font-size:15px}
 .as-cv.c0 .as-cv-go{color:#0F6E56}
 @media(min-width:760px){.as-cg{grid-template-columns:1fr 1fr}}
+.as-cv-obs{position:relative;z-index:1;font-size:12.5px;color:#E3F3EC;margin:-6px 0 10px}
