@@ -842,3 +842,22 @@ button.tchip{cursor:pointer;border-color:var(--gold)}button.tchip b{color:var(--
 .dq-s{background:var(--goldl);border:1px solid #EAD9AE;border-radius:12px;padding:10px 12px;font-size:12.5px;color:#5c4a1e;margin-top:10px}
 .dq-p{margin-top:12px;background:#F4F6FA;border-radius:12px;padding:10px 12px}.dq-p small{display:block;font-size:11.5px;color:var(--grey)}.dq-p b{display:block;font-size:17px;color:var(--navy);margin:2px 0}
 .dq-b{display:grid;gap:8px;margin-top:10px}.dq-b .wa{display:block;text-align:center;margin:0}.dq-b .btn{width:100%}
+/* vitrine de cursos (criativos) */
+.cvgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;margin-top:14px}
+.cv{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;gap:4px;position:relative;overflow:hidden;border-radius:18px;padding:16px;color:#fff;min-height:250px;
+  background:radial-gradient(circle at 92% 8%,rgba(242,169,0,.35) 0,transparent 42%),linear-gradient(150deg,#14243F 0,#1d3d78 60%,#2a5ab8 100%);box-shadow:0 10px 26px rgba(20,36,63,.22);transition:transform .15s}
+.cv:hover{transform:translateY(-2px)}.cv:focus-visible{outline:3px solid #F2A900;outline-offset:2px}
+.cv.a1{background:radial-gradient(circle at 92% 8%,rgba(242,169,0,.35) 0,transparent 42%),linear-gradient(150deg,#123b2f 0,#17684e 60%,#1f8a66 100%)}
+.cv.a2{background:radial-gradient(circle at 92% 8%,rgba(242,169,0,.35) 0,transparent 42%),linear-gradient(150deg,#3b1530 0,#6d2350 60%,#9a2f6e 100%)}
+.cv::after{content:"";position:absolute;right:-40px;bottom:-40px;width:150px;height:150px;border-radius:50%;border:22px solid rgba(255,255,255,.06)}
+.cv-top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
+.cv-marca{font-size:10.5px;letter-spacing:.16em;font-weight:700;color:#F2A900}
+.cv-selo{font-size:10.5px;font-weight:700;background:#F2A900;color:#1b1400;border-radius:99px;padding:3px 9px}
+.cv-ic{font-size:30px;line-height:1}
+.cv-k{font-size:11.5px;opacity:.8;text-transform:uppercase;letter-spacing:.06em;margin-top:6px}
+.cv-cargo{font-size:24px;font-weight:700;line-height:1.12}
+.cv-org{font-size:14px;opacity:.92}
+.cv-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.cv-chips span{font-size:12px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);border-radius:99px;padding:4px 10px}
+.cv-go{margin-top:auto;padding-top:12px;font-weight:700;font-size:13.5px;color:#F2A900}
+.cvbig .cv{width:100%;min-height:280px;cursor:default}.cvbig .cv:hover{transform:none}.cvbig .cv-go{display:none}.cvbig .cv-cargo{font-size:28px}
+.ce-volta.cvv{background:none;border:0;color:var(--navy);font:inherit;cursor:pointer;padding:0}

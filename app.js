@@ -42,7 +42,7 @@ const MARCA = {
     ], estilo: 'no estilo das bancas da área fiscal e de controle', autor: 'Aprovado na Polícia Penal e na Polícia Civil',
     curso: { preco: 'Consulte no WhatsApp', acesso: 'até 14/02/2027, dia da prova' },
     destaques: [{
-      slug: 'auditor-publico-interno-guiratinga', ic: '🔎', titulo: 'Auditor Público Interno · Prefeitura de Guiratinga/MT', sub: 'Concurso Público 01/2026 · Edital nº 002/2026 · Instituto Selecon',
+      slug: 'auditor-publico-interno-guiratinga', ic: '🔎', cargo: 'Auditor Público Interno', orgao: 'Prefeitura de Guiratinga/MT', banca: 'Instituto Selecon', prova: '14/02/2027', salario: 'R$ 9.578,01', selo: 'Inscrições até 20/01/2027', cor: 'a0', titulo: 'Auditor Público Interno · Prefeitura de Guiratinga/MT', sub: 'Concurso Público 01/2026 · Edital nº 002/2026 · Instituto Selecon',
       dados: [['Vagas', '1 + cadastro reserva'], ['Salário', 'R$ 9.578,01'], ['Jornada', '30h semanais'], ['Inscrições', '10/12/2026 a 20/01/2027'], ['Prova objetiva', '14/02/2027 (manhã)'], ['Etapas', 'Objetiva + títulos']],
       provas: [['Língua Portuguesa', 5, '1,0'], ['Raciocínio Lógico e Matemático', 5, '1,0'], ['Conhecimentos Gerais e Legislação Municipal', 5, '1,0'], ['Noções de Informática', 5, '1,0'], ['Conhecimentos Específicos', 20, '1,5']],
       nota: '40 questões de 4 alternativas · mínimo de 25 dos 50 pontos',
@@ -74,6 +74,7 @@ const Demo = {
       this.itens = data || [];
       if (MARCA.cargos) { const r = await sb.rpc('amostra_trilhas', { plat: PLAT }); this.trilhas = r.data || [] }
     }
+    if (CURSO && !this._q) { this._q = 1; const q = new URLSearchParams(location.search).get('curso'); if (q && (MARCA.destaques || []).some(d => d.slug === q)) this.curso = q }
     if (this.ativo) this.cargo ? this.renderCargo() : this.render();
   },
   areaDe(sl) { let r = null; (MARCA.cargos || []).forEach(([ic, area, cs], k) => cs.forEach(c => { if (c[2] === sl && !r) r = { ic, area, k, st: c[1] } })); return r || { ic: '📚', area: '', k: 0, st: 1 } },
@@ -116,6 +117,59 @@ const Demo = {
         <a class="wa" href="https://wa.me/5565996818656?text=${encodeURIComponent(`Oi Haroldo! Quero comprar o curso ${d.titulo} da ${MARCA.turma}.`)}" target="_blank" rel="noopener">💬 Quero comprar este curso</a>
         <button class="btn sec2" data-assinar>Já comprei: criar minha conta</button></div>
     </div>`).join('')}`;
+  },
+  criativo(d) {
+    return `<button class="cv ${d.cor || 'a0'}" data-curso="${esc(d.slug)}">
+      <div class="cv-top"><span class="cv-marca">HAROLDO CONCURSO</span>${d.selo ? `<span class="cv-selo">${esc(d.selo)}</span>` : ''}</div>
+      <div class="cv-ic">${d.ic}</div>
+      <div class="cv-k">Curso completo · ${esc(d.banca)}</div>
+      <div class="cv-cargo">${esc(d.cargo)}</div>
+      <div class="cv-org">${esc(d.orgao)}</div>
+      <div class="cv-chips"><span>📅 Prova ${esc(d.prova)}</span><span>💰 ${esc(d.salario)}</span></div>
+      <div class="cv-go">Ver o curso e a amostra grátis ›</div></button>`;
+  },
+  renderVitrine() {
+    const c = $('conteudo'), D = MARCA.destaques || [];
+    const breve = []; (MARCA.cargos || []).forEach(([, , cs]) => cs.forEach(([n, st, sl]) => { if (!D.some(d => d.slug === sl)) breve.push(n) }));
+    c.innerHTML = `<div class="demo capa2">
+      <div class="dhero cap"><div class="cta-k">${MARCA.kicker}</div><h2>Escolha o seu curso</h2>
+        <p>Cursos completos para cada concurso, com aula, questões comentadas e simulado. Toque no curso para ver o edital, o dia da prova e a amostra grátis.</p><button class="chero-l" id="cpComo">Entenda como funciona o curso ›</button>
+        <div class="dautor"><div class="avatar">H</div><div><b>Haroldo · Haroldo Concurso</b><small>${MARCA.autor}</small></div></div></div>
+      <div class="cvgrid" id="carrH">${D.map(d => this.criativo(d)).join('')}</div>
+      ${breve.length ? `<div class="breve"><b>Próximos cursos</b>${breve.map(n => `<span>${esc(n)}</span>`).join('')}</div>` : ''}
+      ${this.comoFunciona()}
+      ${this.cta(true)}</div>`;
+    $('cpComo').onclick = () => $('comoF')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    c.querySelectorAll('[data-curso]').forEach(b => b.onclick = () => { this.curso = b.dataset.curso; this.render(); window.scrollTo(0, 0) });
+  },
+  renderCurso() {
+    const c = $('conteudo'), d = (MARCA.destaques || []).find(x => x.slug === this.curso);
+    if (!d) { this.curso = null; return this.renderVitrine() }
+    const t = (this.trilhas || []).find(x => x.slug === d.slug);
+    const wa = `https://wa.me/5565996818656?text=${encodeURIComponent(`Oi Haroldo! Quero comprar o curso ${d.cargo} · ${d.orgao} da ${MARCA.turma}.`)}`;
+    const link = location.origin + location.pathname + '?curso=' + encodeURIComponent(d.slug) + '#amostra';
+    c.innerHTML = `<div class="demo curso">
+      <button class="ce-volta cvv" id="cuVolta">‹ Todos os cursos</button>
+      <div class="cvbig">${this.criativo(d)}</div>
+      <div class="sec">Sobre o concurso</div>
+      <div class="dq"><div class="dq-h"><span>${d.ic}</span><div><b>${esc(d.titulo)}</b><small>${esc(d.sub)}</small></div></div>
+        <div class="dq-g">${d.dados.map(([k, v]) => `<div><small>${esc(k)}</small><b>${esc(v)}</b></div>`).join('')}</div></div>
+      <div class="sec">Como é a prova</div>
+      <div class="dq"><table class="dq-t"><tr><th>Disciplina</th><th>Questões</th><th>Peso</th></tr>${d.provas.map(([n, q, v]) => `<tr><td>${esc(n)}</td><td>${q}</td><td>${v}</td></tr>`).join('')}</table>
+        <small class="dq-n">${esc(d.nota)}</small>
+        <details class="dq-d"><summary>Ver os conhecimentos específicos do edital</summary><ul>${d.especificos.map(x => `<li>${esc(x)}</li>`).join('')}</ul></details></div>
+      <div class="sec">Amostra grátis do material</div>
+      ${t ? `<div class="dq"><b style="color:var(--navy)">Teste a Etapa 1 do curso, sem cadastro</b><p class="wd" style="margin:4px 0 10px">Aula completa e questões comentadas, do jeito que o aluno usa.</p><button class="btn" style="width:100%" data-cargo="${esc(d.slug)}" data-cn="${esc(d.cargo + ' · ' + d.orgao)}">👀 Abrir a amostra grátis</button></div>`
+        : `<div class="dq-s" style="margin-top:0">📚 A amostra grátis deste curso está em preparação. A primeira aula entra aqui em breve.</div>`}
+      <div class="sec">Garanta o seu curso</div>
+      <div class="dq"><div class="dq-p" style="margin-top:0"><small>Investimento</small><b>${esc(d.preco || CURSO.preco || '')}</b><small>Pagamento único no Pix · acesso ${esc(d.acesso || CURSO.acesso || '')}</small></div>
+        <div class="dq-b"><a class="wa" href="${wa}" target="_blank" rel="noopener">💬 Quero comprar este curso</a><button class="btn sec2" data-assinar>Já comprei: criar minha conta</button>
+        <button class="btn sec2" id="cuLink">🔗 Copiar link deste curso</button></div></div>
+      ${this.comoFunciona()}</div>
+      <div class="dbarra"><div><b>${esc(d.cargo)}</b><small>${esc(d.orgao)}</small></div><a class="btn" href="${wa}" target="_blank" rel="noopener">💬 Comprar</a></div>`;
+    $('cuVolta').onclick = () => { this.curso = null; history.replaceState(null, '', location.pathname + '#amostra'); this.render(); window.scrollTo(0, 0) };
+    $('cuLink').onclick = () => { navigator.clipboard?.writeText(link).then(() => toast('Link do curso copiado'), () => toast(link)) };
+    this.ligarItens(c);
   },
   edTeaser() { if (CURSO) return ''; return `<div class="edtz"><span>🎯</span><div><b>Seu concurso tem edital próprio?</b><small>Na assinatura, você envia o edital pela plataforma e o Haroldo organiza as aulas na ordem do conteúdo programático da sua prova.</small></div></div>` },
   renderCapa() {
@@ -196,6 +250,7 @@ const Demo = {
       <button class="btn sec2" data-assinar>Já decidi: criar minha conta</button></div>`;
   },
   render() {
+    if (CURSO) return this.curso ? this.renderCurso() : this.renderVitrine();
     if (MARCA.cargos) return this.renderCapa();
     const c = $('conteudo'), its = this.itens;
     const como = [
