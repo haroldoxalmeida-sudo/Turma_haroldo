@@ -39,7 +39,14 @@ const MARCA = {
     cargos: [
       ['🔎', 'Controle Interno', [['Auditor Público Interno · Guiratinga/MT', 1, 'auditor-publico-interno-guiratinga']]],
       ['🧾', 'Fiscal e Tributária', [['Auditor Fiscal de Tributos', 0], ['Fiscal de Tributos', 0], ['Agente Fazendário', 0]]]
-    ], estilo: 'no estilo das bancas da área fiscal e de controle', autor: 'Aprovado na Polícia Penal e na Polícia Civil' }
+    ], estilo: 'no estilo das bancas da área fiscal e de controle', autor: 'Aprovado na Polícia Penal e na Polícia Civil',
+    destaques: [{
+      ic: '🔎', titulo: 'Auditor Público Interno · Prefeitura de Guiratinga/MT', sub: 'Concurso Público 01/2026 · Edital nº 002/2026 · Instituto Selecon',
+      dados: [['Vagas', '1 + cadastro reserva'], ['Salário', 'R$ 9.578,01'], ['Jornada', '30h semanais'], ['Inscrições', '10/12/2026 a 20/01/2027'], ['Prova objetiva', '14/02/2027 (manhã)'], ['Etapas', 'Objetiva + títulos']],
+      provas: [['Língua Portuguesa', 5, '1,0'], ['Raciocínio Lógico e Matemático', 5, '1,0'], ['Conhecimentos Gerais e Legislação Municipal', 5, '1,0'], ['Noções de Informática', 5, '1,0'], ['Conhecimentos Específicos', 20, '1,5']],
+      nota: '40 questões de 4 alternativas · mínimo de 25 dos 50 pontos',
+      especificos: ['Constituição Federal, arts. 70 a 75', 'Sistema de controle interno', 'Lei Municipal nº 1.938/2026 (CGMG)', 'Lei nº 4.320/1964', 'Lei Complementar nº 101/2000 (LRF)', 'Contabilidade aplicada ao setor público (NBC TSP e MCASP)', 'PPA, LDO e LOA', 'Licitações e contratos (Lei nº 14.133/2021)', 'Lei nº 8.429/1992, com as alterações da Lei nº 14.230/2021', 'Lei nº 12.846/2013', 'Lei nº 12.527/2011', 'Auditoria governamental: planejamento, execução, papéis de trabalho, evidências e relatório', 'Gestão de riscos e controles internos', 'Tomada de contas especial', 'Normas e atuação do TCE-MT']
+    }] }
 }[PLAT];
 
 // ---------- AMOSTRA GRÁTIS (visitante sem cadastro) ----------
@@ -92,6 +99,18 @@ const Demo = {
       <div class="sec">Como é o conteúdo</div>
       <div class="cfc">${cont.map(([ic, t, d]) => `<div><span>${ic}</span><div><b>${t}</b><small>${d}</small></div></div>`).join('')}</div>`;
   },
+  destaques() {
+    const D = MARCA.destaques || [];
+    if (!D.length) return '';
+    return `<div class="sec">Concurso que estamos preparando</div>${D.map(d => `<div class="dq">
+      <div class="dq-h"><span>${d.ic}</span><div><b>${esc(d.titulo)}</b><small>${esc(d.sub)}</small></div></div>
+      <div class="dq-g">${d.dados.map(([k, v]) => `<div><small>${esc(k)}</small><b>${esc(v)}</b></div>`).join('')}</div>
+      <table class="dq-t"><tr><th>Disciplina</th><th>Questões</th><th>Peso</th></tr>${d.provas.map(([n, q, v]) => `<tr><td>${esc(n)}</td><td>${q}</td><td>${v}</td></tr>`).join('')}</table>
+      <small class="dq-n">${esc(d.nota)}</small>
+      <details class="dq-d"><summary>Ver os conhecimentos específicos do edital</summary><ul>${d.especificos.map(x => `<li>${esc(x)}</li>`).join('')}</ul></details>
+      <div class="dq-s">📚 Aulas completas e questões comentadas em produção. Assinantes recebem a primeira semana assim que ela for liberada.</div>
+    </div>`).join('')}`;
+  },
   edTeaser() { return `<div class="edtz"><span>🎯</span><div><b>Seu concurso tem edital próprio?</b><small>Na assinatura, você envia o edital pela plataforma e o Haroldo organiza as aulas na ordem do conteúdo programático da sua prova.</small></div></div>` },
   renderCapa() {
     const c = $('conteudo'), T = this.trilhas || [], disp = [], breve = [];
@@ -106,10 +125,12 @@ const Demo = {
       <div class="dhero cap"><div class="cta-k">${MARCA.kicker}</div><h2>Qual é o seu cargo?</h2>
         <p>Escolha abaixo e teste grátis a primeira etapa de estudos do seu cargo, sem cadastro.</p><button class="chero-l" id="cpComo">Entenda como funciona o curso ›</button>
         <div class="dautor"><div class="avatar">H</div><div><b>Haroldo · Haroldo Concurso</b><small>${MARCA.autor}</small></div></div></div>
+      ${disp.length ? '' : '<div class="dq-s" style="margin-top:12px">A primeira semana de aulas está em produção. Veja abaixo o concurso que já estamos preparando e o que cai na prova.</div>'}
       <div class="ccgrid" id="carrH">${disp.map(d => `<button class="cc a${d.k}" data-cargo="${d.t.slug}" data-cn="${esc(junta(d.nomes))}">
         <span class="cc-ic">${d.ic}</span><small>${esc(d.area)}</small><b>${esc(junta(d.nomes))}</b>
         <span class="cc-n">${num(d.t)}${d.st === 2 ? '<em>Base comum</em>' : ''}</span><span class="cc-go">Ver amostra grátis ›</span></button>`).join('')}</div>
       ${breve.length ? `<div class="breve"><b>Em breve</b>${breve.map(n => `<span>${esc(n)}</span>`).join('')}</div>` : ''}
+      ${this.destaques()}
       ${this.comoFunciona()}
       ${this.cta(true)}</div>`;
     $('cpComo').onclick = () => $('comoF')?.scrollIntoView({ behavior: 'smooth', block: 'start' });

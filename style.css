@@ -829,3 +829,14 @@ button.tchip{cursor:pointer;border-color:var(--gold)}button.tchip b{color:var(--
 .chero-l{display:block;margin:12px auto 0;background:none;border:0;color:inherit;font:inherit;font-size:13px;font-weight:700;text-decoration:underline;text-underline-offset:3px;opacity:.95;cursor:pointer}
 .dhero .chero-l{color:var(--gold);margin:10px 0 0}
 @media(min-width:760px){.cfc{grid-template-columns:1fr 1fr}}
+
+/* destaque de concurso (área fiscal) */
+.dq{background:#fff;border-radius:16px;padding:14px;box-shadow:0 1px 6px rgba(20,36,63,.08);margin-bottom:12px}
+.dq-h{display:flex;gap:12px;align-items:flex-start}.dq-h>span{font-size:22px;width:42px;height:42px;border-radius:12px;background:var(--goldl);display:grid;place-items:center;flex:none}
+.dq-h b{display:block;color:var(--navy);font-size:15px}.dq-h small{color:var(--grey);font-size:12.5px}
+.dq-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;margin:12px 0}
+.dq-g>div{background:#F4F6FA;border-radius:10px;padding:8px 10px}.dq-g small{display:block;font-size:11px;color:var(--grey)}.dq-g b{font-size:13.5px;color:var(--navy)}
+.dq-t{width:100%;border-collapse:collapse;font-size:13px}.dq-t th,.dq-t td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left}.dq-t th{font-size:11.5px;color:var(--grey)}.dq-t td+td,.dq-t th+th{text-align:center;width:70px}
+.dq-n{display:block;color:var(--grey);font-size:12px;margin-top:6px}
+.dq-d{margin-top:10px;font-size:13px}.dq-d summary{cursor:pointer;font-weight:600;color:var(--navy)}.dq-d ul{margin:8px 0 0;padding-left:18px;line-height:1.5}
+.dq-s{background:var(--goldl);border:1px solid #EAD9AE;border-radius:12px;padding:10px 12px;font-size:12.5px;color:#5c4a1e;margin-top:10px}
