@@ -25,7 +25,7 @@ function toast(t) { const e = document.createElement('div'); e.className = 'toas
 async function copiar(t) { try { await navigator.clipboard.writeText(t); toast('Copiado!') } catch { prompt('Copie:', t) } }
 
 // ---------- PLATAFORMA: a mesma base atende a Turma Carreiras Policiais e a Turma Prefeituras ----------
-const PLAT = ['prefeituras', 'fiscal', 'enfermagem'].includes(window.PLAT) ? window.PLAT : 'policial';
+const PLAT = ['prefeituras', 'fiscal', 'enfermagem', 'medicina'].includes(window.PLAT) ? window.PLAT : 'policial';
 const MARCA = {
   policial: { turma: 'Turma Carreiras Policiais', kicker: 'TURMA CARREIRAS POLICIAIS', publico: 'Preparação para carreiras policiais: Polícia Civil, Polícia Penal, PRF e outras que vamos acrescentando.', estilo: 'no estilo das bancas de concursos policiais', autor: 'Aprovado na Polícia Penal e na Polícia Civil' },
   prefeituras: { turma: 'Turma Concursos Públicos', kicker: 'TURMA CONCURSOS PÚBLICOS', publico: 'Preparação para concursos públicos nas áreas de saúde, educação, administração e cargos operacionais.',
@@ -53,10 +53,20 @@ const MARCA = {
       ['🩺', 'Nível técnico', [['Técnico de Enfermagem', 1, 'enfermagem-tecnico'], ['Auxiliar de Enfermagem', 1, 'enfermagem-tecnico', 'Categoria auxiliar']]],
       ['🏥', 'Nível superior', [['Enfermeiro', 1, 'enfermagem-enfermeiro'], ['Enfermeiro da Estratégia Saúde da Família', 0], ['Enfermeiro Plantonista', 0]]]
     ], estilo: 'no estilo das bancas de concursos da área de saúde', autor: 'Aprovado na Polícia Penal e na Polícia Civil',
-    preco: '49,99', assin: true,
+    preco: '49,99', assin: true, area: 'enfermagem',
     basica: [['📝', 'Língua Portuguesa', 'interpretação, gramática e redação oficial'], ['🔢', 'Matemática e Raciocínio Lógico', 'razão, porcentagem, regra de três e lógica'], ['💻', 'Informática', 'hardware, Windows, Word, Excel, internet e segurança']],
     vazio: { t: 'Os cursos entram aqui conforme os editais saem', d: 'Cada concurso ou seletivo da enfermagem ganha um curso próprio, montado pelo edital: aula completa de enfermagem com a lei no texto, questões reais e inéditas comentadas no estilo da banca, flashcards e simulado. Tem um edital em vista? Mande no WhatsApp que o curso dele entra na fila.',
       base: ['Fundamentos e técnicas de enfermagem', 'Processo de enfermagem e SAE', 'Biossegurança, NR 32 e controle de infecção', 'Cálculo de medicação e gotejamento', 'Imunização e calendário vacinal', 'Saúde da mulher, da criança e do idoso', 'Urgência e emergência', 'Saúde mental', 'Atenção básica e Estratégia Saúde da Família', 'Vigilância epidemiológica e doenças de notificação', 'SUS: CF/88 e Leis 8.080 e 8.142', 'Lei do exercício profissional e Código de Ética de Enfermagem'] },
+    destaques: [] },
+  medicina: { turma: 'Turma Área Médica', kicker: 'TURMA ÁREA MÉDICA', publico: 'Preparação para concursos e seletivos da área médica: Médico de Atenção Básica e Saúde da Família, Clínico Geral, Plantonista e especialidades.',
+    cargos: [
+      ['🩺', 'Atenção Primária', [['Médico de Atenção Básica · ESF', 1, 'medicina-atencao-basica'], ['Médico Clínico Geral', 1, 'medicina-clinico-geral']]],
+      ['🏥', 'Hospital e especialidades', [['Médico Plantonista', 0], ['Médico Pediatra', 0], ['Médico Ginecologista e Obstetra', 0], ['Médico Psiquiatra', 0]]]
+    ], estilo: 'no estilo das bancas de concursos da área médica', autor: 'Aprovado na Polícia Penal e na Polícia Civil',
+    preco: '49,99', assin: true, area: 'medicina',
+    basica: [['📝', 'Língua Portuguesa', 'interpretação, gramática e redação oficial'], ['🔢', 'Matemática e Raciocínio Lógico', 'razão, porcentagem, regra de três e lógica'], ['💻', 'Informática', 'hardware, Windows, Word, Excel, internet e segurança']],
+    vazio: { t: 'Os cursos entram aqui conforme os editais saem', d: 'Cada concurso ou seletivo da área médica ganha um curso próprio, montado pelo edital: aula completa com a lei no texto, questões reais e inéditas comentadas no estilo da banca, flashcards e simulado. Tem um edital em vista? Mande no WhatsApp que o curso dele entra na fila.',
+      base: ['SUS: CF/88, Leis 8.080 e 8.142 e Decreto 7.508', 'Política Nacional de Atenção Básica e ESF', 'Vigilância em saúde e doenças de notificação', 'Epidemiologia e indicadores de saúde', 'Hipertensão, diabetes e risco cardiovascular', 'Doenças respiratórias: asma, DPOC e tuberculose', 'Doenças infecciosas: hanseníase, arboviroses e IST', 'Saúde da mulher, pré-natal e rastreamentos', 'Saúde da criança e imunização', 'Saúde mental na atenção primária', 'Urgência e emergência', 'Código de Ética Médica'] },
     destaques: [] }
 }[PLAT];
 const CURSO = MARCA.curso || null;
@@ -153,7 +163,7 @@ const Demo = {
       <div class="ccgrid" ${D.length ? '' : 'id="carrH"'}>${amo.map(d => `<button class="cc a${d.k}" data-cargo="${esc(d.t.slug)}" data-cn="${esc(d.n)}"><span class="cc-ic">${d.ic}</span><small>${esc(d.area)}</small><b>${esc(d.n)}</b><span class="cc-n">${num(d.t)}</span><span class="cc-go">Ver amostra grátis ›</span></button>`).join('')}</div>` : ''}
       ${!D.length && MARCA.vazio ? `<div class="dq" style="margin-top:14px"><div class="dq-h"><span>📣</span><div><b>${esc(MARCA.vazio.t)}</b><small>${esc(MARCA.publico)}</small></div></div>
         <p class="wd" style="margin:8px 0 10px">${esc(MARCA.vazio.d)}</p>
-        <details class="dq-d" open><summary>A base que todo curso de enfermagem traz</summary><ul>${MARCA.vazio.base.map(x => `<li>${esc(x)}</li>`).join('')}</ul></details>
+        <details class="dq-d" open><summary>A base que todo curso de ${MARCA.area || 'enfermagem'} traz</summary><ul>${MARCA.vazio.base.map(x => `<li>${esc(x)}</li>`).join('')}</ul></details>
         <div class="dq-b"><a class="wa" href="https://wa.me/5565996818656?text=${encodeURIComponent(`Oi Haroldo! Quero um curso da ${MARCA.turma} para o meu concurso.`)}" target="_blank" rel="noopener">💬 Enviar meu edital no WhatsApp</a><button class="btn sec2" data-assinar>Já comprei: criar minha conta</button></div></div>` : ''}
       ${breve.length ? `<div class="breve"><b>Próximos cursos</b>${breve.map(n => `<span>${esc(n)}</span>`).join('')}</div>` : ''}
       ${this.comoFunciona()}
@@ -230,14 +240,14 @@ const Demo = {
       ['✍️', 'Questões inéditas', 'Questões novas no estilo das bancas, para treinar o que mais cai.'],
       ['🃏', 'Flashcards', 'Revisão ativa: os cards difíceis voltam antes, para você não esquecer.'],
       ['🏆', 'Simulado semanal', 'Fecha a semana com tempo de prova e resultado por disciplina.']];
-    const faq = [['Tenho acesso à parte básica e à parte específica?', `Sim. Com uma única assinatura você estuda as duas: Português, Matemática e Informática, e os conhecimentos de enfermagem do seu cargo.`],
+    const faq = [['Tenho acesso à parte básica e à parte específica?', `Sim. Com uma única assinatura você estuda as duas: Português, Matemática e Informática, e os conhecimentos de ${MARCA.area} do seu cargo.`],
       ['Posso testar antes de assinar?', 'Pode. Escolha o seu cargo acima e abra a Etapa 1 completa, sem cadastro: aula, mapa mental, flashcards e questões comentadas.'],
       ['Como funciona o pagamento?', `A assinatura é de ${PRECO} por mês, no Pix. Você chama o Haroldo no WhatsApp, cria sua conta e o acesso é liberado no mesmo dia.`],
-      ['Serve para o meu concurso?', 'A trilha cobre o conteúdo que mais cai nos concursos e seletivos de enfermagem. Tem um edital em vista? Mande no WhatsApp.'],
+      ['Serve para o meu concurso?', `A trilha cobre o conteúdo que mais cai nos concursos e seletivos de ${MARCA.area}. Tem um edital em vista? Mande no WhatsApp.`],
       ['Funciona no celular?', 'Sim. Você estuda no celular e no computador, e pode baixar as aulas em PDF.']];
     c.innerHTML = `<div class="demo capa2 as">
       <div class="as-hero"><div class="cta-k">${MARCA.kicker}</div>
-        <h2>Sua preparação completa para concursos de enfermagem</h2>
+        <h2>Sua preparação completa para concursos de ${MARCA.area}</h2>
         <p>Parte básica e parte específica no mesmo lugar, organizadas em <b>uma semana de estudos por vez</b>. Você abre a plataforma e já sabe o que estudar hoje.</p>
         <div class="as-preco"><small>Assinatura mensal</small><b>${PRECO}</b><span>por mês, no Pix</span></div>
         <div class="as-bt"><button class="btn" id="asTeste">👀 Testar grátis</button><a class="btn as-wa" href="${WA_DEMO}" target="_blank" rel="noopener">💬 Quero assinar</a></div>
@@ -255,16 +265,16 @@ const Demo = {
       <div class="as-sec"><span>Na assinatura</span>Você estuda as duas partes da prova</div>
       <div class="as-partes">
         <div class="as-p bas"><div class="as-ph">PARTE BÁSICA<small>a mesma para todos os cargos</small></div>${MARCA.basica.map(([ic, t, d]) => `<div class="as-pi"><span>${ic}</span><div><b>${t}</b><small>${d}</small></div></div>`).join('')}</div>
-        <div class="as-p esp"><div class="as-ph">PARTE ESPECÍFICA<small>enfermagem, conforme o seu cargo</small></div><div class="as-chips">${MARCA.vazio.base.map(x => `<span>${esc(x)}</span>`).join('')}</div></div>
+        <div class="as-p esp"><div class="as-ph">PARTE ESPECÍFICA<small>${MARCA.area}, conforme o seu cargo</small></div><div class="as-chips">${MARCA.vazio.base.map(x => `<span>${esc(x)}</span>`).join('')}</div></div>
       </div>
       <div class="as-ok">✅ Uma única assinatura libera a parte básica e a parte específica.</div>
       <div class="as-sec"><span>Toda semana</span>Como é uma semana de estudos</div>
       <div class="as-sem"><div class="as-semh">Exemplo: Semana 1 · cerca de 4h por etapa</div>${semana}</div>
       <div class="as-sec"><span>Em cada etapa</span>O que você recebe</div>
       <div class="as-inc">${inclui.map(([ic, t, d]) => `<div><span>${ic}</span><b>${t}</b><small>${d}</small></div>`).join('')}</div>
-      <div class="as-card" id="asAssin"><div class="cta-k">ASSINATURA TURMA ÁREA DE ENFERMAGEM</div>
+      <div class="as-card" id="asAssin"><div class="cta-k">ASSINATURA ${MARCA.kicker}</div>
         <div class="as-valor"><b>${PRECO}</b><span>/mês</span></div><small class="as-pix">no Pix · acesso liberado no mesmo dia</small>
-        <ul>${['Parte básica: Português, Matemática e Informática', 'Parte específica de enfermagem do seu cargo', 'Semana nova de estudos, da Etapa 1 ao simulado', 'Aulas completas em PDF, mapas mentais e flashcards', 'Questões da banca e inéditas, comentadas em mini aula', 'No celular e no computador'].map(x => `<li>${x}</li>`).join('')}</ul>
+        <ul>${['Parte básica: Português, Matemática e Informática', `Parte específica de ${MARCA.area} do seu cargo`, 'Semana nova de estudos, da Etapa 1 ao simulado', 'Aulas completas em PDF, mapas mentais e flashcards', 'Questões da banca e inéditas, comentadas em mini aula', 'No celular e no computador'].map(x => `<li>${x}</li>`).join('')}</ul>
         <ol><li>Chame o Haroldo no WhatsApp</li><li>Crie sua conta e faça o Pix</li><li>Seu acesso é liberado no mesmo dia</li></ol>
         <a class="wa" href="${WA_DEMO}" target="_blank" rel="noopener">💬 Quero assinar: falar com o Haroldo</a>
         <button class="btn sec2" data-assinar>Já assinei: criar minha conta</button></div>
@@ -1133,7 +1143,7 @@ const Painel = {
     const { peds, alunos } = this.dados, nome = u => { const a = alunos.find(x => x.user_id === u); return a ? (a.nome || a.email || 'Aluno') + (a.email && a.nome ? ' · ' + a.email : '') : 'Aluno' };
     const zap = u => (alunos.find(x => x.user_id === u)?.whatsapp || '').replace(/\D/g, '');
     $('pBody').innerHTML = `<div class="wd" style="margin:0 4px 10px">Editais enviados pelos alunos. Baixe o PDF, monte a trilha comigo e atualize o status: o aluno vê na aba Edital.</div>` + (peds.map(p => { const z = zap(p.user_id); return `<div class="card al"><div class="nm">${esc(p.concurso)}</div><div class="em">${esc(p.cargo)} · ${esc(nome(p.user_id))}${z ? ` · <a href="https://wa.me/${z.length <= 11 ? '55' + z : z}" target="_blank" rel="noopener">WhatsApp</a>` : ''}</div>
-      <div class="wd">${p.plataforma === 'prefeituras' ? 'Concursos Públicos' : p.plataforma === 'fiscal' ? 'Área Fiscal e Controle' : p.plataforma === 'enfermagem' ? 'Área de Enfermagem' : 'Carreiras Policiais'} · ${new Date(p.criado_em).toLocaleDateString('pt-BR')}${p.data_prova ? ' · prova ' + dataLocal(p.data_prova).toLocaleDateString('pt-BR') : ''}</div>
+      <div class="wd">${p.plataforma === 'prefeituras' ? 'Concursos Públicos' : p.plataforma === 'fiscal' ? 'Área Fiscal e Controle' : p.plataforma === 'enfermagem' ? 'Área de Enfermagem' : p.plataforma === 'medicina' ? 'Área Médica' : 'Carreiras Policiais'} · ${new Date(p.criado_em).toLocaleDateString('pt-BR')}${p.data_prova ? ' · prova ' + dataLocal(p.data_prova).toLocaleDateString('pt-BR') : ''}</div>
       ${p.obs ? `<div class="pres">${esc(p.obs)}</div>` : ''}
       <div class="row">${p.arquivo ? `<button class="dl gold" data-edpdf="${esc(p.arquivo)}">Abrir PDF</button>` : ''}${p.link ? `<a class="dl" href="${esc(p.link)}" target="_blank" rel="noopener">Abrir link ↗</a>` : ''}</div>
       <div class="pf"><label>Status</label><select data-edst="${p.id}">${PED_ORD.map(k => `<option value="${k}" ${k === p.status ? 'selected' : ''}>${PED_ST[k][1]}</option>`).join('')}</select>
