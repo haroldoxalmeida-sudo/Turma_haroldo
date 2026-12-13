@@ -861,3 +861,13 @@ button.tchip{cursor:pointer;border-color:var(--gold)}button.tchip b{color:var(--
 .cv-go{margin-top:auto;padding-top:12px;font-weight:700;font-size:13.5px;color:#F2A900}
 .cvbig .cv{width:100%;min-height:280px;cursor:default}.cvbig .cv:hover{transform:none}.cvbig .cv-go{display:none}.cvbig .cv-cargo{font-size:28px}
 .ce-volta.cvv{background:none;border:0;color:var(--navy);font:inherit;cursor:pointer;padding:0}
+/* mapas mentais (v56) */
+.mx-intro{background:#FFF8E1;border:2px dashed #E0A800;border-radius:16px;padding:12px 14px;margin:0 0 16px;font-size:14px;line-height:1.55;color:#3D2E00}
+.mx-intro b{color:#7A5400}
+.mx-card{margin:0 0 24px}
+.mx-h{font-size:17px;color:#14243F;margin:0 0 8px;display:flex;gap:8px;align-items:center}
+.mx-h span{background:#C9A24A;color:#fff;border-radius:8px;padding:2px 8px;font-size:12.5px}
+.mx-card svg{display:block;width:100%;max-width:720px;height:auto;margin:0 auto;border-radius:20px}
+.mx-ban{margin-top:28px}
+body.tema-escuro .mx-card svg{filter:brightness(.92)}
+@media print{.mx-card{break-inside:avoid}.mx-ban,.mx-card+.mx-card{break-before:page}.mx-card svg{max-height:255mm;width:auto;max-width:100%}}

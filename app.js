@@ -226,7 +226,9 @@ const Demo = {
     const titAula = i => { const x = String(i.titulo || ''), k = x.indexOf(': '); return k > 0 && k < 32 ? x.slice(k + 2) : x };
     const cards = its.map(i => i.categoria === 'aula'
       ? `<div class="tc" style="--dc:${corDisc(i.disciplina)}"><div class="tc-k">📘 AULA COMPLETA · ${esc(i.disciplina)}</div><b>${esc(titAula(i))}</b><small>Teoria completa, esquemas visuais e mapa mental. Leia no celular ou baixe em PDF.</small><button class="btn" data-aula="${i.id}" data-t="${esc(i.titulo)}" data-n="${esc(nomeArq(i))}">Ler a aula ›</button></div>`
-      : i.categoria === 'questoes' ? `<div class="tc q" style="--dc:${corDisc(i.disciplina)}"><div class="tc-k">✍️ ${i.nq || ''} QUESTÕES COMENTADAS</div><b>${esc(titAula(i))}</b><small>Responda e veja o comentário em mini aula: por que a certa está certa e onde está a armadilha.</small><button class="btn" data-jogo="questoes" data-sem="${i.semana_id}" data-mat="${i.id}">Resolver agora ›</button></div>`
+      : i.categoria === 'questoes' ? `<div class="tc q" style="--dc:${corDisc(i.disciplina)}"><div class="tc-k">✍️ ${i.nq || ''} ${/banca|reais/i.test(i.titulo) ? 'QUESTÕES DA BANCA (PROVAS REAIS)' : /inédit/i.test(i.titulo) ? 'QUESTÕES INÉDITAS' : 'QUESTÕES COMENTADAS'}</div><b>${esc(titAula(i))}</b><small>${/banca|reais/i.test(i.titulo) ? 'Questões de provas aplicadas, com banca, órgão e ano. ' : /inédit/i.test(i.titulo) ? 'Questões novas no estilo das bancas, para treinar o que mais cai. ' : ''}Responda e veja o comentário em mini aula: por que a certa está certa e onde está a armadilha.</small><button class="btn" data-jogo="questoes" data-sem="${i.semana_id}" data-mat="${i.id}">Resolver agora ›</button></div>`
+      : i.categoria === 'mapa' ? `<div class="tc m" style="--dc:${corDisc(i.disciplina)}"><div class="tc-k">🧠 MAPA MENTAL · ${esc(i.disciplina)}</div><b>${esc(titAula(i))}</b><small>O resumo visual da aula, para revisar rápido. Também vem no fim da aula e no PDF.</small><button class="btn" data-aula="${i.id}" data-t="${esc(i.titulo)}" data-n="${esc(nomeArq(i))}">Ver o mapa ›</button></div>`
+      : i.categoria === 'flashcards' ? `<div class="tc f" style="--dc:${corDisc(i.disciplina)}"><div class="tc-k">🃏 ${i.nf || ''} FLASHCARDS</div><b>${esc(titAula(i))}</b><small>Pergunta na frente, resposta no verso. Marque Sabia ou Revisar: os difíceis voltam antes.</small><button class="btn" data-jogo="flashcards" data-sem="${i.semana_id}" data-mat="${i.id}">Praticar agora ›</button></div>`
       : Aluno.item.call(this.ctx, i)).join('');
     const etapas = [1, 2, 3, 4, 5, 6].filter(d => pl[d] || d === 6).map(d => `<div class="tl ${d === 1 ? 'livre' : ''}"><div class="tl-n">${d === 6 ? '🏆' : d}</div><div class="tl-t"><b>${d === 6 ? 'Simulado da semana' : 'Etapa ' + d}</b><span>${d === 6 ? 'Questões das disciplinas da semana, com tempo de prova' : (pl[d] || []).map(esc).join(' + ')}</span></div>${d === 1 ? '<em>Grátis</em>' : '<i>🔒</i>'}</div>`).join('');
     const wa = `https://wa.me/5565996818656?text=${encodeURIComponent(`Oi Haroldo! Vi a amostra de ${nome} na ${MARCA.turma} e quero ${CURSO ? 'comprar o curso' : 'assinar'}.`)}`;
@@ -559,7 +561,7 @@ const Aluno = {
       <div class="itx"><div class="icat"><span class="iic">${ic}</span>${esc(pre && !/^Aula Completa/i.test(pre) ? pre : nome)}</div><div class="inm">${esc(tit)}</div></div>
       <div class="mb">${!i.storage_path && (i.categoria === 'questoes' || i.categoria === 'flashcards' || i.categoria === 'simulado')
         ? `<button class="dl gold" data-jogo="${i.categoria}" data-sem="${i.semana_id}" data-mat="${i.id}">${i.categoria === 'questoes' ? 'Resolver' : i.categoria === 'simulado' ? 'Fazer simulado' : 'Praticar'}</button>`
-        : !i.storage_path ? `<button class="dl gold" data-aula="${i.id}" data-t="${esc(i.titulo)}" data-n="${esc(nomeArq(i))}">Ler aula</button>`
+        : !i.storage_path ? `<button class="dl gold" data-aula="${i.id}" data-t="${esc(i.titulo)}" data-n="${esc(nomeArq(i))}">${i.categoria === 'mapa' ? 'Ver mapa' : 'Ler aula'}</button>`
         : `<button class="dl" data-ler="${i.id}" data-t="${esc(i.titulo)}" data-n="${esc(nomeArq(i))}">Abrir</button><button class="dl alt ico" data-baixar="${i.id}" data-t="${esc(i.titulo)}" data-n="${esc(nomeArq(i))}" aria-label="Baixar">⬇</button>`}</div></div>
       ${mapa ? `<div class="extra"><span>🧠 Mapa mental <em>(extra)</em></span>${mapa.storage_path ? `<button class="dl alt" data-ler="${mapa.id}" data-t="${esc(mapa.titulo)}" data-n="${esc(nomeArq(mapa))}">Ver</button><button class="dl alt ico" data-baixar="${mapa.id}" data-t="${esc(mapa.titulo)}" data-n="${esc(nomeArq(mapa))}" aria-label="Baixar">⬇</button>` : `<button class="dl alt" data-aula="${mapa.id}" data-t="${esc(mapa.titulo)}" data-n="${esc(nomeArq(mapa))}">Ver</button>`}</div>` : ''}`;
   },
@@ -1176,14 +1178,57 @@ window.addEventListener('popstate', e => {
 if ('serviceWorker' in navigator) navigator.serviceWorker.register(PLAT !== 'policial' ? '../sw.js' : 'sw.js').catch(() => { });
 
 // ---------- QUESTÕES INTERATIVAS ----------
+// ---------- MAPA MENTAL (desenhado a partir de dados compactos: "json:{...}") ----------
+const Mapa = {
+  PAL: ['#E4572E', '#2E86AB', '#3BB273', '#8E44AD', '#F39C12', '#C0392B', '#16A085', '#D35400'],
+  wrap(t, w) { const out = []; let l = ''; String(t).split(/\s+/).forEach(p => { if (!l) l = p; else if ((l + ' ' + p).length <= w) l += ' ' + p; else { out.push(l); l = p } }); if (l) out.push(l); return out.length ? out : [''] },
+  neg(l) { return String(l).split('**').map((s, i) => !s ? '' : i % 2 ? `<tspan font-weight="800">${esc(s)}</tspan>` : esc(s)).join('') },
+  svg(m, n) {
+    const W = 720, P = [], tl = this.wrap(m.t, 34), ch = 40 + 34 * tl.length + (m.s ? 26 : 0), id = 'm' + n;
+    let y = 40;
+    P.push(`<rect x="110" y="${y}" width="500" height="${ch}" rx="26" fill="url(#${id}g)" stroke="#14243F" stroke-width="3" filter="url(#${id}s)"/>`);
+    let ty = y + 44;
+    tl.forEach(l => { P.push(`<text x="360" y="${ty}" text-anchor="middle" font-size="27" font-weight="800" fill="#14243F">${esc(l)}</text>`); ty += 34 });
+    if (m.s) P.push(`<text x="360" y="${ty}" text-anchor="middle" font-size="15" fill="#5B4A1A">${esc(m.s)}</text>`);
+    const top = y + ch; y += ch + 34;
+    const cards = (m.r || []).map(([lab, its], k) => { const ls = its.map(it => this.wrap(it, 58)), nl = ls.reduce((a, w) => a + w.length, 0), h = 58 + nl * 23 + (ls.length - 1) * 6 + 14, c = { y, h, cor: this.PAL[k % 8], lab, ls }; y += h + 26; return c });
+    if (!cards.length) return '';
+    const fl = this.wrap(m.f || '', 88), total = y + 30 + 18 * fl.length, tx = 62, x0 = 100;
+    P.push(`<path d="M360,${top} C360,${top + 20} ${tx},${top + 4} ${tx},${top + 40} L${tx},${cards[cards.length - 1].y + 30}" fill="none" stroke="#14243F" stroke-width="5" stroke-linecap="round" opacity=".85"/>`);
+    cards.forEach(c => {
+      P.push(`<path d="M${tx},${c.y + 10} C${tx},${c.y + 30} ${x0 - 20},${c.y + 30} ${x0},${c.y + 30}" fill="none" stroke="${c.cor}" stroke-width="5" stroke-linecap="round"/><circle cx="${tx}" cy="${c.y + 10}" r="8" fill="${c.cor}" stroke="#fff" stroke-width="2"/>`);
+      P.push(`<rect x="${x0}" y="${c.y}" width="${W - x0 - 24}" height="${c.h}" rx="18" fill="#fff" stroke="${c.cor}" stroke-width="3" filter="url(#${id}s)"/><rect x="${x0}" y="${c.y}" width="${W - x0 - 24}" height="44" rx="18" fill="${c.cor}"/><rect x="${x0}" y="${c.y + 26}" width="${W - x0 - 24}" height="18" fill="${c.cor}"/>`);
+      P.push(`<text x="${x0 + 18}" y="${c.y + 30}" font-size="19" font-weight="800" fill="#fff">${esc(c.lab)}</text>`);
+      let t2 = c.y + 68;
+      c.ls.forEach(w => { P.push(`<circle cx="${x0 + 22}" cy="${t2 - 6}" r="4.5" fill="${c.cor}"/>`); w.forEach(l => { P.push(`<text x="${x0 + 36}" y="${t2}" font-size="16.5" fill="#1C2533">${this.neg(l)}</text>`); t2 += 23 }); t2 += 6 });
+    });
+    fl.forEach((l, i) => P.push(`<text x="360" y="${y + 14 + 18 * i}" text-anchor="middle" font-size="12.5" fill="#6B7280">${esc(l)}</text>`));
+    return `<svg viewBox="0 0 ${W} ${total}" xmlns="http://www.w3.org/2000/svg" font-family="Poppins, Arial, sans-serif" role="img" aria-label="${esc(m.t)}"><defs><linearGradient id="${id}g" x1="0" x2="1"><stop offset="0" stop-color="#FFF4C2"/><stop offset="1" stop-color="#FFE08A"/></linearGradient><pattern id="${id}p" width="40" height="32" patternUnits="userSpaceOnUse"><rect width="40" height="32" fill="#FFFDF7"/><line x1="0" y1="31" x2="40" y2="31" stroke="#E4ECF7" stroke-width="1.5"/></pattern><filter id="${id}s" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="2" dy="4" stdDeviation="2" flood-opacity=".16"/></filter></defs><rect width="${W}" height="${total}" rx="22" fill="url(#${id}p)"/><line x1="40" y1="0" x2="40" y2="${total}" stroke="#F8C9C9" stroke-width="2"/>${P.join('')}</svg>`;
+  },
+  // spec: { i: texto de uso (opcional), m: [{ t, s, r: [[ramo, [itens]]], f }] }
+  html(spec, base = 0) {
+    const ms = spec.m || [], n = ms.length;
+    const intro = spec.i ?? 'Leia a aula primeiro; depois percorra o mapa de cima para baixo, tentando lembrar cada ramo antes de ler os itens. Na véspera da prova, revise só os mapas. Os itens em <b>negrito</b> são os mais cobrados.';
+    return `<div class="mx">${intro ? `<div class="mx-intro"><b>Como usar:</b> ${intro}</div>` : ''}${ms.map((m, k) => `<div class="mx-card"><h3 class="mx-h"><span>${k + 1}/${n}</span>${esc(m.t)}</h3>${this.svg(m, base + k)}</div>`).join('')}</div>`;
+  }
+};
+async function abrirHtml(html) {
+  if (!html) return '';
+  if (html.startsWith('gz:')) { const bin = Uint8Array.from(atob(html.slice(3)), c => c.charCodeAt(0)); html = await new Response(new Blob([bin]).stream().pipeThrough(new DecompressionStream('gzip'))).text() }
+  if (html.startsWith('json:')) { try { html = Mapa.html(JSON.parse(html.slice(5))) } catch (e) { html = '<p>Não foi possível montar o mapa.</p>' } }
+  return html;
+}
+
 // ---------- AULA DENTRO DO SITE ----------
 const Aula = {
   async abrir(id, titulo, arquivo) {
     Jogo.abrir(titulo);
-    const { data, error } = await sb.from('materiais').select('html').eq('id', id).maybeSingle();
+    const [{ data, error }, mp] = await Promise.all([sb.from('materiais').select('html').eq('id', id).maybeSingle(), sb.from('materiais').select('html').eq('mapa_de', id).order('ordem')]);
     if (error || !data?.html) { $('jCorpo').innerHTML = '<div class="empty"><h3>Não foi possível abrir a aula.</h3><p>Verifique sua internet e tente de novo.</p></div>'; return }
-    let html = data.html;
-    if (html.startsWith('gz:')) { const bin = Uint8Array.from(atob(html.slice(3)), c => c.charCodeAt(0)); html = await new Response(new Blob([bin]).stream().pipeThrough(new DecompressionStream('gzip'))).text() }
+    let html = await abrirHtml(data.html);
+    // mapas mentais da aula entram no fim do texto (e no PDF)
+    const mapas = (await Promise.all((mp?.data || []).map(m => abrirHtml(m.html)))).filter(Boolean);
+    if (mapas.length) html += `<div class="ban mx-ban"><span>Revisão visual</span><b>Mapas mentais desta aula</b></div>` + mapas.join('');
     const marca = usuario ? esc(`${usuario.user_metadata?.nome || ''} · ${usuario.email}`) : 'Amostra grátis · Haroldo Concurso';
     $('jCorpo').innerHTML = `<div class="rprog"><div id="aProg"></div></div><div class="rbar"><button class="rb" id="aSum">☰ <span>Sumário</span></button><button class="rb" id="aMenos" aria-label="Diminuir letra">A−</button><button class="rb" id="aMais" aria-label="Aumentar letra">A+</button><button class="rb" id="aTema" aria-label="Modo noturno">🌙</button><span class="rtempo" id="aTempo"></span><button class="dl gold" id="aPdf">Baixar PDF</button></div>
       <div class="rlay"><aside class="rsum" id="rSum"></aside><div class="rtexto">
