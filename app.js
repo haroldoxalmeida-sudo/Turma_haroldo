@@ -25,7 +25,7 @@ function toast(t) { const e = document.createElement('div'); e.className = 'toas
 async function copiar(t) { try { await navigator.clipboard.writeText(t); toast('Copiado!') } catch { prompt('Copie:', t) } }
 
 // ---------- PLATAFORMA: a mesma base atende a Turma Carreiras Policiais e a Turma Prefeituras ----------
-const PLAT = ['prefeituras', 'fiscal'].includes(window.PLAT) ? window.PLAT : 'policial';
+const PLAT = ['prefeituras', 'fiscal', 'enfermagem'].includes(window.PLAT) ? window.PLAT : 'policial';
 const MARCA = {
   policial: { turma: 'Turma Carreiras Policiais', kicker: 'TURMA CARREIRAS POLICIAIS', publico: 'Preparação para carreiras policiais: Polícia Civil, Polícia Penal, PRF e outras que vamos acrescentando.', estilo: 'no estilo das bancas de concursos policiais', autor: 'Aprovado na Polícia Penal e na Polícia Civil' },
   prefeituras: { turma: 'Turma Concursos Públicos', kicker: 'TURMA CONCURSOS PÚBLICOS', publico: 'Preparação para concursos públicos nas áreas de saúde, educação, administração e cargos operacionais.',
@@ -47,7 +47,16 @@ const MARCA = {
       provas: [['Língua Portuguesa', 5, '1,0'], ['Raciocínio Lógico e Matemático', 5, '1,0'], ['Conhecimentos Gerais e Legislação Municipal', 5, '1,0'], ['Noções de Informática', 5, '1,0'], ['Conhecimentos Específicos', 20, '1,5']],
       nota: '40 questões de 4 alternativas · mínimo de 25 dos 50 pontos',
       especificos: ['Constituição Federal, arts. 70 a 75', 'Sistema de controle interno', 'Lei Municipal nº 1.938/2026 (CGMG)', 'Lei nº 4.320/1964', 'Lei Complementar nº 101/2000 (LRF)', 'Contabilidade aplicada ao setor público (NBC TSP e MCASP)', 'PPA, LDO e LOA', 'Licitações e contratos (Lei nº 14.133/2021)', 'Lei nº 8.429/1992, com as alterações da Lei nº 14.230/2021', 'Lei nº 12.846/2013', 'Lei nº 12.527/2011', 'Auditoria governamental: planejamento, execução, papéis de trabalho, evidências e relatório', 'Gestão de riscos e controles internos', 'Tomada de contas especial', 'Normas e atuação do TCE-MT']
-    }] }
+    }] },
+  enfermagem: { turma: 'Turma Área de Enfermagem', kicker: 'TURMA ÁREA DE ENFERMAGEM', publico: 'Preparação para concursos e seletivos da área de enfermagem: Técnico de Enfermagem, Auxiliar de Enfermagem, Enfermeiro e especialidades.',
+    cargos: [
+      ['🩺', 'Nível técnico', [['Técnico de Enfermagem', 0], ['Auxiliar de Enfermagem', 0]]],
+      ['🏥', 'Nível superior', [['Enfermeiro', 0], ['Enfermeiro da Estratégia Saúde da Família', 0], ['Enfermeiro Plantonista', 0]]]
+    ], estilo: 'no estilo das bancas de concursos da área de saúde', autor: 'Aprovado na Polícia Penal e na Polícia Civil',
+    curso: { preco: 'Consulte no WhatsApp', acesso: 'até o dia da prova' },
+    vazio: { t: 'Os cursos entram aqui conforme os editais saem', d: 'Cada concurso ou seletivo da enfermagem ganha um curso próprio, montado pelo edital: aula completa de enfermagem com a lei no texto, questões reais e inéditas comentadas no estilo da banca, flashcards e simulado. Tem um edital em vista? Mande no WhatsApp que o curso dele entra na fila.',
+      base: ['Fundamentos e técnicas de enfermagem', 'Processo de enfermagem e SAE', 'Biossegurança, NR 32 e controle de infecção', 'Cálculo de medicação e gotejamento', 'Imunização e calendário vacinal', 'Saúde da mulher, da criança e do idoso', 'Urgência e emergência', 'Saúde mental', 'Atenção básica e Estratégia Saúde da Família', 'Vigilância epidemiológica e doenças de notificação', 'SUS: CF/88 e Leis 8.080 e 8.142', 'Lei do exercício profissional e Código de Ética de Enfermagem'] },
+    destaques: [] }
 }[PLAT];
 const CURSO = MARCA.curso || null;
 const NA_ASSIN = CURSO ? 'No curso completo' : 'Na assinatura';
@@ -136,6 +145,10 @@ const Demo = {
         <p>Cursos completos para cada concurso, com aula, questões comentadas e simulado. Toque no curso para ver o edital, o dia da prova e a amostra grátis.</p><button class="chero-l" id="cpComo">Entenda como funciona o curso ›</button>
         <div class="dautor"><div class="avatar">H</div><div><b>Haroldo · Haroldo Concurso</b><small>${MARCA.autor}</small></div></div></div>
       <div class="cvgrid" id="carrH">${D.map(d => this.criativo(d)).join('')}</div>
+      ${!D.length && MARCA.vazio ? `<div class="dq" style="margin-top:14px"><div class="dq-h"><span>📣</span><div><b>${esc(MARCA.vazio.t)}</b><small>${esc(MARCA.publico)}</small></div></div>
+        <p class="wd" style="margin:8px 0 10px">${esc(MARCA.vazio.d)}</p>
+        <details class="dq-d" open><summary>A base que todo curso de enfermagem traz</summary><ul>${MARCA.vazio.base.map(x => `<li>${esc(x)}</li>`).join('')}</ul></details>
+        <div class="dq-b"><a class="wa" href="https://wa.me/5565996818656?text=${encodeURIComponent(`Oi Haroldo! Quero um curso da ${MARCA.turma} para o meu concurso.`)}" target="_blank" rel="noopener">💬 Enviar meu edital no WhatsApp</a><button class="btn sec2" data-assinar>Já comprei: criar minha conta</button></div></div>` : ''}
       ${breve.length ? `<div class="breve"><b>Próximos cursos</b>${breve.map(n => `<span>${esc(n)}</span>`).join('')}</div>` : ''}
       ${this.comoFunciona()}
       ${this.cta(true)}</div>`;
@@ -1047,7 +1060,7 @@ const Painel = {
     const { peds, alunos } = this.dados, nome = u => { const a = alunos.find(x => x.user_id === u); return a ? (a.nome || a.email || 'Aluno') + (a.email && a.nome ? ' · ' + a.email : '') : 'Aluno' };
     const zap = u => (alunos.find(x => x.user_id === u)?.whatsapp || '').replace(/\D/g, '');
     $('pBody').innerHTML = `<div class="wd" style="margin:0 4px 10px">Editais enviados pelos alunos. Baixe o PDF, monte a trilha comigo e atualize o status: o aluno vê na aba Edital.</div>` + (peds.map(p => { const z = zap(p.user_id); return `<div class="card al"><div class="nm">${esc(p.concurso)}</div><div class="em">${esc(p.cargo)} · ${esc(nome(p.user_id))}${z ? ` · <a href="https://wa.me/${z.length <= 11 ? '55' + z : z}" target="_blank" rel="noopener">WhatsApp</a>` : ''}</div>
-      <div class="wd">${p.plataforma === 'prefeituras' ? 'Concursos Públicos' : p.plataforma === 'fiscal' ? 'Área Fiscal e Controle' : 'Carreiras Policiais'} · ${new Date(p.criado_em).toLocaleDateString('pt-BR')}${p.data_prova ? ' · prova ' + dataLocal(p.data_prova).toLocaleDateString('pt-BR') : ''}</div>
+      <div class="wd">${p.plataforma === 'prefeituras' ? 'Concursos Públicos' : p.plataforma === 'fiscal' ? 'Área Fiscal e Controle' : p.plataforma === 'enfermagem' ? 'Área de Enfermagem' : 'Carreiras Policiais'} · ${new Date(p.criado_em).toLocaleDateString('pt-BR')}${p.data_prova ? ' · prova ' + dataLocal(p.data_prova).toLocaleDateString('pt-BR') : ''}</div>
       ${p.obs ? `<div class="pres">${esc(p.obs)}</div>` : ''}
       <div class="row">${p.arquivo ? `<button class="dl gold" data-edpdf="${esc(p.arquivo)}">Abrir PDF</button>` : ''}${p.link ? `<a class="dl" href="${esc(p.link)}" target="_blank" rel="noopener">Abrir link ↗</a>` : ''}</div>
       <div class="pf"><label>Status</label><select data-edst="${p.id}">${PED_ORD.map(k => `<option value="${k}" ${k === p.status ? 'selected' : ''}>${PED_ST[k][1]}</option>`).join('')}</select>
