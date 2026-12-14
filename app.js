@@ -83,42 +83,42 @@ const MARCA = {
       provas: [['Língua Portuguesa', 10, '3'], ['Raciocínio Lógico-Matemático', 5, '1'], ['Realidade de Goiás e de Aparecida de Goiânia', 5, '1'], ['Conhecimentos Específicos', 30, '2']],
       nota: '50 questões de 4 alternativas (100 pontos) · mínimo de 50 pontos na objetiva · redação dissertativo-argumentativa de 100 pontos (mínimo de 50) · nota final: 45% objetiva, 45% redação e 10% títulos',
       especificos: ['Constituição Federal de 1988: princípios, fins e garantias do direito à educação', 'LDB (Lei nº 9.394/1996): Títulos IV e V', 'Estatuto da Criança e do Adolescente (Lei nº 8.069/1990)', 'Plano Nacional de Educação (Lei nº 15.388/2026)', 'BNCC: etapas, competências e ensino nas áreas do conhecimento', 'Sociedade, cultura e educação; aprendizagem, desenvolvimento e tendências pedagógicas', 'Currículo, planejamento educacional e Projeto Político-Pedagógico', 'Educação inclusiva, LBI e relações étnico-raciais e indígenas', 'Alfabetização, letramento e avaliação da aprendizagem', 'Prática pedagógica e formação docente', 'Tecnologias educacionais e recursos didáticos', 'Lei Orgânica de Aparecida de Goiânia: Educação e Servidores Públicos'],
-      acesso: 'até 31/01/2027, dia da prova'
+      amostra: 'amostras/amostra-pe1-pedagogia-aparecida.pdf', acesso: 'até 31/01/2027, dia da prova'
     }, {
       slug: 'auxiliar-secretaria-aparecida-de-goiania-go', ic: '🗂️', cargo: 'Auxiliar de Secretaria', orgao: 'Prefeitura de Aparecida de Goiânia/GO', banca: 'Instituto Verbena/UFG', prova: '31/01/2027', salario: 'R$ 2.825,11', selo: 'Inscrições prorrogadas até 15/12/2026', cor: 'a1', titulo: 'Auxiliar de Secretaria · Prefeitura de Aparecida de Goiânia/GO', sub: 'Concurso Público da Educação · Edital nº 01/2026 · Instituto Verbena/UFG',
       dados: [['Vagas', '121 imediatas + cadastro reserva'], ['Salário', 'R$ 2.825,11'], ['Jornada', '30h semanais'], ['Inscrições', '09/11 a 15/12/2026 (prorrogadas)'], ['Prova objetiva', '31/01/2027 (manhã)'], ['Etapas', 'Prova objetiva'], ['Escolaridade', 'Nível médio + curso de informática básica']],
       provas: [['Língua Portuguesa', 10, '4'], ['Raciocínio Lógico-Matemático', 3, '2'], ['Realidade de Goiás e de Aparecida de Goiânia', 2, '2'], ['Conhecimentos Específicos', 25, '2']],
       nota: '40 questões de 4 alternativas (100 pontos) · mínimo de 50 pontos na objetiva',
       especificos: ['Ética no serviço público', 'Constituição Federal de 1988', 'LDB (Lei nº 9.394/1996)', 'ECA: direito à educação', 'Atendimento em escolas', 'Comunicação e relações interpessoais', 'Rotinas de secretaria escolar', 'Protocolo e arquivologia', 'Documentos escolares', 'Lei de Acesso à Informação (Lei nº 12.527/2011)', 'Lei Geral de Proteção de Dados (Lei nº 13.709/2018)', 'Redação oficial', 'Informática na rotina administrativa'],
-      acesso: 'até 31/01/2027, dia da prova'
+      amostra: 'amostras/amostra-auxiliar-secretaria-aparecida.pdf', acesso: 'até 31/01/2027, dia da prova'
     }, {
       slug: 'agente-educativo-aparecida-de-goiania-go', ic: '🧸', cargo: 'Agente Educativo', orgao: 'Prefeitura de Aparecida de Goiânia/GO', banca: 'Instituto Verbena/UFG', prova: '31/01/2027', salario: 'R$ 3.070,76', selo: 'Inscrições prorrogadas até 15/12/2026', cor: 'a2', titulo: 'Agente Educativo · Prefeitura de Aparecida de Goiânia/GO', sub: 'Concurso Público da Educação · Edital nº 01/2026 · Instituto Verbena/UFG',
       dados: [['Vagas', '1.663 imediatas + cadastro reserva'], ['Salário', 'R$ 3.070,76'], ['Jornada', '30h semanais'], ['Inscrições', '09/11 a 15/12/2026 (prorrogadas)'], ['Prova objetiva', '31/01/2027 (manhã)'], ['Etapas', 'Prova objetiva'], ['Escolaridade', 'Ensino médio completo (requisito alterado pelo Edital Complementar nº 02/2026)']],
       provas: [['Língua Portuguesa', 10, '4'], ['Raciocínio Lógico-Matemático', 3, '2'], ['Realidade de Goiás e de Aparecida de Goiânia', 2, '2'], ['Conhecimentos Específicos', 25, '2']],
       nota: '40 questões de 4 alternativas (100 pontos) · mínimo de 50 pontos na objetiva',
       especificos: ['Ética, sigilo e Administração Pública', 'LDB e ECA', 'Desenvolvimento infantil e rotinas', 'Primeiros socorros e segurança', 'LBI e inclusão', 'Lei Orgânica de Aparecida de Goiânia'],
-      acesso: 'até 31/01/2027, dia da prova'
+      amostra: 'amostras/amostra-agente-educativo-aparecida.pdf', acesso: 'até 31/01/2027, dia da prova'
     }, {
       slug: 'pe1-educacao-fisica-aparecida-de-goiania-go', ic: '⚽', cargo: 'Profissional da Educação I (PE-I) · Educação Física', orgao: 'Prefeitura de Aparecida de Goiânia/GO', banca: 'Instituto Verbena/UFG', prova: '31/01/2027', salario: 'R$ 4.508,28', selo: 'Inscrições prorrogadas até 15/12/2026', cor: 'a3', titulo: 'PE-I Educação Física · Prefeitura de Aparecida de Goiânia/GO', sub: 'Concurso Público da Educação · Edital nº 01/2026 · Instituto Verbena/UFG',
       dados: [['Vagas', '55 imediatas + cadastro reserva'], ['Salário', 'R$ 4.508,28'], ['Jornada', '30h semanais'], ['Inscrições', '09/11 a 15/12/2026 (prorrogadas)'], ['Prova objetiva e redação', '31/01/2027 (tarde)'], ['Etapas', 'Objetiva + redação + títulos'], ['Escolaridade', 'Licenciatura em Educação Física']],
       provas: [['Língua Portuguesa', 10, '3'], ['Raciocínio Lógico-Matemático', 5, '1'], ['Realidade de Goiás e de Aparecida de Goiânia', 5, '1'], ['Conhecimentos Específicos', 30, '2']],
       nota: '50 questões de 4 alternativas (100 pontos) · mínimo de 50 pontos na objetiva · redação dissertativo-argumentativa de 100 pontos (mínimo de 50) · nota final: 45% objetiva, 45% redação e 10% títulos',
       especificos: ['Conhecimentos na Área de Atuação · Educação Física (200 questões comentadas)'],
-      acesso: 'até 31/01/2027, dia da prova'
+      amostra: 'amostras/amostra-pe1-educacao-fisica-aparecida.pdf', acesso: 'até 31/01/2027, dia da prova'
     }, {
       slug: 'pe1-historia-aparecida-de-goiania-go', ic: '🏺', cargo: 'Profissional da Educação I (PE-I) · História', orgao: 'Prefeitura de Aparecida de Goiânia/GO', banca: 'Instituto Verbena/UFG', prova: '31/01/2027', salario: 'R$ 4.508,28', selo: 'Inscrições prorrogadas até 15/12/2026', cor: 'a0', titulo: 'PE-I História · Prefeitura de Aparecida de Goiânia/GO', sub: 'Concurso Público da Educação · Edital nº 01/2026 · Instituto Verbena/UFG',
       dados: [['Vagas', '9 imediatas + cadastro reserva'], ['Salário', 'R$ 4.508,28'], ['Jornada', '30h semanais'], ['Inscrições', '09/11 a 15/12/2026 (prorrogadas)'], ['Prova objetiva e redação', '31/01/2027 (tarde)'], ['Etapas', 'Objetiva + redação + títulos'], ['Escolaridade', 'Licenciatura em História']],
       provas: [['Língua Portuguesa', 10, '3'], ['Raciocínio Lógico-Matemático', 5, '1'], ['Realidade de Goiás e de Aparecida de Goiânia', 5, '1'], ['Conhecimentos Específicos', 30, '2']],
       nota: '50 questões de 4 alternativas (100 pontos) · mínimo de 50 pontos na objetiva · redação dissertativo-argumentativa de 100 pontos (mínimo de 50) · nota final: 45% objetiva, 45% redação e 10% títulos',
       especificos: ['Conhecimentos na Área de Atuação · História (itens 1 a 7 do Anexo IV)'],
-      acesso: 'até 31/01/2027, dia da prova'
+      amostra: 'amostras/amostra-pe1-historia-aparecida.pdf', acesso: 'até 31/01/2027, dia da prova'
     }, {
       slug: 'pe1-artes-aparecida-de-goiania-go', ic: '🎨', cargo: 'Profissional da Educação I (PE-I) · Artes', orgao: 'Prefeitura de Aparecida de Goiânia/GO', banca: 'Instituto Verbena/UFG', prova: '31/01/2027', salario: 'R$ 4.508,28', selo: 'Inscrições prorrogadas até 15/12/2026', cor: 'a1', titulo: 'PE-I Artes · Prefeitura de Aparecida de Goiânia/GO', sub: 'Concurso Público da Educação · Edital nº 01/2026 · Instituto Verbena/UFG',
       dados: [['Vagas', '6 imediatas + cadastro reserva'], ['Salário', 'R$ 4.508,28'], ['Jornada', '30h semanais'], ['Inscrições', '09/11 a 15/12/2026 (prorrogadas)'], ['Prova objetiva e redação', '31/01/2027 (tarde)'], ['Etapas', 'Objetiva + redação + títulos'], ['Escolaridade', 'Licenciatura em Artes Cênicas ou Visuais']],
       provas: [['Língua Portuguesa', 10, '3'], ['Raciocínio Lógico-Matemático', 5, '1'], ['Realidade de Goiás e de Aparecida de Goiânia', 5, '1'], ['Conhecimentos Específicos', 30, '2']],
       nota: '50 questões de 4 alternativas (100 pontos) · mínimo de 50 pontos na objetiva · redação dissertativo-argumentativa de 100 pontos (mínimo de 50) · nota final: 45% objetiva, 45% redação e 10% títulos',
       especificos: ['Legislação e políticas', 'História da arte e linguagens', 'Diversidade e patrimônio', 'Arte e tecnologia', 'Criação e projetos', 'Educação inclusiva'],
-      acesso: 'até 31/01/2027, dia da prova'
+      amostra: 'amostras/amostra-pe1-artes-aparecida.pdf', acesso: 'até 31/01/2027, dia da prova'
     }] },
   enfermagem: { turma: 'Turma Área de Enfermagem', kicker: 'TURMA ÁREA DE ENFERMAGEM', publico: 'Preparação para concursos e seletivos da área de enfermagem: Técnico de Enfermagem, Auxiliar de Enfermagem, Enfermeiro e especialidades.',
     cargos: [
@@ -241,7 +241,7 @@ const Demo = {
       <small class="dq-n">${esc(d.nota)}</small>
       <details class="dq-d"><summary>Ver os conhecimentos específicos do edital</summary><ul>${d.especificos.map(x => `<li>${esc(x)}</li>`).join('')}</ul></details>
       <div class="dq-p"><div><small>Investimento</small><b>${esc(d.preco || CURSO?.preco || '')}</b><small>Pagamento único · acesso ${esc(d.acesso || CURSO?.acesso || '')}</small></div></div>
-      <div class="dq-b">${(this.trilhas || []).some(t => t.slug === d.slug) ? `<button class="btn" data-cargo="${esc(d.slug)}" data-cn="${esc(d.titulo)}">👀 Ver amostra grátis</button>` : '<div class="dq-s" style="margin:0">📚 Amostra grátis em preparação: a primeira aula entra aqui em breve.</div>'}
+      <div class="dq-b">${d.amostra ? `<a class="btn" href="${esc(d.amostra)}" target="_blank" rel="noopener">👀 Ver amostra grátis (PDF)</a>` : (this.trilhas || []).some(t => t.slug === d.slug) ? `<button class="btn" data-cargo="${esc(d.slug)}" data-cn="${esc(d.titulo)}">👀 Ver amostra grátis</button>` : '<div class="dq-s" style="margin:0">📚 Amostra grátis em preparação: a primeira aula entra aqui em breve.</div>'}
         <a class="wa" href="https://wa.me/5565996818656?text=${encodeURIComponent(`Oi Haroldo! Quero comprar o curso ${d.titulo} da ${MARCA.turma}.`)}" target="_blank" rel="noopener">💬 Quero comprar este curso</a>
         <button class="btn sec2" data-assinar>Já comprei: criar minha conta</button></div>
     </div>`).join('')}`;
@@ -297,7 +297,8 @@ const Demo = {
         <small class="dq-n">${esc(d.nota)}</small>
         <details class="dq-d"><summary>Ver os conhecimentos específicos do edital</summary><ul>${d.especificos.map(x => `<li>${esc(x)}</li>`).join('')}</ul></details></div>
       <div class="sec">Amostra grátis do material</div>
-      ${t ? `<div class="dq"><b style="color:var(--navy)">Teste a Etapa 1 do curso, sem cadastro</b><p class="wd" style="margin:4px 0 10px">Aula completa e questões comentadas, do jeito que o aluno usa.</p><button class="btn" style="width:100%" data-cargo="${esc(d.trilha || d.slug)}" data-cn="${esc(d.cargo + ' · ' + d.orgao)}">👀 Abrir a amostra grátis</button></div>`
+      ${d.amostra ? `<div class="dq"><b style="color:var(--navy)">Veja o material por dentro, sem cadastro</b><p class="wd" style="margin:4px 0 10px">Páginas reais da teoria esquematizada e das questões comentadas deste curso, do jeito que o aluno recebe.</p><a class="btn" style="width:100%;display:block;text-align:center" href="${esc(d.amostra)}" target="_blank" rel="noopener">👀 Abrir a amostra grátis (PDF)</a></div>`
+        : t ? `<div class="dq"><b style="color:var(--navy)">Teste a Etapa 1 do curso, sem cadastro</b><p class="wd" style="margin:4px 0 10px">Aula completa e questões comentadas, do jeito que o aluno usa.</p><button class="btn" style="width:100%" data-cargo="${esc(d.trilha || d.slug)}" data-cn="${esc(d.cargo + ' · ' + d.orgao)}">👀 Abrir a amostra grátis</button></div>`
         : `<div class="dq-s" style="margin-top:0">📚 A amostra grátis deste curso está em preparação. A primeira aula entra aqui em breve.</div>`}
       <div class="sec">Garanta o seu curso</div>
       <div class="dq"><div class="dq-p" style="margin-top:0"><small>Investimento</small><b>${esc(d.preco || (CURSO || {}).preco || '')}</b><small>Pagamento único no Pix · acesso ${esc(d.acesso || (CURSO || {}).acesso || '')}</small></div>
