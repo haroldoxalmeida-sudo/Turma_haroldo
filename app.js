@@ -111,13 +111,18 @@ const MARCA = {
 }[PLAT];
 const CURSO = MARCA.curso || null;
 // Plataformas organizadas por aula (ex.: Área Administrativa): troca "Semana" por "Aula" só no texto exibido
-if (MARCA.unidade) {
+let trocaAtiva = false;
+function ativaTroca() {
+  if (trocaAtiva) return; trocaAtiva = true;
   const TROCA = [[/Simulados? semana(l|is)/g, 'Simulado'], [/\bSEMANAS?\b/g, m => m.length > 6 ? 'AULAS' : 'AULA'], [/\bSemanas\b/g, 'Aulas'], [/\bSemana\b/g, 'Aula'], [/\bsemanas\b/g, 'aulas'], [/\bsemana\b/g, 'aula'], [/\bsemanal\b/g, 'da aula'], [/por aula, com simulado no fim/g, 'aula por aula']];
   const troca = n => { let t = n.nodeValue; if (!/semana/i.test(t)) return; TROCA.forEach(([r, v]) => t = t.replace(r, v)); n.nodeValue = t };
   const varre = el => { if (el.nodeType === 3) return troca(el); const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT); let n; while ((n = w.nextNode())) troca(n) };
   new MutationObserver(ms => ms.forEach(m => m.type === 'characterData' ? troca(m.target) : m.addedNodes.forEach(varre))).observe(document.documentElement, { childList: true, subtree: true, characterData: true });
-  document.addEventListener('DOMContentLoaded', () => varre(document.body));
+  if (document.body) varre(document.body); else document.addEventListener('DOMContentLoaded', () => varre(document.body));
 }
+if (MARCA.unidade) ativaTroca();
+// curso por concurso dentro de plataforma semanal (trilha com acesso_ate): organizado por aula
+const porAula = () => !!(MARCA.unidade || (typeof Aluno !== 'undefined' && Aluno.trilha && Aluno.trilha.acesso_ate && PLAT === 'enfermagem'));
 const PRECO = 'R$ ' + (MARCA.preco || '49,90');
 const NA_ASSIN = CURSO ? 'No curso completo' : 'Na assinatura';
 
@@ -592,11 +597,12 @@ const Aluno = {
     if (error) { c.innerHTML = '<div class="empty"><p>Erro ao carregar: ' + esc(error.message) + '</p></div>'; return }
     const validas = (mats || []).filter(m => m.ativo && (!m.vence_em || diasAte(m.vence_em) >= 0));
     if (!validas.length) return this.semAcesso((mats || []).length > 0);
-    const { data: tr } = await sb.from('trilhas').select('id,nome,descricao,ordem,plataforma').order('ordem');
+    const { data: tr } = await sb.from('trilhas').select('id,nome,descricao,ordem,plataforma,acesso_ate').order('ordem');
     trilhas = (tr || []).map(t => ({ ...t, mat: validas.find(m => m.trilha_id === t.id) })).filter(t => t.mat && (t.plataforma || 'policial') === PLAT);
     if (!trilhas.length) return this.semAcesso(false);
     const salva = ls.get('trilha');
     this.trilha = trilhas.find(t => t.id === salva) || trilhas[0];
+    if (porAula()) ativaTroca();
     await this.carregar();
     if (location.hash.startsWith('#a-')) this.aba = location.hash.slice(3);
     this.render();
@@ -676,7 +682,7 @@ const Aluno = {
   render() {
     const { semanas } = this.d;
     const abertas = semanas.filter(s => s.aberta);
-    this.atual = (MARCA.unidade ? abertas.find(s => !s.concluida) || abertas[abertas.length - 1] : abertas[abertas.length - 1]) || null;
+    this.atual = (porAula() ? abertas.find(s => !s.concluida) || abertas[abertas.length - 1] : abertas[abertas.length - 1]) || null;
     $('nav').classList.remove('hidden');
     $('nav').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.nav === this.aba));
     const titulos = { inicio: 'Sua semana de estudos', materiais: 'Seus materiais', edital: 'Meu edital', conta: 'Minha conta', leis: 'Legislação' };
@@ -685,7 +691,7 @@ const Aluno = {
     if (this.aba === 'inicio') { this.topo(); if (!ls.get('tour1') && usuario) setTimeout(() => Tour.iniciar(), 600) }
     const c = $('conteudo');
     c.innerHTML = (trilhas.length > 1 ? `<div class="pf" style="margin-bottom:12px"><select id="selTrilha">${trilhas.map(t => `<option value="${t.id}" ${t.id === this.trilha.id ? 'selected' : ''}>${esc(t.nome)}</option>`).join('')}</select></div>` : '') + this['tela_' + this.aba]();
-    if ($('selTrilha')) $('selTrilha').onchange = async e => { this.trilha = trilhas.find(t => t.id === e.target.value); ls.set('trilha', this.trilha.id); c.innerHTML = '<div class="spin">Carregando…</div>'; await this.carregar(); this.render() };
+    if ($('selTrilha')) $('selTrilha').onchange = async e => { const nova = trilhas.find(t => t.id === e.target.value); if (trocaAtiva && !(nova.acesso_ate && PLAT === 'enfermagem') && !MARCA.unidade) { ls.set('trilha', nova.id); return location.reload() } this.trilha = nova; if (porAula()) ativaTroca(); ls.set('trilha', this.trilha.id); c.innerHTML = '<div class="spin">Carregando…</div>'; await this.carregar(); this.render() };
     this.ligar(c);
   },
 
@@ -704,7 +710,7 @@ const Aluno = {
   },
   // semana organizada em dias, com 2 disciplinas por dia
   dias(s) {
-    if (MARCA.unidade) { // plataforma por aula: lista única, aula completa com o mapa ao lado, depois flashcards e questões
+    if (porAula()) { // plataforma ou curso por aula: lista única, aula completa com o mapa ao lado, depois flashcards e questões
       const its = s.itens.slice().sort((a, b) => ORDEM_CAT.indexOf(a.categoria) - ORDEM_CAT.indexOf(b.categoria) || a.ordem - b.ordem);
       const mapas = its.filter(i => i.categoria === 'mapa'), pr = its.filter(i => i.categoria !== 'mapa'); let k = 0;
       return pr.map(i => this.item(i, i.categoria === 'aula' ? mapas[k++] : null)).join('') + mapas.slice(k).map(m => this.item(m)).join('');
@@ -795,7 +801,7 @@ const Aluno = {
   },
   hrs(h) { return (h % 1 ? String(h).replace('.', ',') : h) + 'h' },
   cardCrono() {
-    const cr = this.d.crono; if (cr === undefined || MARCA.unidade) return '';
+    const cr = this.d.crono; if (cr === undefined || porAula()) return '';
     if (this.editCrono || !cr) {
       const dr = this.cdraft || (this.cdraft = { dias: new Set(cr ? cr.dias : [1, 2, 3, 4, 5]), horas: cr ? cr.horas : 4 });
       if (!this.editCrono) return `<div class="card crono"><div class="cr-h"><span class="cr-ic">📅</span><div style="flex:1"><b>Monte seu cronograma</b><small>Diga em quais dias e quantas horas você consegue estudar. A plataforma organiza a trilha na sua rotina.</small></div></div><button class="btn" style="margin-top:12px" data-crono="editar">Montar meu cronograma</button></div>`;
