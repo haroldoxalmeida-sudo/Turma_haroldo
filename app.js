@@ -72,8 +72,8 @@ const MARCA = {
     }] },
   pedagogia: { turma: 'Turma Pedagogia', kicker: 'TURMA PEDAGOGIA', publico: 'Preparação para concursos da educação: Pedagogo, Professor PE-I, Professor de Anos Iniciais e de Educação Infantil e cargos pedagógicos, um curso por edital, organizado aula por aula.',
     cargos: [
-      ['🎓', 'Professores', [['Pedagogo · Professor PE-I', 1, 'pe1-pedagogia-aparecida-de-goiania-go'], ['Professor de Anos Iniciais', 1, 'professor-anos-iniciais-barra-do-garcas-mt'], ['Professor de Educação Infantil', 1, 'professor-educacao-infantil-barra-do-garcas-mt']]],
-      ['🤝', 'Apoio escolar e nível médio', [['Profissional de Apoio à Educação Infantil', 1, 'apoio-educacao-infantil-barra-do-garcas-mt'], ['Profissional de Apoio à Inclusão Escolar', 1, 'apoio-inclusao-escolar-barra-do-garcas-mt'], ['Agente Educativo · Monitor', 1, 'agente-educativo-aparecida-de-goiania-go'], ['Auxiliar de Secretaria Escolar', 1, 'auxiliar-secretaria-aparecida-de-goiania-go']]],
+      ['🎓', 'Professores', [['Pedagogo · Professor PE-I', 1, 'pedagogia-professor'], ['Professor de Anos Iniciais', 1, 'pedagogia-professor'], ['Professor de Educação Infantil', 1, 'pedagogia-professor']]],
+      ['🤝', 'Apoio escolar e nível médio', [['Profissional de Apoio à Educação Infantil', 1, 'pedagogia-apoio'], ['Profissional de Apoio à Inclusão Escolar', 1, 'pedagogia-apoio'], ['Agente Educativo · Monitor', 1, 'pedagogia-apoio'], ['Auxiliar de Secretaria Escolar', 1, 'pedagogia-apoio']]],
       ['📚', 'Em breve', [['Coordenador e Orientador Pedagógico', 0], ['Professor de Educação Especial · AEE', 0]]]
     ], estilo: 'no estilo da banca do concurso', autor: 'Aprovado na Polícia Penal e na Polícia Civil',
     unidade: 'Aula',
