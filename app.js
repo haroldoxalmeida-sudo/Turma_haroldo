@@ -76,7 +76,7 @@ const MARCA = {
       ['📚', 'Próximos cursos', [['Professor de Anos Iniciais', 0], ['Professor de Educação Infantil', 0], ['Coordenador e Orientador Pedagógico', 0]]]
     ], estilo: 'no estilo da banca do concurso', autor: 'Aprovado na Polícia Penal e na Polícia Civil',
     unidade: 'Aula',
-    curso: { preco: 'Consulte no WhatsApp', acesso: 'até o dia da prova' },
+    curso: { preco: 'R$ 49,99', acesso: 'até o dia da prova' },
     concursos: [{ id: 'aparecida-de-goiania-2026', ic: '🏫', nome: 'Aparecida de Goiânia/GO', titulo: 'Concurso da Educação · Edital nº 01/2026', banca: 'Instituto Verbena/UFG', prova: '31/01/2027', selo: 'Inscrições até 15/12/2026', cor: 'a0',
       cargos: ['pe1-pedagogia-aparecida-de-goiania-go', 'pe1-educacao-fisica-aparecida-de-goiania-go', 'pe1-historia-aparecida-de-goiania-go', 'pe1-artes-aparecida-de-goiania-go', 'agente-educativo-aparecida-de-goiania-go', 'auxiliar-secretaria-aparecida-de-goiania-go'] }],
     destaques: [{
@@ -255,7 +255,7 @@ const Demo = {
       <div class="cv-k">Curso completo · ${esc(d.banca)}</div>
       <div class="cv-cargo">${esc(d.cargo)}</div>
       <div class="cv-org"><span>📍</span>${esc(d.orgao)}</div>
-      <div class="cv-chips"><span>📅 Prova ${esc(d.prova)}</span><span>💰 ${esc(d.salario)}</span></div>
+      <div class="cv-chips"><span>📅 Prova ${esc(d.prova)}</span><span>💰 ${esc(d.salario)}</span>${/^R\$/.test(d.preco || CURSO?.preco || '') ? `<span>🛒 Curso: ${esc(d.preco || CURSO.preco)}</span>` : ''}</div>
       <div class="cv-go">Ver o curso e a amostra grátis ›</div></button>`;
   },
   concDe(slug) { return (MARCA.concursos || []).find(k => k.cargos.includes(slug)) },
@@ -337,7 +337,7 @@ const Demo = {
         <div class="dq-b"><a class="wa" href="${wa}" target="_blank" rel="noopener">💬 Quero comprar este curso</a><button class="btn sec2" data-assinar>Já comprei: criar minha conta</button>
         <button class="btn sec2" id="cuLink">🔗 Copiar link deste curso</button></div></div>
       ${this.comoFunciona()}</div>
-      <div class="dbarra"><div><b>${esc(d.cargo)}</b><small>${esc(d.orgao)}</small></div><a class="btn" href="${wa}" target="_blank" rel="noopener">💬 Comprar</a></div>`;
+      <div class="dbarra"><div><b>${esc(d.cargo)}</b><small>${/^R\$/.test(d.preco || (CURSO || {}).preco || '') ? esc(d.preco || CURSO.preco) + ' · pagamento único no Pix' : esc(d.orgao)}</small></div><a class="btn" href="${wa}" target="_blank" rel="noopener">💬 Comprar</a></div>`;
     $('cuVolta').onclick = () => { const k = this.concDe(this.curso); this.conc = k ? k.id : null; this.curso = null; history.replaceState(null, '', location.pathname + '#amostra'); this.render(); window.scrollTo(0, 0) };
     $('cuLink').onclick = () => { navigator.clipboard?.writeText(link).then(() => toast('Link do curso copiado'), () => toast(link)) };
     this.ligarItens(c);
@@ -467,7 +467,7 @@ const Demo = {
       ${this.comoFunciona()}
       <button class="btn sec2 ce-volta2" id="ceVolta2">‹ Voltar para todas as carreiras</button>
       ${this.cta(true)}</div>
-      ${CURSO ? `<div class="dbarra"><div><b>Curso completo</b><small>pagamento único, no Pix</small></div><a class="btn" href="${wa}" target="_blank" rel="noopener">💬 Quero comprar</a></div>` : `<div class="dbarra"><div><b>${PRECO}</b><small>por mês, no Pix</small></div><a class="btn" href="${wa}" target="_blank" rel="noopener">💬 Quero assinar</a></div>`}`;
+      ${CURSO ? `<div class="dbarra"><div><b>Curso completo${/^R\$/.test(CURSO.preco || '') ? ' · ' + esc(CURSO.preco) : ''}</b><small>pagamento único, no Pix</small></div><a class="btn" href="${wa}" target="_blank" rel="noopener">💬 Quero comprar</a></div>` : `<div class="dbarra"><div><b>${PRECO}</b><small>por mês, no Pix</small></div><a class="btn" href="${wa}" target="_blank" rel="noopener">💬 Quero assinar</a></div>`}`;
     const volta = () => { if (history.state?.demoCargo) return history.back(); this.cargo = null; this.render(); setTimeout(() => $('carrH')?.scrollIntoView({ block: 'start' }), 30) };
     $('ceVolta').onclick = volta; $('ceVolta2').onclick = volta;
     $('ceComo').onclick = () => $('comoF')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
