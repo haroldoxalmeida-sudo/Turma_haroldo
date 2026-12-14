@@ -967,3 +967,9 @@ body.tema-escuro .mx-card svg{filter:brightness(.92)}
 .as-vazio .wa{display:block;background:#1FA855;color:#fff;border-radius:12px;padding:14px;font-weight:700;text-decoration:none;margin-top:14px}.as-vazio .btn{margin-top:8px}
 .as-iso{margin-top:16px}
 .as-expl small{display:block;line-height:1.45}.as .as-hero h2{font-size:22px}
+/* o que vem na amostra do curso */
+.am-res{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:2px 0 4px}
+.am-res>div{display:flex;align-items:center;gap:9px;background:#f4f7fc;border:1px solid #e3e9f3;border-radius:12px;padding:9px 10px}
+.am-res span{font-size:20px}.am-res b{font-size:19px;color:var(--navy);line-height:1}
+.am-res small{display:flex;flex-direction:column;font-size:11.5px;font-weight:700;color:#33405a;line-height:1.2}
+.am-res em{font-style:normal;font-weight:500;color:#6b7690;font-size:11px}

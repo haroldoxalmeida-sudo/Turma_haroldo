@@ -169,7 +169,12 @@ const MARCA = {
       especificos: ['Processo de trabalho na Atenção Básica: acolhimento, vínculo, clínica ampliada e Política Nacional de Humanização', 'PNAB (Portaria nº 2.436/2017) e sistema de informação da atenção básica', 'Epidemiologia, vigilância, indicadores e doenças de notificação compulsória', 'Doenças por agentes biológicos, ambientais, físicos e químicos', 'Psiquiatria, geriatria, pediatria e hemoterapia', 'Emergências médicas, trauma, queimaduras e intoxicações exógenas', 'Atenção domiciliar: visitas, feridas, controle da dor e internação domiciliar', 'Propedêutica, nutrição, antibióticos, quimioterápicos e corticoides', 'Clínica: digestivo, cardiovascular, hematologia, renal e respiratório', 'Trabalho em equipe, humanização e Código de Ética Médica', 'Legislação: CF/88 (arts. 37, 39 a 41 e 196 a 200), LC 03/1991, LC 350/2023, LC 428/2026 e Leis 8.080 e 8.142', 'História de Barra do Garças: povoamento, Bororo e Xavante, Araguaia e Garças, garimpo e Grande Barra'], preco: 'R$ 49,99', acesso: 'até 31/01/2027, dia da prova'
     }] }
 }[PLAT];
-const CURSO = MARCA.curso || null;
+let CURSO = MARCA.curso || null;
+// plataformas de assinatura que também vendem curso por concurso (ex.: Área Médica): a aba "Material por concurso" vira a vitrine de cursos, igual à Turma Pedagogia
+const CURSO_ASSIN = MARCA.assin && MARCA.concursos ? { preco: 'R$ ' + (MARCA.preco || '49,99'), acesso: 'até o dia da prova' } : null;
+const modoCurso = on => { if (CURSO_ASSIN) CURSO = on ? CURSO_ASSIN : null };
+// aluno logado em curso de concurso (trilha com acesso_ate) dentro de plataforma de assinatura
+const ehCurso = () => !!(CURSO || (typeof Aluno !== 'undefined' && Aluno.trilha && Aluno.trilha.acesso_ate));
 // Plataformas organizadas por aula (ex.: Área Administrativa): troca "Semana" por "Aula" só no texto exibido
 let trocaAtiva = false;
 function ativaTroca() {
@@ -298,7 +303,7 @@ const Demo = {
   renderVitrine() {
     const c = $('conteudo'), D = MARCA.destaques || [];
     const T = this.trilhas || [], amo = [], breve = [];
-    (MARCA.cargos || []).forEach(([ic, area, cs], k) => cs.forEach(([n, st, sl]) => { const t = sl && T.find(x => x.slug === sl); if (t && !D.some(d => d.slug === sl)) amo.push({ t, n, ic, area, k }); else if (!D.some(d => d.slug === sl)) breve.push(n) }));
+    if (!CURSO_ASSIN) (MARCA.cargos || []).forEach(([ic, area, cs], k) => cs.forEach(([n, st, sl]) => { const t = sl && T.find(x => x.slug === sl); if (t && !D.some(d => d.slug === sl)) amo.push({ t, n, ic, area, k }); else if (!D.some(d => d.slug === sl)) breve.push(n) }));
     const num = t => [t.n_aulas ? t.n_aulas + ' aulas' : '', t.n_questoes ? t.n_questoes + ' questões' : ''].filter(Boolean).join(' · ');
     c.innerHTML = `<div class="demo capa2">
       <div class="dhero cap"><div class="cta-k">${MARCA.kicker}</div><h2>${(MARCA.concursos || []).length ? 'Escolha o seu concurso' : 'Escolha o seu curso'}</h2>
@@ -312,9 +317,11 @@ const Demo = {
         <details class="dq-d" open><summary>A base que todo curso de ${MARCA.area || 'enfermagem'} traz</summary><ul>${MARCA.vazio.base.map(x => `<li>${esc(x)}</li>`).join('')}</ul></details>
         <div class="dq-b"><a class="wa" href="https://wa.me/5565996818656?text=${encodeURIComponent(`Oi Haroldo! Quero um curso da ${MARCA.turma} para o meu concurso.`)}" target="_blank" rel="noopener">💬 Enviar meu edital no WhatsApp</a><button class="btn sec2" data-assinar>Já comprei: criar minha conta</button></div></div>` : ''}
       ${breve.length ? `<div class="breve"><b>Próximos cursos</b>${breve.map(n => `<span>${esc(n)}</span>`).join('')}</div>` : ''}
+      ${CURSO_ASSIN ? `<div class="dq" style="margin-top:14px"><div class="dq-h"><span>📚</span><div><b>Quer estudar para vários concursos de ${MARCA.area}?</b><small>Na assinatura mensal (${PRECO}/mês) você tem todo o conteúdo, parte básica e específica, organizado em uma semana de estudos por vez.</small></div></div><div class="dq-b"><button class="btn sec2" id="vtAssin">Conhecer a assinatura mensal ›</button></div></div>` : ''}
       ${this.comoFunciona()}
       ${this.cta(true)}</div>`;
     $('cpComo').onclick = () => $('comoF')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    if ($('vtAssin')) $('vtAssin').onclick = () => { this.aba = 'assin'; this.conc = null; this.curso = null; history.replaceState(null, '', location.pathname + '#amostra'); this.render(); window.scrollTo(0, 0) };
     c.querySelectorAll('[data-curso]').forEach(b => b.onclick = () => { this.curso = b.dataset.curso; this.render(); window.scrollTo(0, 0) });
     c.querySelectorAll('[data-conc]').forEach(b => b.onclick = () => { this.conc = b.dataset.conc; this.render(); window.scrollTo(0, 0) });
     this.ligarItens(c);
@@ -326,7 +333,7 @@ const Demo = {
     const wa = `https://wa.me/5565996818656?text=${encodeURIComponent(`Oi Haroldo! Quero comprar o curso ${d.cargo} · ${d.orgao} da ${MARCA.turma}.`)}`;
     const link = location.origin + location.pathname + '?curso=' + encodeURIComponent(d.slug) + '#amostra';
     c.innerHTML = `<div class="demo curso">
-      <button class="ce-volta cvv" id="cuVolta">‹ ${MARCA.assin ? 'Voltar' : this.concDe(d.slug) ? 'Cargos de ' + esc(this.concDe(d.slug).nome) : 'Todos os cursos'}</button>
+      <button class="ce-volta cvv" id="cuVolta">‹ ${this.concDe(d.slug) ? 'Cargos de ' + esc(this.concDe(d.slug).nome) : 'Todos os cursos'}</button>
       <div class="cvbig">${this.criativo(d)}</div>
       <div class="sec">Sobre o concurso</div>
       <div class="dq"><div class="dq-h"><span>${d.ic}</span><div><b>${esc(d.titulo)}</b><small>${esc(d.sub)}</small></div></div>
@@ -336,7 +343,7 @@ const Demo = {
         <small class="dq-n">${esc(d.nota)}</small>
         <details class="dq-d"><summary>Ver os conhecimentos específicos do edital</summary><ul>${d.especificos.map(x => `<li>${esc(x)}</li>`).join('')}</ul></details></div>
       <div class="sec">Amostra grátis do material</div>
-      ${t && (t.itens || []).length ? `<div class="dq"><b style="color:var(--navy)">Teste o curso agora, sem cadastro</b><p class="wd" style="margin:4px 0 10px">Aula completa, mapa mental, questões comentadas e flashcards, do jeito que o aluno usa na plataforma.</p><button class="btn" style="width:100%" data-cargo="${esc(d.trilha || d.slug)}" data-cn="${esc(d.cargo + ' · ' + d.orgao)}">👀 Abrir a amostra grátis</button>${d.amostra ? `<a class="btn sec2" style="width:100%;display:block;text-align:center;text-decoration:none;margin-top:8px" href="${esc(d.amostra)}" target="_blank" rel="noopener">📄 Ver também a amostra em PDF</a>` : ''}</div>`
+      ${t && (t.itens || []).length ? `<div class="dq"><b style="color:var(--navy)">Teste o curso agora, sem cadastro</b><p class="wd" style="margin:4px 0 10px">A Etapa 1 completa, do jeito que o aluno usa na plataforma:</p>${this.resumoAmostra(t)}<button class="btn" style="width:100%" data-cargo="${esc(d.trilha || d.slug)}" data-cn="${esc(d.cargo + ' · ' + d.orgao)}">👀 Abrir a amostra grátis</button>${d.amostra ? `<a class="btn sec2" style="width:100%;display:block;text-align:center;text-decoration:none;margin-top:8px" href="${esc(d.amostra)}" target="_blank" rel="noopener">📄 Ver também a amostra em PDF</a>` : ''}</div>`
         : d.amostra ? `<div class="dq"><b style="color:var(--navy)">Veja o material por dentro, sem cadastro</b><p class="wd" style="margin:4px 0 10px">Páginas reais da teoria esquematizada e das questões comentadas deste curso, do jeito que o aluno recebe.</p><a class="btn" style="width:100%;display:block;text-align:center;text-decoration:none" href="${esc(d.amostra)}" target="_blank" rel="noopener">👀 Abrir a amostra grátis (PDF)</a></div>`
         : t ? `<div class="dq"><b style="color:var(--navy)">Teste a Etapa 1 do curso, sem cadastro</b><p class="wd" style="margin:4px 0 10px">Aula completa e questões comentadas, do jeito que o aluno usa.</p><button class="btn" style="width:100%" data-cargo="${esc(d.trilha || d.slug)}" data-cn="${esc(d.cargo + ' · ' + d.orgao)}">👀 Abrir a amostra grátis</button></div>`
         : `<div class="dq-s" style="margin-top:0">📚 A amostra grátis deste curso está em preparação. A primeira aula entra aqui em breve.</div>`}
@@ -349,6 +356,13 @@ const Demo = {
     $('cuVolta').onclick = () => { const k = this.concDe(this.curso); this.conc = k ? k.id : null; this.curso = null; history.replaceState(null, '', location.pathname + '#amostra'); this.render(); window.scrollTo(0, 0) };
     $('cuLink').onclick = () => { navigator.clipboard?.writeText(link).then(() => toast('Link do curso copiado'), () => toast(link)) };
     this.ligarItens(c);
+  },
+  resumoAmostra(t) {
+    const it = t.itens || [], n = c => it.filter(x => x.categoria === c).length;
+    const q = it.reduce((a, x) => a + (+x.nq || 0), 0), f = it.reduce((a, x) => a + (+x.nf || 0), 0);
+    const L = [['📘', n('aula'), 'aula completa', 'aulas completas', 'teoria com a lei no texto'], ['🧠', n('mapa'), 'mapa mental', 'mapas mentais', 'revisão visual'], ['✍️', q, 'questão comentada', 'questões comentadas', 'da banca e inéditas'], ['🃏', f, 'flashcard', 'flashcards', 'revisão ativa']].filter(x => x[1]);
+    const disc = [...new Set(it.map(x => x.disciplina).filter(Boolean))];
+    return `<div class="am-res">${L.map(([ic, k, s1, s2, d]) => `<div><span>${ic}</span><b>${k}</b><small>${k === 1 ? s1 : s2}<em>${d}</em></small></div>`).join('')}</div>${disc.length ? `<p class="wd" style="margin:8px 0 10px">Disciplinas: ${disc.map(esc).join(' · ')}</p>` : ''}`;
   },
   edTeaser() { if (CURSO) return ''; return `<div class="edtz"><span>🎯</span><div><b>Seu concurso tem edital próprio?</b><small>Na assinatura, você envia o edital pela plataforma e o Haroldo organiza as aulas na ordem do conteúdo programático da sua prova.</small></div></div>` },
   renderCapa() {
@@ -495,7 +509,7 @@ const Demo = {
     if (CURSO) return `<div class="cta ${final ? 'final' : ''}"><div class="cta-k">GOSTOU?</div><h3>Garanta o curso completo</h3>
       <p>Curso avulso com <b>pagamento único</b> no Pix, sem mensalidade. O acesso fica liberado até a data definida para o seu curso.</p>
       <ol><li>Chame o Haroldo no WhatsApp</li><li>Crie sua conta e faça o Pix</li><li>Seu curso é liberado no mesmo dia</li></ol>
-      <a class="wa" href="${WA_DEMO}" target="_blank" rel="noopener">💬 Quero comprar: falar com o Haroldo</a>
+      <a class="wa" href="https://wa.me/5565996818656?text=${encodeURIComponent(`Oi Haroldo! Vi a amostra grátis da ${MARCA.turma} e quero comprar o curso.`)}" target="_blank" rel="noopener">💬 Quero comprar: falar com o Haroldo</a>
       <button class="btn sec2" data-assinar>Já comprei: criar minha conta</button></div>`;
     return `<div class="cta ${final ? 'final' : ''}"><div class="cta-k">GOSTOU?</div><h3>Libere a trilha completa</h3>
       <p>Assinatura mensal de <b>${PRECO}</b> no Pix. Uma semana nova de estudos por vez, da Etapa 1 ao simulado.</p>
@@ -504,7 +518,7 @@ const Demo = {
       <button class="btn sec2" data-assinar>Já decidi: criar minha conta</button></div>`;
   },
   render() {
-    if (MARCA.assin) return this.curso ? this.renderCurso() : this.conc ? this.renderConcurso() : this.renderAssin();
+    if (MARCA.assin) { modoCurso(this.aba === 'concurso' || !!this.curso || !!this.conc); if (!CURSO) return this.renderAssin() }
     if (CURSO) return this.curso ? this.renderCurso() : this.conc ? this.renderConcurso() : this.renderVitrine();
     if (MARCA.cargos) return this.renderCapa();
     const c = $('conteudo'), its = this.itens;
@@ -704,9 +718,9 @@ const Aluno = {
     $('ttl').textContent = pausada ? 'Acesso pausado' : 'Quase lá!';
     const txt = encodeURIComponent(pausada ? `Oi Haroldo! Quero renovar meu acesso à ${MARCA.turma} (${usuario.email}).` : `Oi Haroldo! Criei minha conta na ${MARCA.turma} (${usuario.email}). Pode liberar meu acesso?`);
     const c = $('conteudo');
-    c.innerHTML = `<div class="empty card"><h3>${pausada ? (CURSO ? 'Seu acesso ao curso terminou' : 'Sua mensalidade venceu') : 'Cadastro recebido ✅'}</h3>
-      <p>${pausada ? (CURSO ? 'O prazo de acesso deste curso acabou. Fale com o Haroldo para conhecer os próximos cursos.' : 'Para continuar estudando, faça o Pix da mensalidade e envie o comprovante ao Haroldo.') : (CURSO ? 'Agora é só o Haroldo confirmar seu pagamento e liberar o seu curso.' : 'Agora é só o Haroldo confirmar seu pagamento e liberar sua trilha.')}</p>
-      ${cfg.chave_pix && !CURSO ? `<div class="alerta venc" style="margin-top:16px;text-align:left">Pix (${esc(cfg.valor_mensal || '')}): <div class="pix"><code>${esc(cfg.chave_pix)}</code><button class="dl" data-copia="${esc(cfg.chave_pix)}">Copiar</button></div>${cfg.nome_pix ? '<div style="margin-top:6px">Nome: ' + esc(cfg.nome_pix) + '</div>' : ''}</div>` : ''}
+    c.innerHTML = `<div class="empty card"><h3>${pausada ? (ehCurso() ? 'Seu acesso ao curso terminou' : 'Sua mensalidade venceu') : 'Cadastro recebido ✅'}</h3>
+      <p>${pausada ? (ehCurso() ? 'O prazo de acesso deste curso acabou. Fale com o Haroldo para conhecer os próximos cursos.' : 'Para continuar estudando, faça o Pix da mensalidade e envie o comprovante ao Haroldo.') : (CURSO ? 'Agora é só o Haroldo confirmar seu pagamento e liberar o seu curso.' : 'Agora é só o Haroldo confirmar seu pagamento e liberar sua trilha.')}</p>
+      ${cfg.chave_pix && !ehCurso() ? `<div class="alerta venc" style="margin-top:16px;text-align:left">Pix (${esc(cfg.valor_mensal || '')}): <div class="pix"><code>${esc(cfg.chave_pix)}</code><button class="dl" data-copia="${esc(cfg.chave_pix)}">Copiar</button></div>${cfg.nome_pix ? '<div style="margin-top:6px">Nome: ' + esc(cfg.nome_pix) + '</div>' : ''}</div>` : ''}
       <a class="wa" href="https://wa.me/${esc(cfg.whatsapp || '5565996818656')}?text=${txt}" target="_blank" rel="noopener">Falar com o Haroldo no WhatsApp</a></div>`;
     ligarCopia(c);
   },
@@ -929,7 +943,7 @@ const Aluno = {
   barra(pct, txt) { return `<div class="pbar"><div style="width:${pct}%"></div></div>${txt ? `<div class="ptxt">${txt}</div>` : ''}` },
   vencimento() {
     const m = this.trilha.mat; if (!m.vence_em) return '';
-    if (CURSO) return `<div class="assin"><div class="assin-h"><span class="assin-ic">✅</span><div style="flex:1;text-align:left"><b>Curso liberado</b><small>acesso até ${dataLocal(m.vence_em).toLocaleDateString('pt-BR')} · faltam ${diasAte(m.vence_em)} dias</small></div></div></div>`;
+    if (ehCurso()) return `<div class="assin"><div class="assin-h"><span class="assin-ic">✅</span><div style="flex:1;text-align:left"><b>Curso liberado</b><small>acesso até ${dataLocal(m.vence_em).toLocaleDateString('pt-BR')} · faltam ${diasAte(m.vence_em)} dias</small></div></div></div>`;
     const d = diasAte(m.vence_em), urg = d <= 5, ab = this.renovarAberto || urg;
     const tz = encodeURIComponent('Oi Haroldo! Fiz o Pix da renovação da Turma (' + usuario.email + '). Segue o comprovante:');
     return `<div class="assin ${urg ? 'urg' : ''}"><button class="assin-h" id="bRenovar">
@@ -940,7 +954,7 @@ const Aluno = {
         <div class="wd" style="margin-top:6px">Assim que o Haroldo confirmar, sua assinatura ganha mais 30 dias.</div></div>` : ''}</div>`;
   },
   vencimentoAntigo() {
-    const m = this.trilha.mat; if (!m.vence_em || CURSO) return '';
+    const m = this.trilha.mat; if (!m.vence_em || ehCurso()) return '';
     const d = diasAte(m.vence_em); if (d > 3) return '';
     const quando = d === 0 ? '<b>vence hoje</b>' : `vence em <b>${d} dia${d > 1 ? 's' : ''}</b> (${fmt(dataLocal(m.vence_em))})`;
     return `<div class="alerta venc">⏰ Sua mensalidade ${quando}. Renove para não perder o acesso.
@@ -1079,12 +1093,12 @@ const Aluno = {
     const nome = usuario.user_metadata?.nome || '';
     const ini = (nome || usuario.email).trim().split(/\s+/).slice(0, 2).map(x => x[0]).join('').toUpperCase();
     return `<div class="card perfil"><div class="avatar">${esc(ini)}</div><div style="flex:1;min-width:0"><div class="wt">${esc(nome || 'Aluno')}</div><div class="wd" style="overflow:hidden;text-overflow:ellipsis">${esc(usuario.email)}</div><span class="tag okk" style="margin-top:6px;display:inline-block">${esc(this.trilha.nome)}</span></div></div>
-      <div class="card"><div class="sec" style="margin-top:0">${CURSO ? 'Seu curso' : 'Sua assinatura'}</div>
+      <div class="card"><div class="sec" style="margin-top:0">${ehCurso() ? 'Seu curso' : 'Sua assinatura'}</div>
         <div class="linha"><span>Trilha</span><b>${esc(this.trilha.nome)}</b></div>
         <div class="linha"><span>Cronograma</span><b>${this.d.crono ? [1, 2, 3, 4, 5, 6, 0].filter(i => this.d.crono.dias.includes(i)).map(i => SEMANA_CURTA[i]).join(', ') + ' · ' + this.hrs(this.d.crono.horas) : 'não montado'} <button class="lnk" data-crono="editar">${this.d.crono ? 'Editar' : 'Montar'}</button></b></div>
         <div class="linha"><span>Aluno desde</span><b>${fmt(dataLocal(m.inicio))}</b></div>
-        ${m.vence_em ? `<div class="linha"><span>${CURSO ? 'Acesso até' : 'Próximo vencimento'}</span><b>${dataLocal(m.vence_em).toLocaleDateString('pt-BR')} ${d <= 3 ? '<span class="tag new">em ' + d + 'd</span>' : '<span class="tag okk">em dia</span>'}</b></div>` : ''}
-        ${cfg.chave_pix && !CURSO ? `<div class="alerta venc" style="margin:10px 0 0">Para renovar (${esc(cfg.valor_mensal || '')}):<div class="pix"><code>${esc(cfg.chave_pix)}</code><button class="dl" data-copia="${esc(cfg.chave_pix)}">Copiar Pix</button></div></div>` : ''}
+        ${m.vence_em ? `<div class="linha"><span>${ehCurso() ? 'Acesso até' : 'Próximo vencimento'}</span><b>${dataLocal(m.vence_em).toLocaleDateString('pt-BR')} ${d <= 3 ? '<span class="tag new">em ' + d + 'd</span>' : '<span class="tag okk">em dia</span>'}</b></div>` : ''}
+        ${cfg.chave_pix && !ehCurso() ? `<div class="alerta venc" style="margin:10px 0 0">Para renovar (${esc(cfg.valor_mensal || '')}):<div class="pix"><code>${esc(cfg.chave_pix)}</code><button class="dl" data-copia="${esc(cfg.chave_pix)}">Copiar Pix</button></div></div>` : ''}
         <a class="wa" style="display:block;text-align:center" href="https://wa.me/${esc(cfg.whatsapp || '5565996818656')}" target="_blank" rel="noopener">Falar com o Haroldo</a></div>
       ${cartaoInstalar()}
       <div class="card pf"><div class="wt">Trocar senha</div><input id="novaSenha" type="password" placeholder="Nova senha (mínimo 6 caracteres)" style="margin-top:8px"><button class="btn" id="bSenha">Salvar nova senha</button></div>
