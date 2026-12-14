@@ -72,7 +72,7 @@ const MARCA = {
     }] },
   pedagogia: { turma: 'Turma Pedagogia', kicker: 'TURMA PEDAGOGIA', publico: 'Preparação para concursos da educação: Pedagogo, Professor PE-I, Professor de Anos Iniciais e de Educação Infantil e cargos pedagógicos, um curso por edital, organizado aula por aula.',
     cargos: [
-      ['🎓', 'Aparecida de Goiânia/GO · Instituto Verbena/UFG', [['Profissional da Educação I (PE-I) · Pedagogia', 1, 'pe1-pedagogia-aparecida-de-goiania-go']]],
+      ['🎓', 'Aparecida de Goiânia/GO · Instituto Verbena/UFG', [['Profissional da Educação I (PE-I) · Pedagogia', 1, 'pe1-pedagogia-aparecida-de-goiania-go'], ['Auxiliar de Secretaria', 1, 'auxiliar-secretaria-aparecida-de-goiania-go']]],
       ['📚', 'Próximos cursos', [['Professor de Anos Iniciais', 0], ['Professor de Educação Infantil', 0], ['Coordenador e Orientador Pedagógico', 0]]]
     ], estilo: 'no estilo da banca do concurso', autor: 'Aprovado na Polícia Penal e na Polícia Civil',
     unidade: 'Aula',
@@ -83,6 +83,13 @@ const MARCA = {
       provas: [['Língua Portuguesa', 10, '3'], ['Raciocínio Lógico-Matemático', 5, '1'], ['Realidade de Goiás e de Aparecida de Goiânia', 5, '1'], ['Conhecimentos Específicos', 30, '2']],
       nota: '50 questões de 4 alternativas (100 pontos) · mínimo de 50 pontos na objetiva · redação dissertativo-argumentativa de 100 pontos (mínimo de 50) · nota final: 45% objetiva, 45% redação e 10% títulos',
       especificos: ['Constituição Federal de 1988: princípios, fins e garantias do direito à educação', 'LDB (Lei nº 9.394/1996): Títulos IV e V', 'Estatuto da Criança e do Adolescente (Lei nº 8.069/1990)', 'Plano Nacional de Educação (Lei nº 15.388/2026)', 'BNCC: etapas, competências e ensino nas áreas do conhecimento', 'Sociedade, cultura e educação; aprendizagem, desenvolvimento e tendências pedagógicas', 'Currículo, planejamento educacional e Projeto Político-Pedagógico', 'Educação inclusiva, LBI e relações étnico-raciais e indígenas', 'Alfabetização, letramento e avaliação da aprendizagem', 'Prática pedagógica e formação docente', 'Tecnologias educacionais e recursos didáticos', 'Lei Orgânica de Aparecida de Goiânia: Educação e Servidores Públicos'],
+      acesso: 'até 31/01/2027, dia da prova'
+    }, {
+      slug: 'auxiliar-secretaria-aparecida-de-goiania-go', ic: '🗂️', cargo: 'Auxiliar de Secretaria', orgao: 'Prefeitura de Aparecida de Goiânia/GO', banca: 'Instituto Verbena/UFG', prova: '31/01/2027', salario: 'R$ 2.825,11', selo: 'Inscrições prorrogadas até 15/12/2026', cor: 'a1', titulo: 'Auxiliar de Secretaria · Prefeitura de Aparecida de Goiânia/GO', sub: 'Concurso Público da Educação · Edital nº 01/2026 · Instituto Verbena/UFG',
+      dados: [['Vagas', '121 imediatas + cadastro reserva'], ['Salário', 'R$ 2.825,11'], ['Jornada', '30h semanais'], ['Inscrições', '09/11 a 15/12/2026 (prorrogadas)'], ['Prova objetiva', '31/01/2027 (manhã)'], ['Etapas', 'Prova objetiva'], ['Escolaridade', 'Nível médio + curso de informática básica']],
+      provas: [['Língua Portuguesa', 10, '4'], ['Raciocínio Lógico-Matemático', 3, '2'], ['Realidade de Goiás e de Aparecida de Goiânia', 2, '2'], ['Conhecimentos Específicos', 25, '2']],
+      nota: '40 questões de 4 alternativas (100 pontos) · mínimo de 50 pontos na objetiva',
+      especificos: ['Ética no serviço público', 'Constituição Federal de 1988', 'LDB (Lei nº 9.394/1996)', 'ECA: direito à educação', 'Atendimento em escolas', 'Comunicação e relações interpessoais', 'Rotinas de secretaria escolar', 'Protocolo e arquivologia', 'Documentos escolares', 'Lei de Acesso à Informação (Lei nº 12.527/2011)', 'Lei Geral de Proteção de Dados (Lei nº 13.709/2018)', 'Redação oficial', 'Informática na rotina administrativa'],
       acesso: 'até 31/01/2027, dia da prova'
     }] },
   enfermagem: { turma: 'Turma Área de Enfermagem', kicker: 'TURMA ÁREA DE ENFERMAGEM', publico: 'Preparação para concursos e seletivos da área de enfermagem: Técnico de Enfermagem, Auxiliar de Enfermagem, Enfermeiro e especialidades.',
