@@ -25,7 +25,7 @@ function toast(t) { const e = document.createElement('div'); e.className = 'toas
 async function copiar(t) { try { await navigator.clipboard.writeText(t); toast('Copiado!') } catch { prompt('Copie:', t) } }
 
 // ---------- PLATAFORMA: a mesma base atende a Turma Carreiras Policiais e a Turma Prefeituras ----------
-const PLAT = ['prefeituras', 'fiscal', 'enfermagem', 'medicina'].includes(window.PLAT) ? window.PLAT : 'policial';
+const PLAT = ['prefeituras', 'fiscal', 'enfermagem', 'medicina', 'administrativa'].includes(window.PLAT) ? window.PLAT : 'policial';
 const MARCA = {
   policial: { turma: 'Turma Carreiras Policiais', kicker: 'TURMA CARREIRAS POLICIAIS', publico: 'Preparação para carreiras policiais: Polícia Civil, Polícia Penal, PRF e outras que vamos acrescentando.', estilo: 'no estilo das bancas de concursos policiais', autor: 'Aprovado na Polícia Penal e na Polícia Civil' },
   prefeituras: { turma: 'Turma Concursos Públicos', kicker: 'TURMA CONCURSOS PÚBLICOS', publico: 'Preparação para concursos públicos nas áreas de saúde, educação, administração e cargos operacionais.',
@@ -47,6 +47,28 @@ const MARCA = {
       provas: [['Língua Portuguesa', 5, '1,0'], ['Raciocínio Lógico e Matemático', 5, '1,0'], ['Conhecimentos Gerais e Legislação Municipal', 5, '1,0'], ['Noções de Informática', 5, '1,0'], ['Conhecimentos Específicos', 20, '1,5']],
       nota: '40 questões de 4 alternativas · mínimo de 25 dos 50 pontos',
       especificos: ['Constituição Federal, arts. 70 a 75', 'Sistema de controle interno', 'Lei Municipal nº 1.938/2026 (CGMG)', 'Lei nº 4.320/1964', 'Lei Complementar nº 101/2000 (LRF)', 'Contabilidade aplicada ao setor público (NBC TSP e MCASP)', 'PPA, LDO e LOA', 'Licitações e contratos (Lei nº 14.133/2021)', 'Lei nº 8.429/1992, com as alterações da Lei nº 14.230/2021', 'Lei nº 12.846/2013', 'Lei nº 12.527/2011', 'Auditoria governamental: planejamento, execução, papéis de trabalho, evidências e relatório', 'Gestão de riscos e controles internos', 'Tomada de contas especial', 'Normas e atuação do TCE-MT']
+    }] },
+  administrativa: { turma: 'Turma Área Administrativa', kicker: 'TURMA ÁREA ADMINISTRATIVA', publico: 'Preparação para concursos da área administrativa: Técnico, Assistente, Agente e Analista Administrativo, um curso por edital, organizado aula por aula.',
+    cargos: [
+      ['🏛️', 'IPAM Porto Velho/RO · IBADE', [['Técnico Autárquico · Administrativa', 1, 'ipam-tecnico-administrativa'], ['Analista Autárquico · Administrativo', 1, 'ipam-analista-administrativo']]],
+      ['📋', 'Próximos cursos', [['Assistente e Agente Administrativo', 0], ['Analista Administrativo', 0]]]
+    ], estilo: 'no estilo da banca do concurso', autor: 'Aprovado na Polícia Penal e na Polícia Civil',
+    unidade: 'Aula',
+    curso: { preco: 'Consulte no WhatsApp', acesso: 'até o dia da prova' },
+    destaques: [{
+      slug: 'ipam-tecnico-administrativa', ic: '🏛️', cargo: 'Técnico Autárquico · Administrativa', orgao: 'IPAM · Porto Velho/RO', banca: 'IBADE', prova: '21/02/2027', salario: 'R$ 3.000,00', selo: 'Inscrições até 16/12/2026', cor: 'a0', titulo: 'Técnico Autárquico · Administrativa · IPAM Porto Velho/RO', sub: 'Concurso Público nº 001/2026 · IPAM · Instituto Brasileiro de Apoio e Desenvolvimento Executivo (IBADE)',
+      dados: [['Vagas', '10 + 20 cadastro reserva'], ['Salário', 'R$ 3.000,00'], ['Jornada', '40h semanais'], ['Inscrições', '03/11 a 16/12/2026'], ['Prova objetiva', '21/02/2027 (tarde)'], ['Etapas', 'Prova objetiva'], ['Escolaridade', 'Nível médio']],
+      provas: [['Língua Portuguesa', 10, '1'], ['Raciocínio Lógico e Matemático', 5, '1'], ['Informática Básica', 5, '1'], ['Noções de Administração Pública, Atendimento e Ética', 5, '1'], ['Noções de Legislação Institucional, Previdenciária e de Assistência à Saúde', 5, '1'], ['Conhecimentos Específicos', 50, '2']],
+      nota: '80 questões de 5 alternativas (130 pontos) · elimina com menos de 50% dos pontos ou nota zero em qualquer disciplina',
+      especificos: ['Rotinas administrativas e atendimento em entidade previdenciária e de assistência à saúde', 'Atendimento presencial e remoto, comunicação e situações de conflito', 'Cadastro, conferência e validação de dados e documentos', 'Protocolo, autuação, instrução, tramitação e arquivamento de processos físicos e eletrônicos', 'Gestão documental: temporalidade, classificação, preservação, sigilo e acesso', 'Redação oficial: comunicações, declarações, certidões, despachos e relatórios', 'Agendas, reuniões e rotinas de setor', 'Materiais, patrimônio, almoxarifado e inventário', 'Compras e contratos administrativos', 'Previdência do servidor: filiação, dependentes, benefícios, revisão e recursos', 'Certidão de Tempo de Contribuição e compensação previdenciária (Lei nº 9.796/1999)', 'Assistência à Saúde do IPAM: usuários, dependentes, custeio e utilização', 'Proteção de dados pessoais, segurança da informação e sigilo funcional'],
+      acesso: 'até 21/02/2027, dia da prova'
+    }, {
+      slug: 'ipam-analista-administrativo', ic: '📊', cargo: 'Analista Autárquico · Administrativo', orgao: 'IPAM · Porto Velho/RO', banca: 'IBADE', prova: '28/02/2027', salario: 'R$ 5.000,00', selo: 'Inscrições até 16/12/2026', cor: 'a1', titulo: 'Analista Autárquico · Administrativo · IPAM Porto Velho/RO', sub: 'Concurso Público nº 001/2026 · IPAM · Instituto Brasileiro de Apoio e Desenvolvimento Executivo (IBADE)',
+      dados: [['Vagas', '2 + 4 cadastro reserva'], ['Salário', 'R$ 5.000,00'], ['Jornada', '40h semanais'], ['Inscrições', '03/11 a 16/12/2026'], ['Provas', '28/02/2027: objetiva (manhã) e discursiva (tarde)'], ['Etapas', 'Objetiva + discursiva + títulos'], ['Escolaridade', 'Superior em qualquer área']],
+      provas: [['Língua Portuguesa', 10, '1'], ['Raciocínio Lógico e Matemático', 5, '1'], ['Informática Básica', 5, '1'], ['Administração Pública, Governança e Ética', 5, '1'], ['Noções de Direito Administrativo, Constitucional e Previdenciário', 5, '1'], ['Conhecimentos Específicos', 50, '2']],
+      nota: '80 questões de 5 alternativas (130 pontos) · elimina com menos de 50% dos pontos ou nota zero em qualquer disciplina · discursiva: 2 questões de 50 pontos (mínimo de 50) · títulos até 10 pontos',
+      especificos: ['RPPS: princípios, organização, filiação, segurados, dependentes e custeio', 'Aposentadorias e pensões após a EC nº 103/2019: regras permanentes e de transição', 'Tempo de contribuição, averbação, contagem recíproca e CTC', 'Compensação previdenciária (Lei nº 9.796/1999)', 'Cadastro previdenciário e prova de vida', 'Concessão, manutenção, revisão, suspensão, cessação e recurso de benefícios', 'Cálculo de proventos, médias contributivas, reajustes e pensões', 'Prescrição, decadência e revisão de atos concessórios', 'Gestão e governança do RPPS, equilíbrio financeiro e atuarial', 'Parcelamento de débitos previdenciários (EC nº 136/2025)', 'Leis nº 9.717/1998 e nº 10.887/2004 e Portaria MTP nº 1.467/2022', 'LC Municipal nº 404/2010 (RPPS/IPAM)', 'Processo administrativo, proteção de dados e sigilo'],
+      acesso: 'até 28/02/2027, dia da prova'
     }] },
   enfermagem: { turma: 'Turma Área de Enfermagem', kicker: 'TURMA ÁREA DE ENFERMAGEM', publico: 'Preparação para concursos e seletivos da área de enfermagem: Técnico de Enfermagem, Auxiliar de Enfermagem, Enfermeiro e especialidades.',
     cargos: [
@@ -88,6 +110,14 @@ const MARCA = {
     }] }
 }[PLAT];
 const CURSO = MARCA.curso || null;
+// Plataformas organizadas por aula (ex.: Área Administrativa): troca "Semana" por "Aula" só no texto exibido
+if (MARCA.unidade) {
+  const TROCA = [[/Simulados? semana(l|is)/g, 'Simulado'], [/\bSEMANAS?\b/g, m => m.length > 6 ? 'AULAS' : 'AULA'], [/\bSemanas\b/g, 'Aulas'], [/\bSemana\b/g, 'Aula'], [/\bsemanas\b/g, 'aulas'], [/\bsemana\b/g, 'aula'], [/\bsemanal\b/g, 'da aula'], [/por aula, com simulado no fim/g, 'aula por aula']];
+  const troca = n => { let t = n.nodeValue; if (!/semana/i.test(t)) return; TROCA.forEach(([r, v]) => t = t.replace(r, v)); n.nodeValue = t };
+  const varre = el => { if (el.nodeType === 3) return troca(el); const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT); let n; while ((n = w.nextNode())) troca(n) };
+  new MutationObserver(ms => ms.forEach(m => m.type === 'characterData' ? troca(m.target) : m.addedNodes.forEach(varre))).observe(document.documentElement, { childList: true, subtree: true, characterData: true });
+  document.addEventListener('DOMContentLoaded', () => varre(document.body));
+}
 const PRECO = 'R$ ' + (MARCA.preco || '49,90');
 const NA_ASSIN = CURSO ? 'No curso completo' : 'Na assinatura';
 
@@ -125,9 +155,13 @@ const Demo = {
   comoFunciona() {
     const passos = [
       CURSO ? ['Compre o curso e entre', 'Pagamento único no Pix, sem mensalidade. Você cria sua conta e o acesso ao curso é liberado no mesmo dia, até a data definida para o seu curso, no celular e no computador.'] : ['Assine e entre', `${PRECO} por mês no Pix. Você cria sua conta e o acesso é liberado no mesmo dia, no celular e no computador.`],
+      ...(MARCA.unidade ? [
+      ['O curso inteiro liberado, aula por aula', 'Todas as aulas ficam abertas desde o primeiro dia, na ordem do conteúdo programático do edital. Você vai da Aula 1 em diante, no seu ritmo.'],
+      ['Estude cada aula em 3 passos', 'Leia a Aula Completa (com o mapa mental), resolva as questões comentadas e revise com os flashcards.']] : [
       ['Monte seu cronograma', 'Diga quais dias e quantas horas você tem. A plataforma encaixa as etapas na sua rotina e mostra o que estudar hoje.'],
       ['Uma semana nova por vez', 'Toda semana chega um pacote: 5 etapas de cerca de 4h, com 2 disciplinas cada, e um simulado para fechar.'],
       ['Estude cada etapa em 3 passos', 'Revise os flashcards do dia anterior, leia a Aula Completa e resolva as questões comentadas.'],
+      ]),
       ['Acompanhe sua evolução', 'Marque o que concluiu, refaça o que errou no Caderno de erros e veja quanto do edital já estudou.']
     ];
     const cont = [
@@ -642,7 +676,7 @@ const Aluno = {
   render() {
     const { semanas } = this.d;
     const abertas = semanas.filter(s => s.aberta);
-    this.atual = abertas[abertas.length - 1] || null;
+    this.atual = (MARCA.unidade ? abertas.find(s => !s.concluida) || abertas[abertas.length - 1] : abertas[abertas.length - 1]) || null;
     $('nav').classList.remove('hidden');
     $('nav').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.nav === this.aba));
     const titulos = { inicio: 'Sua semana de estudos', materiais: 'Seus materiais', edital: 'Meu edital', conta: 'Minha conta', leis: 'Legislação' };
@@ -670,6 +704,11 @@ const Aluno = {
   },
   // semana organizada em dias, com 2 disciplinas por dia
   dias(s) {
+    if (MARCA.unidade) { // plataforma por aula: lista única, aula completa com o mapa ao lado, depois flashcards e questões
+      const its = s.itens.slice().sort((a, b) => ORDEM_CAT.indexOf(a.categoria) - ORDEM_CAT.indexOf(b.categoria) || a.ordem - b.ordem);
+      const mapas = its.filter(i => i.categoria === 'mapa'), pr = its.filter(i => i.categoria !== 'mapa'); let k = 0;
+      return pr.map(i => this.item(i, i.categoria === 'aula' ? mapas[k++] : null)).join('') + mapas.slice(k).map(m => this.item(m)).join('');
+    }
     const temDia = s.itens.some(i => i.dia) || !!s.plano;
     if (!temDia) return s.itens.map(i => this.item(i)).join('');
     const fe = this.d.feitos, html = [], passos = [];
@@ -756,7 +795,7 @@ const Aluno = {
   },
   hrs(h) { return (h % 1 ? String(h).replace('.', ',') : h) + 'h' },
   cardCrono() {
-    const cr = this.d.crono; if (cr === undefined) return '';
+    const cr = this.d.crono; if (cr === undefined || MARCA.unidade) return '';
     if (this.editCrono || !cr) {
       const dr = this.cdraft || (this.cdraft = { dias: new Set(cr ? cr.dias : [1, 2, 3, 4, 5]), horas: cr ? cr.horas : 4 });
       if (!this.editCrono) return `<div class="card crono"><div class="cr-h"><span class="cr-ic">📅</span><div style="flex:1"><b>Monte seu cronograma</b><small>Diga em quais dias e quantas horas você consegue estudar. A plataforma organiza a trilha na sua rotina.</small></div></div><button class="btn" style="margin-top:12px" data-crono="editar">Montar meu cronograma</button></div>`;
@@ -1171,7 +1210,7 @@ const Painel = {
     const { peds, alunos } = this.dados, nome = u => { const a = alunos.find(x => x.user_id === u); return a ? (a.nome || a.email || 'Aluno') + (a.email && a.nome ? ' · ' + a.email : '') : 'Aluno' };
     const zap = u => (alunos.find(x => x.user_id === u)?.whatsapp || '').replace(/\D/g, '');
     $('pBody').innerHTML = `<div class="wd" style="margin:0 4px 10px">Editais enviados pelos alunos. Baixe o PDF, monte a trilha comigo e atualize o status: o aluno vê na aba Edital.</div>` + (peds.map(p => { const z = zap(p.user_id); return `<div class="card al"><div class="nm">${esc(p.concurso)}</div><div class="em">${esc(p.cargo)} · ${esc(nome(p.user_id))}${z ? ` · <a href="https://wa.me/${z.length <= 11 ? '55' + z : z}" target="_blank" rel="noopener">WhatsApp</a>` : ''}</div>
-      <div class="wd">${p.plataforma === 'prefeituras' ? 'Concursos Públicos' : p.plataforma === 'fiscal' ? 'Área Fiscal e Controle' : p.plataforma === 'enfermagem' ? 'Área de Enfermagem' : p.plataforma === 'medicina' ? 'Área Médica' : 'Carreiras Policiais'} · ${new Date(p.criado_em).toLocaleDateString('pt-BR')}${p.data_prova ? ' · prova ' + dataLocal(p.data_prova).toLocaleDateString('pt-BR') : ''}</div>
+      <div class="wd">${p.plataforma === 'prefeituras' ? 'Concursos Públicos' : p.plataforma === 'fiscal' ? 'Área Fiscal e Controle' : p.plataforma === 'administrativa' ? 'Área Administrativa' : p.plataforma === 'enfermagem' ? 'Área de Enfermagem' : p.plataforma === 'medicina' ? 'Área Médica' : 'Carreiras Policiais'} · ${new Date(p.criado_em).toLocaleDateString('pt-BR')}${p.data_prova ? ' · prova ' + dataLocal(p.data_prova).toLocaleDateString('pt-BR') : ''}</div>
       ${p.obs ? `<div class="pres">${esc(p.obs)}</div>` : ''}
       <div class="row">${p.arquivo ? `<button class="dl gold" data-edpdf="${esc(p.arquivo)}">Abrir PDF</button>` : ''}${p.link ? `<a class="dl" href="${esc(p.link)}" target="_blank" rel="noopener">Abrir link ↗</a>` : ''}</div>
       <div class="pf"><label>Status</label><select data-edst="${p.id}">${PED_ORD.map(k => `<option value="${k}" ${k === p.status ? 'selected' : ''}>${PED_ST[k][1]}</option>`).join('')}</select>
