@@ -328,7 +328,8 @@ const Demo = {
         <small class="dq-n">${esc(d.nota)}</small>
         <details class="dq-d"><summary>Ver os conhecimentos específicos do edital</summary><ul>${d.especificos.map(x => `<li>${esc(x)}</li>`).join('')}</ul></details></div>
       <div class="sec">Amostra grátis do material</div>
-      ${d.amostra ? `<div class="dq"><b style="color:var(--navy)">Veja o material por dentro, sem cadastro</b><p class="wd" style="margin:4px 0 10px">Páginas reais da teoria esquematizada e das questões comentadas deste curso, do jeito que o aluno recebe.</p><a class="btn" style="width:100%;display:block;text-align:center;text-decoration:none" href="${esc(d.amostra)}" target="_blank" rel="noopener">👀 Abrir a amostra grátis (PDF)</a></div>`
+      ${t && (t.itens || []).length ? `<div class="dq"><b style="color:var(--navy)">Teste o curso agora, sem cadastro</b><p class="wd" style="margin:4px 0 10px">Aula completa, mapa mental, questões comentadas e flashcards, do jeito que o aluno usa na plataforma.</p><button class="btn" style="width:100%" data-cargo="${esc(d.trilha || d.slug)}" data-cn="${esc(d.cargo + ' · ' + d.orgao)}">👀 Abrir a amostra grátis</button>${d.amostra ? `<a class="btn sec2" style="width:100%;display:block;text-align:center;text-decoration:none;margin-top:8px" href="${esc(d.amostra)}" target="_blank" rel="noopener">📄 Ver também a amostra em PDF</a>` : ''}</div>`
+        : d.amostra ? `<div class="dq"><b style="color:var(--navy)">Veja o material por dentro, sem cadastro</b><p class="wd" style="margin:4px 0 10px">Páginas reais da teoria esquematizada e das questões comentadas deste curso, do jeito que o aluno recebe.</p><a class="btn" style="width:100%;display:block;text-align:center;text-decoration:none" href="${esc(d.amostra)}" target="_blank" rel="noopener">👀 Abrir a amostra grátis (PDF)</a></div>`
         : t ? `<div class="dq"><b style="color:var(--navy)">Teste a Etapa 1 do curso, sem cadastro</b><p class="wd" style="margin:4px 0 10px">Aula completa e questões comentadas, do jeito que o aluno usa.</p><button class="btn" style="width:100%" data-cargo="${esc(d.trilha || d.slug)}" data-cn="${esc(d.cargo + ' · ' + d.orgao)}">👀 Abrir a amostra grátis</button></div>`
         : `<div class="dq-s" style="margin-top:0">📚 A amostra grátis deste curso está em preparação. A primeira aula entra aqui em breve.</div>`}
       <div class="sec">Garanta o seu curso</div>
@@ -451,18 +452,18 @@ const Demo = {
       : i.categoria === 'mapa' ? `<div class="tc m" style="--dc:${corDisc(i.disciplina)}"><div class="tc-k">🧠 MAPA MENTAL · ${esc(i.disciplina)}</div><b>${esc(titAula(i))}</b><small>O resumo visual da aula, para revisar rápido. Também vem no fim da aula e no PDF.</small><button class="btn" data-aula="${i.id}" data-t="${esc(i.titulo)}" data-n="${esc(nomeArq(i))}">Ver o mapa ›</button></div>`
       : i.categoria === 'flashcards' ? `<div class="tc f" style="--dc:${corDisc(i.disciplina)}"><div class="tc-k">🃏 ${MARCA.assin ? '' : i.nf || ''} FLASHCARDS</div><b>${esc(titAula(i))}</b><small>Pergunta na frente, resposta no verso. Marque Sabia ou Revisar: os difíceis voltam antes.</small><button class="btn" data-jogo="flashcards" data-sem="${i.semana_id}" data-mat="${i.id}">Praticar agora ›</button></div>`
       : Aluno.item.call(this.ctx, i)).join('');
-    const etapas = [1, 2, 3, 4, 5, 6].filter(d => pl[d] || d === 6).map(d => `<div class="tl ${d === 1 ? 'livre' : ''}"><div class="tl-n">${d === 6 ? '🏆' : d}</div><div class="tl-t"><b>${d === 6 ? 'Simulado da semana' : 'Etapa ' + d}</b><span>${d === 6 ? 'Questões das disciplinas da semana, com tempo de prova' : (pl[d] || []).map(esc).join(' + ')}</span></div>${d === 1 ? '<em>Grátis</em>' : '<i>🔒</i>'}</div>`).join('');
+    const etapas = !Object.keys(pl).length ? '' : [1, 2, 3, 4, 5, 6].filter(d => pl[d] || d === 6).map(d => `<div class="tl ${d === 1 ? 'livre' : ''}"><div class="tl-n">${d === 6 ? '🏆' : d}</div><div class="tl-t"><b>${d === 6 ? 'Simulado da semana' : 'Etapa ' + d}</b><span>${d === 6 ? 'Questões das disciplinas da semana, com tempo de prova' : (pl[d] || []).map(esc).join(' + ')}</span></div>${d === 1 ? '<em>Grátis</em>' : '<i>🔒</i>'}</div>`).join('');
     const wa = `https://wa.me/5565996818656?text=${encodeURIComponent(`Oi Haroldo! Vi a amostra de ${nome} na ${MARCA.turma} e quero ${CURSO ? 'comprar o curso' : 'assinar'}.`)}`;
     c.innerHTML = `<div class="demo cargo2">
       <div class="chero a${A.k}"><button class="ce-volta" id="ceVolta">‹ Voltar</button>
         <div class="chero-t"><span class="chero-ic">${A.ic}</span><div><small>${esc(A.area)} · amostra grátis</small><h2>${esc(nome)}</h2></div></div>
         ${nums.length ? `<div class="cnum">${nums.map(([n, l]) => `<div><b>${n}</b><span>${l}</span></div>`).join('')}</div>` : ''}
         ${aula1 ? `<button class="btn chero-b" id="ceAula">▶ Abrir a aula grátis</button>` : ''}<button class="chero-l" id="ceComo">${CURSO ? 'Como funciona o curso' : 'Como funciona a Turma'} ›</button></div>
-      <div class="sec">Teste agora · Etapa 1</div>
+      <div class="sec">${MARCA.unidade ? 'Teste agora, sem cadastro' : 'Teste agora · Etapa 1'}</div>
       <div class="tcs">${its.length ? cards : '<div class="card wd">Amostra em preparação.</div>'}</div>
       <div class="wd" style="margin:2px 4px 0">Nesta amostra, suas respostas não ficam salvas.</div>
-      <div class="sec">Sua Semana 1${t.titulo ? ' · ' + esc(t.titulo) : ''}</div>
-      <div class="tls">${etapas}</div>
+      ${etapas ? `<div class="sec">Sua Semana 1${t.titulo ? ' · ' + esc(t.titulo) : ''}</div>
+      <div class="tls">${etapas}</div>` : ''}
       ${this.comoFunciona()}
       <button class="btn sec2 ce-volta2" id="ceVolta2">‹ Voltar para todas as carreiras</button>
       ${this.cta(true)}</div>
@@ -1467,7 +1468,7 @@ const Aula = {
       <article class="aula">${html}<p class="uso">${usuario ? `Material de uso exclusivo de ${marca}.` : `Amostra grátis da ${MARCA.turma}.`} Proibida a reprodução ou o compartilhamento.</p></article><div id="aFim"></div>${Demo.cta()}</div></div>`;
     $('jCorpo').scrollTop = 0;
     this.leitor(id);
-    $('jCorpo').querySelectorAll('figure.esq').forEach(f => f.onclick = () => f.classList.toggle('zoom'));
+    $('jCorpo').querySelectorAll('figure.esq, figure.des').forEach(f => f.onclick = () => f.classList.toggle('zoom'));
     $('aPdf').onclick = () => {
       // o navegador usa o título da página como nome do PDF salvo
       const t0 = document.title; document.title = arquivo || titulo || t0;
@@ -1591,7 +1592,7 @@ async function esquemaQ(q, alvo) {
     if (s.startsWith('gz:')) { const bin = Uint8Array.from(atob(s.slice(3)), c => c.charCodeAt(0)); s = await new Response(new Blob([bin]).stream().pipeThrough(new DecompressionStream('gzip'))).text() }
     if (s.startsWith('<!--rich-->')) {  // comentário completo em formato de mini aula (tabelas, caixas, desenhos)
       alvo.innerHTML = `<div class="aula qrich">${s.replace(/<p>[^<]*(?:Instagram @haroldo|@haroldoconcurseiro)[^<]*<\/p>/g, '').replace(/\s*HAROLDO CONCURS\w* · Instagram @\w+ · WhatsApp \(65\) 99681-8656/g, '')}</div>`;
-      alvo.querySelectorAll('figure.esq').forEach(f => f.onclick = () => f.classList.toggle('zoom'));
+      alvo.querySelectorAll('figure.esq, figure.des').forEach(f => f.onclick = () => f.classList.toggle('zoom'));
       return;
     }
     if (!s.trim().startsWith('<svg')) return;
