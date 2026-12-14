@@ -77,6 +77,8 @@ const MARCA = {
     ], estilo: 'no estilo da banca do concurso', autor: 'Aprovado na Polícia Penal e na Polícia Civil',
     unidade: 'Aula',
     curso: { preco: 'Consulte no WhatsApp', acesso: 'até o dia da prova' },
+    concursos: [{ id: 'aparecida-de-goiania-2026', ic: '🏫', nome: 'Aparecida de Goiânia/GO', titulo: 'Concurso da Educação · Edital nº 01/2026', banca: 'Instituto Verbena/UFG', prova: '31/01/2027', selo: 'Inscrições até 15/12/2026', cor: 'a0',
+      cargos: ['pe1-pedagogia-aparecida-de-goiania-go', 'pe1-educacao-fisica-aparecida-de-goiania-go', 'pe1-historia-aparecida-de-goiania-go', 'pe1-artes-aparecida-de-goiania-go', 'agente-educativo-aparecida-de-goiania-go', 'auxiliar-secretaria-aparecida-de-goiania-go'] }],
     destaques: [{
       slug: 'pe1-pedagogia-aparecida-de-goiania-go', ic: '🎓', cargo: 'Profissional da Educação I (PE-I) · Pedagogia', orgao: 'Prefeitura de Aparecida de Goiânia/GO', banca: 'Instituto Verbena/UFG', prova: '31/01/2027', salario: 'R$ 4.508,28', selo: 'Inscrições prorrogadas até 15/12/2026', cor: 'a0', titulo: 'PE-I Pedagogia · Prefeitura de Aparecida de Goiânia/GO', sub: 'Concurso Público da Educação · Edital nº 01/2026 · Instituto Verbena/UFG',
       dados: [['Vagas', '1.056 imediatas + cadastro reserva'], ['Salário', 'R$ 4.508,28'], ['Jornada', '30h semanais'], ['Inscrições', '09/11 a 15/12/2026 (prorrogadas)'], ['Prova objetiva e redação', '31/01/2027 (tarde)'], ['Etapas', 'Objetiva + redação + títulos']],
@@ -165,7 +167,7 @@ let trocaAtiva = false;
 function ativaTroca() {
   if (trocaAtiva) return; trocaAtiva = true;
   const TROCA = [[/Simulados? semana(l|is)/g, 'Simulado'], [/\bSEMANAS?\b/g, m => m.length > 6 ? 'AULAS' : 'AULA'], [/\bSemanas\b/g, 'Aulas'], [/\bSemana\b/g, 'Aula'], [/\bsemanas\b/g, 'aulas'], [/\bsemana\b/g, 'aula'], [/\bsemanal\b/g, 'da aula'], [/por aula, com simulado no fim/g, 'aula por aula']];
-  const troca = n => { let t = n.nodeValue; if (!/semana/i.test(t)) return; TROCA.forEach(([r, v]) => t = t.replace(r, v)); n.nodeValue = t };
+  const troca = n => { let t = n.nodeValue; if (!/semana/i.test(t)) return; TROCA.forEach(([r, v]) => t = t.replace(r, v)); if (t !== n.nodeValue) n.nodeValue = t };
   const varre = el => { if (el.nodeType === 3) return troca(el); const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT); let n; while ((n = w.nextNode())) troca(n) };
   new MutationObserver(ms => ms.forEach(m => m.type === 'characterData' ? troca(m.target) : m.addedNodes.forEach(varre))).observe(document.documentElement, { childList: true, subtree: true, characterData: true });
   if (document.body) varre(document.body); else document.addEventListener('DOMContentLoaded', () => varre(document.body));
@@ -198,7 +200,7 @@ const Demo = {
       this.itens = data || [];
       if (MARCA.cargos) { const r = await sb.rpc('amostra_trilhas', { plat: PLAT }); this.trilhas = r.data || [] }
     }
-    if ((CURSO || MARCA.assin) && !this._q) { this._q = 1; const sp = new URLSearchParams(location.search), q = sp.get('curso'); if (q && (MARCA.destaques || []).some(d => d.slug === q)) { this.curso = q; this.aba = 'concurso' } if (sp.get('aba') === 'concurso') this.aba = 'concurso' }
+    if ((CURSO || MARCA.assin) && !this._q) { this._q = 1; const sp = new URLSearchParams(location.search), q = sp.get('curso'); if (q && (MARCA.destaques || []).some(d => d.slug === q)) { this.curso = q; this.aba = 'concurso'; const k = this.concDe(q); if (k) this.conc = k.id } const qc = sp.get('concurso'); if (qc && (MARCA.concursos || []).some(k => k.id === qc)) this.conc = qc; if (sp.get('aba') === 'concurso') this.aba = 'concurso' }
     if (this.ativo) this.cargo ? this.renderCargo() : this.render();
   },
   areaDe(sl, nome) { let r = null; (MARCA.cargos || []).forEach(([ic, area, cs], k) => cs.forEach(c => { if (c[2] === sl && (!r || c[0] === nome)) r = { ic, area: c[3] || area, k, st: c[1] } })); return r || { ic: '📚', area: '', k: 0, st: 1 } },
@@ -241,7 +243,7 @@ const Demo = {
       <small class="dq-n">${esc(d.nota)}</small>
       <details class="dq-d"><summary>Ver os conhecimentos específicos do edital</summary><ul>${d.especificos.map(x => `<li>${esc(x)}</li>`).join('')}</ul></details>
       <div class="dq-p"><div><small>Investimento</small><b>${esc(d.preco || CURSO?.preco || '')}</b><small>Pagamento único · acesso ${esc(d.acesso || CURSO?.acesso || '')}</small></div></div>
-      <div class="dq-b">${d.amostra ? `<a class="btn" href="${esc(d.amostra)}" target="_blank" rel="noopener">👀 Ver amostra grátis (PDF)</a>` : (this.trilhas || []).some(t => t.slug === d.slug) ? `<button class="btn" data-cargo="${esc(d.slug)}" data-cn="${esc(d.titulo)}">👀 Ver amostra grátis</button>` : '<div class="dq-s" style="margin:0">📚 Amostra grátis em preparação: a primeira aula entra aqui em breve.</div>'}
+      <div class="dq-b">${d.amostra ? `<a class="btn" style="text-decoration:none;text-align:center" href="${esc(d.amostra)}" target="_blank" rel="noopener">👀 Ver amostra grátis (PDF)</a>` : (this.trilhas || []).some(t => t.slug === d.slug) ? `<button class="btn" data-cargo="${esc(d.slug)}" data-cn="${esc(d.titulo)}">👀 Ver amostra grátis</button>` : '<div class="dq-s" style="margin:0">📚 Amostra grátis em preparação: a primeira aula entra aqui em breve.</div>'}
         <a class="wa" href="https://wa.me/5565996818656?text=${encodeURIComponent(`Oi Haroldo! Quero comprar o curso ${d.titulo} da ${MARCA.turma}.`)}" target="_blank" rel="noopener">💬 Quero comprar este curso</a>
         <button class="btn sec2" data-assinar>Já comprei: criar minha conta</button></div>
     </div>`).join('')}`;
@@ -256,16 +258,45 @@ const Demo = {
       <div class="cv-chips"><span>📅 Prova ${esc(d.prova)}</span><span>💰 ${esc(d.salario)}</span></div>
       <div class="cv-go">Ver o curso e a amostra grátis ›</div></button>`;
   },
+  concDe(slug) { return (MARCA.concursos || []).find(k => k.cargos.includes(slug)) },
+  criativoConc(k) {
+    const n = k.cargos.filter(sl => (MARCA.destaques || []).some(d => d.slug === sl)).length;
+    return `<button class="cv ${k.cor || 'a0'}" data-conc="${esc(k.id)}">
+      <div class="cv-top"><span class="cv-marca">HAROLDO CONCURSO</span>${k.selo ? `<span class="cv-selo">${esc(k.selo)}</span>` : ''}</div>
+      <div class="cv-ic">${k.ic}</div>
+      <div class="cv-k">${esc(k.titulo)} · ${esc(k.banca)}</div>
+      <div class="cv-cargo">${esc(k.nome)}</div>
+      <div class="cv-chips"><span>📅 Prova ${esc(k.prova)}</span><span>🎓 ${n} ${n === 1 ? 'cargo' : 'cargos'} com curso completo</span></div>
+      <div class="cv-go">Clique aqui e veja os cursos deste concurso ›</div></button>`;
+  },
+  renderConcurso() {
+    const c = $('conteudo'), k = (MARCA.concursos || []).find(x => x.id === this.conc);
+    if (!k) { this.conc = null; return this.render() }
+    const D = k.cargos.map(sl => (MARCA.destaques || []).find(d => d.slug === sl)).filter(Boolean);
+    const link = location.origin + location.pathname + '?concurso=' + encodeURIComponent(k.id) + '#amostra';
+    c.innerHTML = `<div class="demo curso">
+      <button class="ce-volta cvv" id="ccVolta">‹ Todos os concursos</button>
+      <div class="cvbig">${this.criativoConc(k)}</div>
+      <div class="sec">Escolha o seu cargo</div>
+      <div class="wd" style="margin:-4px 4px 10px">Toque no seu cargo para ver o edital, como é a prova e a amostra grátis do material.</div>
+      <div class="cvgrid">${D.map(d => this.criativo(d)).join('')}</div>
+      <div class="dq" style="margin-top:14px"><div class="dq-b" style="margin-top:0"><button class="btn sec2" id="ccLink">🔗 Copiar link deste concurso</button><button class="btn sec2" data-assinar>Já comprei: criar minha conta</button></div></div>
+      ${this.comoFunciona()}</div>`;
+    $('ccVolta').onclick = () => { this.conc = null; history.replaceState(null, '', location.pathname + '#amostra'); this.render(); window.scrollTo(0, 0) };
+    $('ccLink').onclick = () => { navigator.clipboard?.writeText(link).then(() => toast('Link do concurso copiado'), () => toast(link)) };
+    c.querySelectorAll('[data-curso]').forEach(b => b.onclick = () => { this.curso = b.dataset.curso; this.render(); window.scrollTo(0, 0) });
+    this.ligarItens(c);
+  },
   renderVitrine() {
     const c = $('conteudo'), D = MARCA.destaques || [];
     const T = this.trilhas || [], amo = [], breve = [];
     (MARCA.cargos || []).forEach(([ic, area, cs], k) => cs.forEach(([n, st, sl]) => { const t = sl && T.find(x => x.slug === sl); if (t && !D.some(d => d.slug === sl)) amo.push({ t, n, ic, area, k }); else if (!D.some(d => d.slug === sl)) breve.push(n) }));
     const num = t => [t.n_aulas ? t.n_aulas + ' aulas' : '', t.n_questoes ? t.n_questoes + ' questões' : ''].filter(Boolean).join(' · ');
     c.innerHTML = `<div class="demo capa2">
-      <div class="dhero cap"><div class="cta-k">${MARCA.kicker}</div><h2>Escolha o seu curso</h2>
-        <p>Cursos completos para cada concurso, com aula, questões comentadas e simulado. Toque no curso para ver o edital, o dia da prova e a amostra grátis.</p><button class="chero-l" id="cpComo">Entenda como funciona o curso ›</button>
+      <div class="dhero cap"><div class="cta-k">${MARCA.kicker}</div><h2>${(MARCA.concursos || []).length ? 'Escolha o seu concurso' : 'Escolha o seu curso'}</h2>
+        <p>${(MARCA.concursos || []).length ? "Cursos completos para cada cargo, com teoria e questões comentadas. Toque no concurso, escolha o seu cargo e veja o edital, o dia da prova e a amostra grátis." : "Cursos completos para cada concurso, com aula, questões comentadas e simulado. Toque no curso para ver o edital, o dia da prova e a amostra grátis."}</p><button class="chero-l" id="cpComo">Entenda como funciona o curso ›</button>
         <div class="dautor"><div class="avatar">H</div><div><b>Haroldo · Haroldo Concurso</b><small>${MARCA.autor}</small></div></div></div>
-      <div class="cvgrid" ${D.length ? 'id="carrH"' : ''}>${D.map(d => this.criativo(d)).join('')}</div>
+      <div class="cvgrid" ${D.length ? 'id="carrH"' : ''}>${(MARCA.concursos || []).map(k => this.criativoConc(k)).join('')}${D.filter(d => !this.concDe(d.slug)).map(d => this.criativo(d)).join('')}</div>
       ${amo.length ? `<div class="sec">Amostra grátis do material</div><div class="wd" style="margin:-4px 4px 10px">Teste a Etapa 1 de graça, sem cadastro: aula completa e questões comentadas, do jeito que o aluno usa.</div>
       <div class="ccgrid" ${D.length ? '' : 'id="carrH"'}>${amo.map(d => `<button class="cc a${d.k}" data-cargo="${esc(d.t.slug)}" data-cn="${esc(d.n)}"><span class="cc-ic">${d.ic}</span><small>${esc(d.area)}</small><b>${esc(d.n)}</b><span class="cc-n">${num(d.t)}</span><span class="cc-go">Ver amostra grátis ›</span></button>`).join('')}</div>` : ''}
       ${!D.length && MARCA.vazio ? `<div class="dq" style="margin-top:14px"><div class="dq-h"><span>📣</span><div><b>${esc(MARCA.vazio.t)}</b><small>${esc(MARCA.publico)}</small></div></div>
@@ -277,7 +308,7 @@ const Demo = {
       ${this.cta(true)}</div>`;
     $('cpComo').onclick = () => $('comoF')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     c.querySelectorAll('[data-curso]').forEach(b => b.onclick = () => { this.curso = b.dataset.curso; this.render(); window.scrollTo(0, 0) });
-
+    c.querySelectorAll('[data-conc]').forEach(b => b.onclick = () => { this.conc = b.dataset.conc; this.render(); window.scrollTo(0, 0) });
     this.ligarItens(c);
   },
   renderCurso() {
@@ -287,7 +318,7 @@ const Demo = {
     const wa = `https://wa.me/5565996818656?text=${encodeURIComponent(`Oi Haroldo! Quero comprar o curso ${d.cargo} · ${d.orgao} da ${MARCA.turma}.`)}`;
     const link = location.origin + location.pathname + '?curso=' + encodeURIComponent(d.slug) + '#amostra';
     c.innerHTML = `<div class="demo curso">
-      <button class="ce-volta cvv" id="cuVolta">‹ ${MARCA.assin ? 'Voltar' : 'Todos os cursos'}</button>
+      <button class="ce-volta cvv" id="cuVolta">‹ ${MARCA.assin ? 'Voltar' : this.concDe(d.slug) ? 'Cargos de ' + esc(this.concDe(d.slug).nome) : 'Todos os cursos'}</button>
       <div class="cvbig">${this.criativo(d)}</div>
       <div class="sec">Sobre o concurso</div>
       <div class="dq"><div class="dq-h"><span>${d.ic}</span><div><b>${esc(d.titulo)}</b><small>${esc(d.sub)}</small></div></div>
@@ -297,7 +328,7 @@ const Demo = {
         <small class="dq-n">${esc(d.nota)}</small>
         <details class="dq-d"><summary>Ver os conhecimentos específicos do edital</summary><ul>${d.especificos.map(x => `<li>${esc(x)}</li>`).join('')}</ul></details></div>
       <div class="sec">Amostra grátis do material</div>
-      ${d.amostra ? `<div class="dq"><b style="color:var(--navy)">Veja o material por dentro, sem cadastro</b><p class="wd" style="margin:4px 0 10px">Páginas reais da teoria esquematizada e das questões comentadas deste curso, do jeito que o aluno recebe.</p><a class="btn" style="width:100%;display:block;text-align:center" href="${esc(d.amostra)}" target="_blank" rel="noopener">👀 Abrir a amostra grátis (PDF)</a></div>`
+      ${d.amostra ? `<div class="dq"><b style="color:var(--navy)">Veja o material por dentro, sem cadastro</b><p class="wd" style="margin:4px 0 10px">Páginas reais da teoria esquematizada e das questões comentadas deste curso, do jeito que o aluno recebe.</p><a class="btn" style="width:100%;display:block;text-align:center;text-decoration:none" href="${esc(d.amostra)}" target="_blank" rel="noopener">👀 Abrir a amostra grátis (PDF)</a></div>`
         : t ? `<div class="dq"><b style="color:var(--navy)">Teste a Etapa 1 do curso, sem cadastro</b><p class="wd" style="margin:4px 0 10px">Aula completa e questões comentadas, do jeito que o aluno usa.</p><button class="btn" style="width:100%" data-cargo="${esc(d.trilha || d.slug)}" data-cn="${esc(d.cargo + ' · ' + d.orgao)}">👀 Abrir a amostra grátis</button></div>`
         : `<div class="dq-s" style="margin-top:0">📚 A amostra grátis deste curso está em preparação. A primeira aula entra aqui em breve.</div>`}
       <div class="sec">Garanta o seu curso</div>
@@ -306,7 +337,7 @@ const Demo = {
         <button class="btn sec2" id="cuLink">🔗 Copiar link deste curso</button></div></div>
       ${this.comoFunciona()}</div>
       <div class="dbarra"><div><b>${esc(d.cargo)}</b><small>${esc(d.orgao)}</small></div><a class="btn" href="${wa}" target="_blank" rel="noopener">💬 Comprar</a></div>`;
-    $('cuVolta').onclick = () => { this.curso = null; history.replaceState(null, '', location.pathname + '#amostra'); this.render(); window.scrollTo(0, 0) };
+    $('cuVolta').onclick = () => { const k = this.concDe(this.curso); this.conc = k ? k.id : null; this.curso = null; history.replaceState(null, '', location.pathname + '#amostra'); this.render(); window.scrollTo(0, 0) };
     $('cuLink').onclick = () => { navigator.clipboard?.writeText(link).then(() => toast('Link do curso copiado'), () => toast(link)) };
     this.ligarItens(c);
   },
@@ -464,7 +495,7 @@ const Demo = {
   },
   render() {
     if (MARCA.assin) return this.curso ? this.renderCurso() : this.renderAssin();
-    if (CURSO) return this.curso ? this.renderCurso() : this.renderVitrine();
+    if (CURSO) return this.curso ? this.renderCurso() : this.conc ? this.renderConcurso() : this.renderVitrine();
     if (MARCA.cargos) return this.renderCapa();
     const c = $('conteudo'), its = this.itens;
     const como = [
