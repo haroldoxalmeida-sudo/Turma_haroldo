@@ -25,7 +25,7 @@ function toast(t) { const e = document.createElement('div'); e.className = 'toas
 async function copiar(t) { try { await navigator.clipboard.writeText(t); toast('Copiado!') } catch { prompt('Copie:', t) } }
 
 // ---------- PLATAFORMA: a mesma base atende a Turma Carreiras Policiais e a Turma Prefeituras ----------
-const PLAT = ['prefeituras', 'fiscal', 'enfermagem', 'medicina', 'administrativa'].includes(window.PLAT) ? window.PLAT : 'policial';
+const PLAT = ['prefeituras', 'fiscal', 'enfermagem', 'medicina', 'administrativa', 'pedagogia'].includes(window.PLAT) ? window.PLAT : 'policial';
 const MARCA = {
   policial: { turma: 'Turma Carreiras Policiais', kicker: 'TURMA CARREIRAS POLICIAIS', publico: 'Preparação para carreiras policiais: Polícia Civil, Polícia Penal, PRF e outras que vamos acrescentando.', estilo: 'no estilo das bancas de concursos policiais', autor: 'Aprovado na Polícia Penal e na Polícia Civil' },
   prefeituras: { turma: 'Turma Concursos Públicos', kicker: 'TURMA CONCURSOS PÚBLICOS', publico: 'Preparação para concursos públicos nas áreas de saúde, educação, administração e cargos operacionais.',
@@ -69,6 +69,21 @@ const MARCA = {
       nota: '80 questões de 5 alternativas (130 pontos) · elimina com menos de 50% dos pontos ou nota zero em qualquer disciplina · discursiva: 2 questões de 50 pontos (mínimo de 50) · títulos até 10 pontos',
       especificos: ['RPPS: princípios, organização, filiação, segurados, dependentes e custeio', 'Aposentadorias e pensões após a EC nº 103/2019: regras permanentes e de transição', 'Tempo de contribuição, averbação, contagem recíproca e CTC', 'Compensação previdenciária (Lei nº 9.796/1999)', 'Cadastro previdenciário e prova de vida', 'Concessão, manutenção, revisão, suspensão, cessação e recurso de benefícios', 'Cálculo de proventos, médias contributivas, reajustes e pensões', 'Prescrição, decadência e revisão de atos concessórios', 'Gestão e governança do RPPS, equilíbrio financeiro e atuarial', 'Parcelamento de débitos previdenciários (EC nº 136/2025)', 'Leis nº 9.717/1998 e nº 10.887/2004 e Portaria MTP nº 1.467/2022', 'LC Municipal nº 404/2010 (RPPS/IPAM)', 'Processo administrativo, proteção de dados e sigilo'],
       acesso: 'até 28/02/2027, dia da prova'
+    }] },
+  pedagogia: { turma: 'Turma Pedagogia', kicker: 'TURMA PEDAGOGIA', publico: 'Preparação para concursos da educação: Pedagogo, Professor PE-I, Professor de Anos Iniciais e de Educação Infantil e cargos pedagógicos, um curso por edital, organizado aula por aula.',
+    cargos: [
+      ['🎓', 'Aparecida de Goiânia/GO · Instituto Verbena/UFG', [['Profissional da Educação I (PE-I) · Pedagogia', 1, 'pe1-pedagogia-aparecida-de-goiania-go']]],
+      ['📚', 'Próximos cursos', [['Professor de Anos Iniciais', 0], ['Professor de Educação Infantil', 0], ['Coordenador e Orientador Pedagógico', 0]]]
+    ], estilo: 'no estilo da banca do concurso', autor: 'Aprovado na Polícia Penal e na Polícia Civil',
+    unidade: 'Aula',
+    curso: { preco: 'Consulte no WhatsApp', acesso: 'até o dia da prova' },
+    destaques: [{
+      slug: 'pe1-pedagogia-aparecida-de-goiania-go', ic: '🎓', cargo: 'Profissional da Educação I (PE-I) · Pedagogia', orgao: 'Prefeitura de Aparecida de Goiânia/GO', banca: 'Instituto Verbena/UFG', prova: '31/01/2027', salario: 'R$ 4.508,28', selo: 'Inscrições prorrogadas até 15/12/2026', cor: 'a0', titulo: 'PE-I Pedagogia · Prefeitura de Aparecida de Goiânia/GO', sub: 'Concurso Público da Educação · Edital nº 01/2026 · Instituto Verbena/UFG',
+      dados: [['Vagas', '1.056 imediatas + cadastro reserva'], ['Salário', 'R$ 4.508,28'], ['Jornada', '30h semanais'], ['Inscrições', '09/11 a 15/12/2026 (prorrogadas)'], ['Prova objetiva e redação', '31/01/2027 (tarde)'], ['Etapas', 'Objetiva + redação + títulos']],
+      provas: [['Língua Portuguesa', 10, '3'], ['Raciocínio Lógico-Matemático', 5, '1'], ['Realidade de Goiás e de Aparecida de Goiânia', 5, '1'], ['Conhecimentos Específicos', 30, '2']],
+      nota: '50 questões de 4 alternativas (100 pontos) · mínimo de 50 pontos na objetiva · redação dissertativo-argumentativa de 100 pontos (mínimo de 50) · nota final: 45% objetiva, 45% redação e 10% títulos',
+      especificos: ['Constituição Federal de 1988: princípios, fins e garantias do direito à educação', 'LDB (Lei nº 9.394/1996): Títulos IV e V', 'Estatuto da Criança e do Adolescente (Lei nº 8.069/1990)', 'Plano Nacional de Educação (Lei nº 15.388/2026)', 'BNCC: etapas, competências e ensino nas áreas do conhecimento', 'Sociedade, cultura e educação; aprendizagem, desenvolvimento e tendências pedagógicas', 'Currículo, planejamento educacional e Projeto Político-Pedagógico', 'Educação inclusiva, LBI e relações étnico-raciais e indígenas', 'Alfabetização, letramento e avaliação da aprendizagem', 'Prática pedagógica e formação docente', 'Tecnologias educacionais e recursos didáticos', 'Lei Orgânica de Aparecida de Goiânia: Educação e Servidores Públicos'],
+      acesso: 'até 31/01/2027, dia da prova'
     }] },
   enfermagem: { turma: 'Turma Área de Enfermagem', kicker: 'TURMA ÁREA DE ENFERMAGEM', publico: 'Preparação para concursos e seletivos da área de enfermagem: Técnico de Enfermagem, Auxiliar de Enfermagem, Enfermeiro e especialidades.',
     cargos: [
@@ -1216,7 +1231,7 @@ const Painel = {
     const { peds, alunos } = this.dados, nome = u => { const a = alunos.find(x => x.user_id === u); return a ? (a.nome || a.email || 'Aluno') + (a.email && a.nome ? ' · ' + a.email : '') : 'Aluno' };
     const zap = u => (alunos.find(x => x.user_id === u)?.whatsapp || '').replace(/\D/g, '');
     $('pBody').innerHTML = `<div class="wd" style="margin:0 4px 10px">Editais enviados pelos alunos. Baixe o PDF, monte a trilha comigo e atualize o status: o aluno vê na aba Edital.</div>` + (peds.map(p => { const z = zap(p.user_id); return `<div class="card al"><div class="nm">${esc(p.concurso)}</div><div class="em">${esc(p.cargo)} · ${esc(nome(p.user_id))}${z ? ` · <a href="https://wa.me/${z.length <= 11 ? '55' + z : z}" target="_blank" rel="noopener">WhatsApp</a>` : ''}</div>
-      <div class="wd">${p.plataforma === 'prefeituras' ? 'Concursos Públicos' : p.plataforma === 'fiscal' ? 'Área Fiscal e Controle' : p.plataforma === 'administrativa' ? 'Área Administrativa' : p.plataforma === 'enfermagem' ? 'Área de Enfermagem' : p.plataforma === 'medicina' ? 'Área Médica' : 'Carreiras Policiais'} · ${new Date(p.criado_em).toLocaleDateString('pt-BR')}${p.data_prova ? ' · prova ' + dataLocal(p.data_prova).toLocaleDateString('pt-BR') : ''}</div>
+      <div class="wd">${p.plataforma === 'prefeituras' ? 'Concursos Públicos' : p.plataforma === 'fiscal' ? 'Área Fiscal e Controle' : p.plataforma === 'administrativa' ? 'Área Administrativa' : p.plataforma === 'pedagogia' ? 'Pedagogia' : p.plataforma === 'enfermagem' ? 'Área de Enfermagem' : p.plataforma === 'medicina' ? 'Área Médica' : 'Carreiras Policiais'} · ${new Date(p.criado_em).toLocaleDateString('pt-BR')}${p.data_prova ? ' · prova ' + dataLocal(p.data_prova).toLocaleDateString('pt-BR') : ''}</div>
       ${p.obs ? `<div class="pres">${esc(p.obs)}</div>` : ''}
       <div class="row">${p.arquivo ? `<button class="dl gold" data-edpdf="${esc(p.arquivo)}">Abrir PDF</button>` : ''}${p.link ? `<a class="dl" href="${esc(p.link)}" target="_blank" rel="noopener">Abrir link ↗</a>` : ''}</div>
       <div class="pf"><label>Status</label><select data-edst="${p.id}">${PED_ORD.map(k => `<option value="${k}" ${k === p.status ? 'selected' : ''}>${PED_ST[k][1]}</option>`).join('')}</select>
