@@ -72,12 +72,16 @@ const MARCA = {
     }] },
   pedagogia: { turma: 'Turma Pedagogia', kicker: 'TURMA PEDAGOGIA', publico: 'Preparação para concursos da educação: Pedagogo, Professor PE-I, Professor de Anos Iniciais e de Educação Infantil e cargos pedagógicos, um curso por edital, organizado aula por aula.',
     cargos: [
-      ['🎓', 'Aparecida de Goiânia/GO · Instituto Verbena/UFG', [['Profissional da Educação I (PE-I) · Pedagogia', 1, 'pe1-pedagogia-aparecida-de-goiania-go'], ['Auxiliar de Secretaria', 1, 'auxiliar-secretaria-aparecida-de-goiania-go'], ['Agente Educativo', 1, 'agente-educativo-aparecida-de-goiania-go'], ['PE-I · Educação Física', 1, 'pe1-educacao-fisica-aparecida-de-goiania-go'], ['PE-I · História', 1, 'pe1-historia-aparecida-de-goiania-go'], ['PE-I · Artes', 1, 'pe1-artes-aparecida-de-goiania-go']]],
-      ['🌊', 'Barra do Garças/MT · Instituto Selecon', [['Professor de Anos Iniciais', 1, 'professor-anos-iniciais-barra-do-garcas-mt'], ['Professor de Educação Infantil', 1, 'professor-educacao-infantil-barra-do-garcas-mt'], ['Profissional de Apoio à Educação Infantil', 1, 'apoio-educacao-infantil-barra-do-garcas-mt'], ['Profissional de Apoio à Inclusão Escolar', 1, 'apoio-inclusao-escolar-barra-do-garcas-mt']]],
-      ['📚', 'Próximos cursos', [['Coordenador e Orientador Pedagógico', 0]]]
+      ['🎓', 'Professores', [['Pedagogo · Professor PE-I', 1, 'pe1-pedagogia-aparecida-de-goiania-go'], ['Professor de Anos Iniciais', 1, 'professor-anos-iniciais-barra-do-garcas-mt'], ['Professor de Educação Infantil', 1, 'professor-educacao-infantil-barra-do-garcas-mt']]],
+      ['🤝', 'Apoio escolar e nível médio', [['Profissional de Apoio à Educação Infantil', 1, 'apoio-educacao-infantil-barra-do-garcas-mt'], ['Profissional de Apoio à Inclusão Escolar', 1, 'apoio-inclusao-escolar-barra-do-garcas-mt'], ['Agente Educativo · Monitor', 1, 'agente-educativo-aparecida-de-goiania-go'], ['Auxiliar de Secretaria Escolar', 1, 'auxiliar-secretaria-aparecida-de-goiania-go']]],
+      ['📚', 'Em breve', [['Coordenador e Orientador Pedagógico', 0], ['Professor de Educação Especial · AEE', 0]]]
     ], estilo: 'no estilo da banca do concurso', autor: 'Aprovado na Polícia Penal e na Polícia Civil',
     unidade: 'Aula',
-    curso: { preco: 'R$ 49,99', acesso: 'até o dia da prova' },
+    preco: '49,99', assin: true, area: 'educação', abaInicial: 'concurso',
+    basica: [['📝', 'Língua Portuguesa', 'interpretação, gramática e redação'], ['🔢', 'Raciocínio Lógico e Matemático', 'porcentagem, razão, lógica e problemas'], ['⚖️', 'Legislação educacional', 'Constituição, LDB, ECA, PNE e LBI']],
+    plano: { 1: ['Teoria completa do tema da semana', 'mapa mental'], 2: ['Questões da banca comentadas'], 3: ['Questões inéditas', 'flashcards'], 4: ['Parte básica: Português'], 5: ['Parte básica: Raciocínio Lógico e legislação'] },
+    vazio: { t: 'Os cursos entram aqui conforme os editais saem', d: 'Cada concurso da educação ganha um curso próprio, montado pelo edital. Tem um edital em vista? Mande no WhatsApp.',
+      base: ['Fundamentos da educação e tendências pedagógicas', 'Piaget, Vygotsky, Wallon e Paulo Freire', 'Didática, planejamento e avaliação', 'Currículo, BNCC e Projeto Político-Pedagógico', 'Educação infantil: DCNEI e BNCC', 'Alfabetização e letramento', 'Educação inclusiva, LBI e AEE', 'Relações étnico-raciais', 'Gestão democrática e família', 'Constituição, LDB, ECA e PNE', 'FUNDEB e financiamento', 'Tecnologias na educação'] },
     concursos: [{ id: 'aparecida-de-goiania-2026', ic: '🏫', nome: 'Aparecida de Goiânia/GO', titulo: 'Concurso da Educação · Edital nº 01/2026', banca: 'Instituto Verbena/UFG', prova: '31/01/2027', selo: 'Inscrições até 15/12/2026', cor: 'a0',
       cargos: ['pe1-pedagogia-aparecida-de-goiania-go', 'pe1-educacao-fisica-aparecida-de-goiania-go', 'pe1-historia-aparecida-de-goiania-go', 'pe1-artes-aparecida-de-goiania-go', 'agente-educativo-aparecida-de-goiania-go', 'auxiliar-secretaria-aparecida-de-goiania-go'] },
       { id: 'barra-do-garcas-2026', ic: '🌊', nome: 'Barra do Garças/MT', titulo: 'Concurso Público nº 01/2026 · Educação', banca: 'Instituto Selecon', prova: '31/01/2027', selo: 'Inscrições até 07/01/2027', cor: 'a1',
@@ -211,7 +215,7 @@ let trocaAtiva = false;
 function ativaTroca() {
   if (trocaAtiva) return; trocaAtiva = true;
   const TROCA = [[/Simulados? semana(l|is)/g, 'Simulado'], [/\bSEMANAS?\b/g, m => m.length > 6 ? 'AULAS' : 'AULA'], [/\bSemanas\b/g, 'Aulas'], [/\bSemana\b/g, 'Aula'], [/\bsemanas\b/g, 'aulas'], [/\bsemana\b/g, 'aula'], [/\bsemanal\b/g, 'da aula'], [/por aula, com simulado no fim/g, 'aula por aula']];
-  const troca = n => { let t = n.nodeValue; if (!/semana/i.test(t)) return; TROCA.forEach(([r, v]) => t = t.replace(r, v)); if (t !== n.nodeValue) n.nodeValue = t };
+  const troca = n => { if (MARCA.assin && !CURSO) return; let t = n.nodeValue; if (!/semana/i.test(t)) return; TROCA.forEach(([r, v]) => t = t.replace(r, v)); if (t !== n.nodeValue) n.nodeValue = t };
   const varre = el => { if (el.nodeType === 3) return troca(el); const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT); let n; while ((n = w.nextNode())) troca(n) };
   new MutationObserver(ms => ms.forEach(m => m.type === 'characterData' ? troca(m.target) : m.addedNodes.forEach(varre))).observe(document.documentElement, { childList: true, subtree: true, characterData: true });
   if (document.body) varre(document.body); else document.addEventListener('DOMContentLoaded', () => varre(document.body));
@@ -244,7 +248,7 @@ const Demo = {
       this.itens = data || [];
       if (MARCA.cargos) { const r = await sb.rpc('amostra_trilhas', { plat: PLAT }); this.trilhas = r.data || [] }
     }
-    if ((CURSO || MARCA.assin) && !this._q) { this._q = 1; const sp = new URLSearchParams(location.search), q = sp.get('curso'); if (q && (MARCA.destaques || []).some(d => d.slug === q)) { this.curso = q; this.aba = 'concurso'; const k = this.concDe(q); if (k) this.conc = k.id } const qc = sp.get('concurso'); if (qc && (MARCA.concursos || []).some(k => k.id === qc)) this.conc = qc; if (sp.get('aba') === 'concurso') this.aba = 'concurso' }
+    if ((CURSO || MARCA.assin) && !this._q) { this._q = 1; const sp = new URLSearchParams(location.search), q = sp.get('curso'); if (q && (MARCA.destaques || []).some(d => d.slug === q)) { this.curso = q; this.aba = 'concurso'; const k = this.concDe(q); if (k) this.conc = k.id } const qc = sp.get('concurso'); if (qc && (MARCA.concursos || []).some(k => k.id === qc)) this.conc = qc; if (sp.get('aba') === 'concurso') this.aba = 'concurso'; if (sp.get('aba') === 'assinatura') this.aba = 'assin' }
     if (this.ativo) this.cargo ? this.renderCargo() : this.render();
   },
   areaDe(sl, nome) { let r = null; (MARCA.cargos || []).forEach(([ic, area, cs], k) => cs.forEach(c => { if (c[2] === sl && (!r || c[0] === nome)) r = { ic, area: c[3] || area, k, st: c[1] } })); return r || { ic: '📚', area: '', k: 0, st: 1 } },
@@ -303,6 +307,15 @@ const Demo = {
       <div class="cv-go">Ver o curso e a amostra grátis ›</div></button>`;
   },
   concDe(slug) { return (MARCA.concursos || []).find(k => k.cargos.includes(slug)) },
+  criativoAssin() {
+    return `<button class="cv a2" data-aba="assin">
+      <div class="cv-top"><span class="cv-marca">HAROLDO CONCURSO</span><span class="cv-selo">Assinatura mensal</span></div>
+      <div class="cv-ic">📚</div>
+      <div class="cv-k">${esc(MARCA.turma)} · todos os concursos da ${esc(MARCA.area)}</div>
+      <div class="cv-cargo">Assinatura mensal</div>
+      <div class="cv-chips"><span>💳 ${PRECO}/mês no Pix</span><span>📅 Conteúdo novo a cada 7 dias</span><span>📘 Teoria completa</span></div>
+      <div class="cv-go">Clique aqui e teste grátis ›</div></button>`;
+  },
   criativoConc(k) {
     const n = k.cargos.filter(sl => (MARCA.destaques || []).some(d => d.slug === sl)).length;
     return `<button class="cv ${k.cor || 'a0'}" data-conc="${esc(k.id)}">
@@ -425,7 +438,7 @@ const Demo = {
     const c = $('conteudo'), T = this.trilhas || [], disp = [], breve = [];
     MARCA.cargos.forEach(([ic, area, cs], k) => cs.forEach(([n, st, sl, ar]) => { const t = sl && T.find(x => x.slug === sl); t ? disp.push({ t, n, ic, area: ar || area, k }) : breve.push(n) }));
     const num = t => [t.n_aulas ? `<b>${t.n_aulas}</b> aulas` : '', t.n_questoes ? `<b>${t.n_questoes}</b> questões` : ''].filter(Boolean).join(' · ');
-    const pl = (disp[0] && disp[0].t.plano) || {};
+    const pl = (disp[0] && disp[0].t.plano) || MARCA.plano || {};
     const semana = [1, 2, 3, 4, 5].filter(d => pl[d]).map(d => `<div class="as-et"><i>${d}</i><div><b>Etapa ${d}</b><span>${pl[d].map(esc).join(' + ')}</span></div></div>`).join('') + '<div class="as-et sim"><i>🏆</i><div><b>Simulado da semana</b><span>Questões das disciplinas da semana, com tempo de prova</span></div></div>';
     const inclui = [['📘', 'Aulas completas', 'Teoria sem resumão, com a lei no texto e esquemas visuais. Leia na tela ou baixe em PDF.'],
       ['🧠', 'Mapas mentais', 'O resumo visual de cada aula, para revisar rápido. Também vem no fim do PDF.'],
@@ -433,19 +446,19 @@ const Demo = {
       ['✍️', 'Questões inéditas', 'Questões novas no estilo das bancas, para treinar o que mais cai.'],
       ['🃏', 'Flashcards', 'Revisão ativa: os cards difíceis voltam antes, para você não esquecer.'],
       ['🏆', 'Simulado semanal', 'Fecha a semana com tempo de prova e resultado por disciplina.']];
-    const faq = [['Tenho acesso à parte básica e à parte específica?', `Sim. Com uma única assinatura você estuda as duas: Português, Matemática e Informática, e os conhecimentos de ${MARCA.area} do seu cargo.`],
+    const faq = [['Tenho acesso à parte básica e à parte específica?', `Sim. Com uma única assinatura você estuda as duas: ${MARCA.basica.map(b => b[1]).join(', ')}, e os conhecimentos de ${MARCA.area} do seu cargo.`],
       ['Posso testar antes de assinar?', 'Pode. Escolha o seu cargo acima e abra a Etapa 1 completa, sem cadastro: aula, mapa mental, flashcards e questões comentadas.'],
       ['Como funciona o pagamento?', `A assinatura é de ${PRECO} por mês, no Pix. Você chama o Haroldo no WhatsApp, cria sua conta e o acesso é liberado no mesmo dia.`],
       ['Serve para o meu concurso?', `A trilha cobre o conteúdo que mais cai nos concursos e seletivos de ${MARCA.area}. Tem um edital em vista? Mande no WhatsApp.`],
       ['Funciona no celular?', 'Sim. Você estuda no celular e no computador, e pode baixar as aulas em PDF.']];
-    const aba = this.aba || 'assin', D = MARCA.destaques || [];
+    const aba = this.aba || MARCA.abaInicial || 'assin', D = MARCA.destaques || [];
     const abas = `<div class="as-abas" id="asAbas"><button class="as-aba ${aba === 'assin' ? 'on' : ''}" data-aba="assin"><span>📚</span><b>Assinatura mensal</b><small>Todo o conteúdo · ${PRECO}/mês</small></button><button class="as-aba ${aba === 'concurso' ? 'on' : ''}" data-aba="concurso"><span>🎯</span><b>Material por concurso</b><small>${(n => n ? n + (n > 1 ? ' concursos abertos' : ' concurso aberto') : 'Para o edital da sua prova')((MARCA.concursos || []).length + D.filter(d => !this.concDe(d.slug)).length)}</small></button></div>`;
     if (aba === 'concurso') {
       const waEd = `https://wa.me/5565996818656?text=${encodeURIComponent(`Oi Haroldo! Quero material de ${MARCA.area} para o meu concurso.`)}`;
       c.innerHTML = `<div class="demo capa2 as"><div class="as-topo"><div class="cta-k">${MARCA.kicker}</div><b>Como você quer estudar?</b></div>${abas}
         <div class="as-sec"><span>Material por concurso</span>Curso feito para o edital da sua prova</div>
         <div class="as-expl">${[['📄', 'Só o que o edital cobra', 'O conteúdo programático do seu cargo, conferido item por item.'], ['🎯', 'No estilo da banca', 'Questões da banca organizadora e inéditas no mesmo formato da prova.'], ['📅', 'Cronograma até a prova', 'Estudo organizado até o dia da prova, com simulado no final.'], ['💳', 'Pagamento único', 'Acesso ao curso até o dia da prova.']].map(([ic, t, d]) => `<div><span>${ic}</span><b>${t}</b><small>${d}</small></div>`).join('')}</div>
-        ${D.length ? `<div class="as-sec"><span>Inscrições abertas</span>Escolha o seu concurso</div><div class="cvgrid">${(MARCA.concursos || []).map(k => this.criativoConc(k)).join('')}${D.filter(d => !this.concDe(d.slug)).map(d => this.criativo(d)).join('')}</div>`
+        ${D.length ? `<div class="as-sec"><span>Inscrições abertas</span>Escolha o seu concurso</div><div class="cvgrid">${MARCA.abaInicial === 'concurso' ? this.criativoAssin() : ''}${(MARCA.concursos || []).map(k => this.criativoConc(k)).join('')}${D.filter(d => !this.concDe(d.slug)).map(d => this.criativo(d)).join('')}</div>`
           : `<div class="as-vazio"><span>📣</span><b>Nenhum concurso aberto nesta área no momento</b><small>Os cursos entram aqui assim que os editais saem. Vai fazer um concurso? Mande o edital pelo WhatsApp.</small><a class="wa" href="${waEd}" target="_blank" rel="noopener">💬 Enviar meu edital no WhatsApp</a><button class="btn sec2" data-aba="assin">📚 Enquanto isso, conhecer a assinatura</button></div>`}
       </div>`;
       c.querySelectorAll('[data-aba]').forEach(x => x.onclick = () => { this.aba = x.dataset.aba; this.render(); $('asAbas')?.scrollIntoView({ block: 'start' }) });
@@ -454,7 +467,7 @@ const Demo = {
       return;
     }
     c.innerHTML = `<div class="demo capa2 as"><div class="as-topo"><div class="cta-k">${MARCA.kicker}</div><b>Como você quer estudar?</b></div>${abas}
-      ${D.length ? `<button class="as-aviso" data-aba="concurso"><span>🎯</span><div><b>${D.length > 1 ? D.length + ' concursos com inscrições abertas' : 'Concurso com inscrições abertas'}</b><small><strong class="as-org">📍 ${[...new Set(D.map(d => d.orgao))].map(esc).join(' · ')}</strong> ${D.map(d => esc(d.cargo)).join(', ')}</small></div><em>Ver ›</em></button>` : ''}
+      ${D.length ? `<button class="as-aviso" data-aba="concurso"><span>🎯</span><div>${(K => `<b>${K.length > 1 ? K.length + ' concursos com inscrições abertas' : 'Concurso com inscrições abertas'}</b><small><strong class="as-org">📍 ${K.map(esc).join(' · ')}</strong> ${MARCA.concursos ? 'Curso completo por cargo, com pagamento único' : D.map(d => esc(d.cargo)).join(', ')}</small>`)(MARCA.concursos ? MARCA.concursos.map(k => k.nome).concat(D.filter(d => !this.concDe(d.slug)).map(d => d.orgao)) : [...new Set(D.map(d => d.orgao))])}</div><em>Ver ›</em></button>` : ''}
       <div class="as-hero"><div class="cta-k">${MARCA.kicker}</div>
         <h2>Sua preparação completa para concursos de ${MARCA.area}</h2>
         <p>Parte básica e parte específica no mesmo lugar, organizadas em <b>uma semana de estudos por vez</b>. Você abre a plataforma e já sabe o que estudar hoje.</p>
@@ -462,7 +475,7 @@ const Demo = {
         <div class="as-bt"><button class="btn" id="asTeste">👀 Testar grátis</button><a class="btn as-wa" href="${WA_DEMO}" target="_blank" rel="noopener">💬 Quero assinar</a></div>
         <div class="dautor"><div class="avatar">H</div><div><b>Haroldo · Haroldo Concurso</b><small>${MARCA.autor}</small></div></div></div>
       <div class="as-sec" id="carrH"><span>Comece por aqui</span>Qual é o seu cargo?</div>
-      <div class="as-cg">${disp.map(d => `<button class="as-cr c${d.k}" data-cargo="${esc(d.t.slug)}" data-cn="${esc(d.n)}"><span class="as-cr-ic">${d.ic}</span><span class="as-cr-t"><small>${esc(d.area)}</small><b>${esc(d.n)}</b>${d.n !== d.t.nome ? `<em>Mesmo conteúdo do ${esc(d.t.nome)}</em>` : ''}</span><span class="as-cr-go">Testar<br>grátis ›</span></button>`).join('')}</div>
+      <div class="as-cg">${disp.map(d => `<button class="as-cr c${d.k}" data-cargo="${esc(d.t.slug)}" data-cn="${esc(d.n)}"><span class="as-cr-ic">${d.ic}</span><span class="as-cr-t"><small>${esc(d.area)}</small><b>${esc(d.n)}</b>${!MARCA.concursos && d.n !== d.t.nome ? `<em>Mesmo conteúdo do ${esc(d.t.nome)}</em>` : ''}</span><span class="as-cr-go">Testar<br>grátis ›</span></button>`).join('')}</div>
       ${breve.length ? `<div class="breve"><b>Em breve</b>${breve.map(n => `<span>${esc(n)}</span>`).join('')}</div>` : ''}
       <div class="as-3" style="margin-top:16px">${[['Escolha seu cargo', 'e teste grátis a Etapa 1, sem cadastro'], ['Assine', `por ${PRECO} por mês, no Pix`], ['Estude', 'uma semana por vez, com simulado no fim']].map(([t, d], i) => `<div><i>${i + 1}</i><b>${t}</b><span>${d}</span></div>`).join('')}</div>
       <div class="as-sec"><span>Na assinatura</span>Você estuda as duas partes da prova</div>
@@ -477,7 +490,7 @@ const Demo = {
       <div class="as-inc">${inclui.map(([ic, t, d]) => `<div><span>${ic}</span><b>${t}</b><small>${d}</small></div>`).join('')}</div>
       <div class="as-card" id="asAssin"><div class="cta-k">ASSINATURA ${MARCA.kicker}</div>
         <div class="as-valor"><b>${PRECO}</b><span>/mês</span></div><small class="as-pix">no Pix · acesso liberado no mesmo dia</small>
-        <ul>${['Parte básica: Português, Matemática e Informática', `Parte específica de ${MARCA.area} do seu cargo`, 'Semana nova de estudos, da Etapa 1 ao simulado', 'Aulas completas em PDF, mapas mentais e flashcards', 'Questões da banca e inéditas, comentadas em mini aula', 'No celular e no computador'].map(x => `<li>${x}</li>`).join('')}</ul>
+        <ul>${['Parte básica: ' + MARCA.basica.map(b => b[1]).join(', '), `Parte específica de ${MARCA.area} do seu cargo`, 'Semana nova de estudos, da Etapa 1 ao simulado', 'Aulas completas em PDF, mapas mentais e flashcards', 'Questões da banca e inéditas, comentadas em mini aula', 'No celular e no computador'].map(x => `<li>${x}</li>`).join('')}</ul>
         <ol><li>Chame o Haroldo no WhatsApp</li><li>Crie sua conta e faça o Pix</li><li>Seu acesso é liberado no mesmo dia</li></ol>
         <a class="wa" href="${WA_DEMO}" target="_blank" rel="noopener">💬 Quero assinar: falar com o Haroldo</a>
         <button class="btn sec2" data-assinar>Já assinei: criar minha conta</button></div>
