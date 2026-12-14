@@ -72,7 +72,7 @@ const MARCA = {
     }] },
   pedagogia: { turma: 'Turma Pedagogia', kicker: 'TURMA PEDAGOGIA', publico: 'Preparação para concursos da educação: Pedagogo, Professor PE-I, Professor de Anos Iniciais e de Educação Infantil e cargos pedagógicos, um curso por edital, organizado aula por aula.',
     cargos: [
-      ['🎓', 'Aparecida de Goiânia/GO · Instituto Verbena/UFG', [['Profissional da Educação I (PE-I) · Pedagogia', 1, 'pe1-pedagogia-aparecida-de-goiania-go'], ['Auxiliar de Secretaria', 1, 'auxiliar-secretaria-aparecida-de-goiania-go']]],
+      ['🎓', 'Aparecida de Goiânia/GO · Instituto Verbena/UFG', [['Profissional da Educação I (PE-I) · Pedagogia', 1, 'pe1-pedagogia-aparecida-de-goiania-go'], ['Auxiliar de Secretaria', 1, 'auxiliar-secretaria-aparecida-de-goiania-go'], ['Agente Educativo', 1, 'agente-educativo-aparecida-de-goiania-go'], ['PE-I · Educação Física', 1, 'pe1-educacao-fisica-aparecida-de-goiania-go'], ['PE-I · História', 1, 'pe1-historia-aparecida-de-goiania-go'], ['PE-I · Artes', 1, 'pe1-artes-aparecida-de-goiania-go']]],
       ['📚', 'Próximos cursos', [['Professor de Anos Iniciais', 0], ['Professor de Educação Infantil', 0], ['Coordenador e Orientador Pedagógico', 0]]]
     ], estilo: 'no estilo da banca do concurso', autor: 'Aprovado na Polícia Penal e na Polícia Civil',
     unidade: 'Aula',
@@ -90,6 +90,34 @@ const MARCA = {
       provas: [['Língua Portuguesa', 10, '4'], ['Raciocínio Lógico-Matemático', 3, '2'], ['Realidade de Goiás e de Aparecida de Goiânia', 2, '2'], ['Conhecimentos Específicos', 25, '2']],
       nota: '40 questões de 4 alternativas (100 pontos) · mínimo de 50 pontos na objetiva',
       especificos: ['Ética no serviço público', 'Constituição Federal de 1988', 'LDB (Lei nº 9.394/1996)', 'ECA: direito à educação', 'Atendimento em escolas', 'Comunicação e relações interpessoais', 'Rotinas de secretaria escolar', 'Protocolo e arquivologia', 'Documentos escolares', 'Lei de Acesso à Informação (Lei nº 12.527/2011)', 'Lei Geral de Proteção de Dados (Lei nº 13.709/2018)', 'Redação oficial', 'Informática na rotina administrativa'],
+      acesso: 'até 31/01/2027, dia da prova'
+    }, {
+      slug: 'agente-educativo-aparecida-de-goiania-go', ic: '🧸', cargo: 'Agente Educativo', orgao: 'Prefeitura de Aparecida de Goiânia/GO', banca: 'Instituto Verbena/UFG', prova: '31/01/2027', salario: 'R$ 3.070,76', selo: 'Inscrições prorrogadas até 15/12/2026', cor: 'a2', titulo: 'Agente Educativo · Prefeitura de Aparecida de Goiânia/GO', sub: 'Concurso Público da Educação · Edital nº 01/2026 · Instituto Verbena/UFG',
+      dados: [['Vagas', '1.663 imediatas + cadastro reserva'], ['Salário', 'R$ 3.070,76'], ['Jornada', '30h semanais'], ['Inscrições', '09/11 a 15/12/2026 (prorrogadas)'], ['Prova objetiva', '31/01/2027 (manhã)'], ['Etapas', 'Prova objetiva'], ['Escolaridade', 'Ensino médio completo (requisito alterado pelo Edital Complementar nº 02/2026)']],
+      provas: [['Língua Portuguesa', 10, '4'], ['Raciocínio Lógico-Matemático', 3, '2'], ['Realidade de Goiás e de Aparecida de Goiânia', 2, '2'], ['Conhecimentos Específicos', 25, '2']],
+      nota: '40 questões de 4 alternativas (100 pontos) · mínimo de 50 pontos na objetiva',
+      especificos: ['Ética, sigilo e Administração Pública', 'LDB e ECA', 'Desenvolvimento infantil e rotinas', 'Primeiros socorros e segurança', 'LBI e inclusão', 'Lei Orgânica de Aparecida de Goiânia'],
+      acesso: 'até 31/01/2027, dia da prova'
+    }, {
+      slug: 'pe1-educacao-fisica-aparecida-de-goiania-go', ic: '⚽', cargo: 'Profissional da Educação I (PE-I) · Educação Física', orgao: 'Prefeitura de Aparecida de Goiânia/GO', banca: 'Instituto Verbena/UFG', prova: '31/01/2027', salario: 'R$ 4.508,28', selo: 'Inscrições prorrogadas até 15/12/2026', cor: 'a3', titulo: 'PE-I Educação Física · Prefeitura de Aparecida de Goiânia/GO', sub: 'Concurso Público da Educação · Edital nº 01/2026 · Instituto Verbena/UFG',
+      dados: [['Vagas', '55 imediatas + cadastro reserva'], ['Salário', 'R$ 4.508,28'], ['Jornada', '30h semanais'], ['Inscrições', '09/11 a 15/12/2026 (prorrogadas)'], ['Prova objetiva e redação', '31/01/2027 (tarde)'], ['Etapas', 'Objetiva + redação + títulos'], ['Escolaridade', 'Licenciatura em Educação Física']],
+      provas: [['Língua Portuguesa', 10, '3'], ['Raciocínio Lógico-Matemático', 5, '1'], ['Realidade de Goiás e de Aparecida de Goiânia', 5, '1'], ['Conhecimentos Específicos', 30, '2']],
+      nota: '50 questões de 4 alternativas (100 pontos) · mínimo de 50 pontos na objetiva · redação dissertativo-argumentativa de 100 pontos (mínimo de 50) · nota final: 45% objetiva, 45% redação e 10% títulos',
+      especificos: ['Conhecimentos na Área de Atuação · Educação Física (200 questões comentadas)'],
+      acesso: 'até 31/01/2027, dia da prova'
+    }, {
+      slug: 'pe1-historia-aparecida-de-goiania-go', ic: '🏺', cargo: 'Profissional da Educação I (PE-I) · História', orgao: 'Prefeitura de Aparecida de Goiânia/GO', banca: 'Instituto Verbena/UFG', prova: '31/01/2027', salario: 'R$ 4.508,28', selo: 'Inscrições prorrogadas até 15/12/2026', cor: 'a0', titulo: 'PE-I História · Prefeitura de Aparecida de Goiânia/GO', sub: 'Concurso Público da Educação · Edital nº 01/2026 · Instituto Verbena/UFG',
+      dados: [['Vagas', '9 imediatas + cadastro reserva'], ['Salário', 'R$ 4.508,28'], ['Jornada', '30h semanais'], ['Inscrições', '09/11 a 15/12/2026 (prorrogadas)'], ['Prova objetiva e redação', '31/01/2027 (tarde)'], ['Etapas', 'Objetiva + redação + títulos'], ['Escolaridade', 'Licenciatura em História']],
+      provas: [['Língua Portuguesa', 10, '3'], ['Raciocínio Lógico-Matemático', 5, '1'], ['Realidade de Goiás e de Aparecida de Goiânia', 5, '1'], ['Conhecimentos Específicos', 30, '2']],
+      nota: '50 questões de 4 alternativas (100 pontos) · mínimo de 50 pontos na objetiva · redação dissertativo-argumentativa de 100 pontos (mínimo de 50) · nota final: 45% objetiva, 45% redação e 10% títulos',
+      especificos: ['Conhecimentos na Área de Atuação · História (itens 1 a 7 do Anexo IV)'],
+      acesso: 'até 31/01/2027, dia da prova'
+    }, {
+      slug: 'pe1-artes-aparecida-de-goiania-go', ic: '🎨', cargo: 'Profissional da Educação I (PE-I) · Artes', orgao: 'Prefeitura de Aparecida de Goiânia/GO', banca: 'Instituto Verbena/UFG', prova: '31/01/2027', salario: 'R$ 4.508,28', selo: 'Inscrições prorrogadas até 15/12/2026', cor: 'a1', titulo: 'PE-I Artes · Prefeitura de Aparecida de Goiânia/GO', sub: 'Concurso Público da Educação · Edital nº 01/2026 · Instituto Verbena/UFG',
+      dados: [['Vagas', '6 imediatas + cadastro reserva'], ['Salário', 'R$ 4.508,28'], ['Jornada', '30h semanais'], ['Inscrições', '09/11 a 15/12/2026 (prorrogadas)'], ['Prova objetiva e redação', '31/01/2027 (tarde)'], ['Etapas', 'Objetiva + redação + títulos'], ['Escolaridade', 'Licenciatura em Artes Cênicas ou Visuais']],
+      provas: [['Língua Portuguesa', 10, '3'], ['Raciocínio Lógico-Matemático', 5, '1'], ['Realidade de Goiás e de Aparecida de Goiânia', 5, '1'], ['Conhecimentos Específicos', 30, '2']],
+      nota: '50 questões de 4 alternativas (100 pontos) · mínimo de 50 pontos na objetiva · redação dissertativo-argumentativa de 100 pontos (mínimo de 50) · nota final: 45% objetiva, 45% redação e 10% títulos',
+      especificos: ['Legislação e políticas', 'História da arte e linguagens', 'Diversidade e patrimônio', 'Arte e tecnologia', 'Criação e projetos', 'Educação inclusiva'],
       acesso: 'até 31/01/2027, dia da prova'
     }] },
   enfermagem: { turma: 'Turma Área de Enfermagem', kicker: 'TURMA ÁREA DE ENFERMAGEM', publico: 'Preparação para concursos e seletivos da área de enfermagem: Técnico de Enfermagem, Auxiliar de Enfermagem, Enfermeiro e especialidades.',
