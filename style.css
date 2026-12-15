@@ -973,3 +973,7 @@ body.tema-escuro .mx-card svg{filter:brightness(.92)}
 .am-res span{font-size:20px}.am-res b{font-size:19px;color:var(--navy);line-height:1}
 .am-res small{display:flex;flex-direction:column;font-size:11.5px;font-weight:700;color:#33405a;line-height:1.2}
 .am-res em{font-style:normal;font-weight:500;color:#6b7690;font-size:11px}
+/* v50 · mapas no modelo novo legíveis no celular; caixa de lei com vários parágrafos */
+figure.esq.mapa svg{min-width:1150px}
+figure.esq.mapa.zoom svg{min-width:1500px}
+.bx.lei{display:block}
