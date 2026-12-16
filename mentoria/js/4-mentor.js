@@ -130,6 +130,7 @@ const TMA = {
 function proxRevHtml(a) { return `<div class="sec">Próxima revisão de planejamento</div><form class="card f" data-f="proxRev">${fld('Data', `<input type="date" name="data" value="${esc(a.proxRevisao || '')}">`, 'Sem data, a revisão não aparece na fila de trabalho.')}<div class="row"><button class="btn sm">Salvar data</button></div></form>` }
 function diagTabela(d) {
   const L = [['Concurso', d.concurso], ['Cargo', d.cargo], ['Situação', d.situacao === 'depois' ? 'Depois do edital' : 'Antes do edital'], ['Data da prova', d.dataProva ? fmtD(d.dataProva) : 'Não informada'], ['Nível', NIVEIS[d.nivel] || d.nivel], ['Histórico', d.historico], ['Disponibilidade', (d.disp || []).map((v, i) => `${DSEM_C[i]} ${v || 0}`).join(' · ') + ` min · total ${minH((d.disp || []).reduce((s, v) => s + (+v || 0), 0))}/semana`], ['Descanso', d.descanso === '' || d.descanso == null ? '—' : DSEM[d.descanso]], ['Rotina', d.rotina], ['Materiais', d.materiais], ['Disciplinas já estudadas', d.discEst], ['Dificuldades', d.difs], ['Observações', d.obs]];
+  if (d.pagamento) L.push(['Pagamento preferido', (d.pagamento === 'cartao' ? 'Cartão de crédito' : 'Pix') + ' · R$ 150/mês, a confirmar']);
   return `<div class="scroll"><table class="t">${L.map(([k, v]) => `<tr><td style="width:36%">${k}</td><td>${esc(v || '—')}</td></tr>`).join('')}</table></div>`;
 }
 function semanalTabela(s, rel) {
@@ -248,6 +249,7 @@ function lerPacoteDiag(txt) {
   if (disp.length !== 7 || disp.some(x => !Number.isFinite(x) || x < 0 || x > 960)) throw new Error('A disponibilidade por dia está incompleta ou inválida.');
   const txtc = (v, n = 4000) => String(v == null ? '' : v).slice(0, n);
   const diag = { concurso: txtc(d.concurso, 200), cargo: txtc(d.cargo, 200), situacao: d.situacao === 'depois' ? 'depois' : 'antes', dataProva: /^\d{4}-\d{2}-\d{2}$/.test(d.dataProva || '') ? d.dataProva : '', nivel: NIVEIS[d.nivel] ? d.nivel : '', historico: txtc(d.historico), disp, descanso: Number.isInteger(+d.descanso) && +d.descanso >= 0 && +d.descanso <= 6 && d.descanso !== '' ? +d.descanso : '', rotina: txtc(d.rotina), materiais: txtc(d.materiais), discEst: txtc(d.discEst), difs: txtc(d.difs), obs: txtc(d.obs) };
+  if (p.pagamento && ['pix', 'cartao'].includes(p.pagamento.preferencia)) diag.pagamento = p.pagamento.preferencia;
   return { aluno: { nome: txtc(p.aluno && p.aluno.nome, 120), email: txtc(p.aluno && p.aluno.email, 200).toLowerCase(), whatsapp: txtc(p.aluno && p.aluno.whatsapp, 30) }, geradoEm: txtc(p.geradoEm, 40), diag };
 }
 let PAC_DIAG = null;

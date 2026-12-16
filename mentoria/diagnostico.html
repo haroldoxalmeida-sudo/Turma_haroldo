@@ -38,6 +38,9 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--gold);border-col
 pre{white-space:pre-wrap;font:12.5px/1.5 ui-monospace,Menlo,monospace;background:#F6F8FB;border:1px solid var(--line);border-radius:10px;padding:10px;max-height:260px;overflow:auto}
 .hidden{display:none!important}
 .req{color:var(--red)}
+.preco{background:var(--goldl);border:1px solid #E7D29A;border-radius:12px;padding:12px;font-size:14px;color:#3D2E08}
+.opcoes{display:flex;gap:8px}.opcoes label{flex:1;margin:0;display:flex;align-items:center;gap:8px;border:1px solid #CBD3E1;border-radius:11px;padding:12px;font-weight:600;background:#fff;cursor:pointer}
+.opcoes input{width:auto;margin:0;accent-color:var(--navy)}
 </style>
 </head>
 <body>
@@ -90,6 +93,13 @@ pre{white-space:pre-wrap;font:12.5px/1.5 ui-monospace,Menlo,monospace;background
     <label for="difs">Principais dificuldades</label><textarea id="difs" name="difs" placeholder="Concentração, por onde começar, alguma matéria…"></textarea>
     <label for="obs">Observações</label><textarea id="obs" name="obs" placeholder="Algo mais que o mentor deve saber?"></textarea>
   </div>
+  <div class="card">
+    <h2>6. Investimento e pagamento</h2>
+    <div class="preco"><b>R$ 150 por mês</b><br>Inclui os PDFs de estudo e a orientação do mentor: plano semanal, acompanhamento e devolutiva.</div>
+    <label>Como você prefere pagar? <span class="req">*</span></label>
+    <div class="opcoes"><label><input type="radio" name="pagamento" value="pix"> Pix</label><label><input type="radio" name="pagamento" value="cartao"> Cartão de crédito</label></div>
+    <div class="hint">Nada é cobrado aqui. É só a sua preferência: o mentor confirma com você o pagamento depois.</div>
+  </div>
   <div id="erro" class="err hidden" role="alert"></div>
   </form>
 
@@ -121,6 +131,7 @@ const minH = m => { const h = Math.floor(m / 60), r = m % 60; return h ? `${h}h$
 
 function ler() {
   const o = {}; CAMPOS.forEach(k => o[k] = $(k).value.trim());
+  const pg = document.querySelector('input[name=pagamento]:checked'); o.pagamento = pg ? pg.value : '';
   o.disp = DSEM.map((_, i) => { const v = $('d' + i).value; return v === '' ? 0 : Number(v) });
   return o;
 }
@@ -131,6 +142,7 @@ function carregar() {
   let o = null; try { o = JSON.parse(localStorage.getItem(CHAVE) || 'null') } catch (e) { }
   if (!o) return; CAMPOS.forEach(k => { if (o[k] != null) $(k).value = o[k] });
   (o.disp || []).forEach((v, i) => { if (v) $('d' + i).value = v });
+  if (o.pagamento) { const r = document.querySelector(`input[name=pagamento][value="${o.pagamento}"]`); if (r) r.checked = true }
 }
 document.addEventListener('input', salvar); addEventListener('pagehide', salvar);
 document.addEventListener('change', salvar);
@@ -138,7 +150,7 @@ document.addEventListener('change', salvar);
 function validar(o) {
   const falta = [];
   if (!o.nome) falta.push('nome'); if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(o.email)) falta.push('e-mail válido'); if (!o.concurso) falta.push('concurso');
-  if (!o.nivel) falta.push('nível de preparação'); if (!o.disp.some(x => x > 0)) falta.push('minutos em pelo menos um dia'); if (o.descanso === '') falta.push('dia de descanso');
+  if (!o.nivel) falta.push('nível de preparação'); if (!o.disp.some(x => x > 0)) falta.push('minutos em pelo menos um dia'); if (o.descanso === '') falta.push('dia de descanso'); if (!o.pagamento) falta.push('forma de pagamento preferida');
   if (falta.length) return 'Falta preencher: ' + falta.join(', ') + '.';
   if (o.disp.some(x => !Number.isFinite(x) || x < 0 || x > 960)) return 'Os minutos de cada dia precisam ficar entre 0 e 960.';
   if (o.descanso !== '' && o.disp[+o.descanso] > 0) return `Você marcou ${DSEM[o.descanso]} como descanso, mas colocou ${o.disp[o.descanso]} minutos nesse dia.`;
@@ -146,14 +158,14 @@ function validar(o) {
 }
 function montar(o) {
   const diag = { concurso: o.concurso, cargo: o.cargo, situacao: o.situacao, dataProva: o.dataProva, nivel: o.nivel, historico: o.historico, disp: o.disp, descanso: Number(o.descanso), rotina: o.rotina, materiais: o.materiais, discEst: o.discEst, difs: o.difs, obs: o.obs };
-  return { formato: FORMATO, versao: VERSAO, geradoEm: new Date().toISOString(), aluno: { nome: o.nome, email: o.email.toLowerCase(), whatsapp: o.whatsapp }, diag };
+  return { formato: FORMATO, versao: VERSAO, geradoEm: new Date().toISOString(), aluno: { nome: o.nome, email: o.email.toLowerCase(), whatsapp: o.whatsapp }, diag, pagamento: { preferencia: o.pagamento, valorMensal: 150 } };
 }
 function resumo(p) {
   const d = p.diag, tot = d.disp.reduce((s, x) => s + x, 0);
   return [`DIAGNÓSTICO · MENTORIA HAROLDO CONCURSO`, `Nome: ${p.aluno.nome}`, `E-mail: ${p.aluno.email}`, p.aluno.whatsapp && `WhatsApp: ${p.aluno.whatsapp}`,
     `Concurso: ${d.concurso}`, `Cargo: ${d.cargo || 'não informado'}`, `Situação: ${d.situacao === 'depois' ? 'edital publicado' : 'antes do edital'}`, d.dataProva && `Data da prova: ${d.dataProva.split('-').reverse().join('/')}`,
     `Nível: ${NIVEIS[d.nivel]}`, `Minutos por dia: ${d.disp.map((v, i) => `${DSEM_C[i]} ${v}`).join(' · ')} (total ${minH(tot)}/semana)`, `Descanso: ${DSEM[d.descanso]}`,
-    d.historico && `Histórico: ${d.historico}`, d.discEst && `Já estudou: ${d.discEst}`, d.materiais && `Materiais: ${d.materiais}`, d.rotina && `Rotina: ${d.rotina}`, d.difs && `Dificuldades: ${d.difs}`, d.obs && `Observações: ${d.obs}`].filter(Boolean).join('\n');
+    d.historico && `Histórico: ${d.historico}`, d.discEst && `Já estudou: ${d.discEst}`, d.materiais && `Materiais: ${d.materiais}`, d.rotina && `Rotina: ${d.rotina}`, d.difs && `Dificuldades: ${d.difs}`, d.obs && `Observações: ${d.obs}`, p.pagamento && `Pagamento preferido: ${p.pagamento.preferencia === 'cartao' ? 'cartão de crédito' : 'Pix'} (R$ 150/mês, a confirmar com o mentor)`].filter(Boolean).join('\n');
 }
 let PACOTE = null;
 const textoCompleto = p => resumo(p) + '\n\n--- código para a mentoria (não apague) ---\n' + JSON.stringify(p);
