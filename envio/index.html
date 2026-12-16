@@ -12,6 +12,11 @@ main{max-width:640px;margin:0 auto;padding:14px 14px 140px}
 input{font:inherit;width:100%;padding:12px;border:1px solid #d6dcea;border-radius:10px;margin:6px 0}
 button{font:inherit;border:0;border-radius:11px;padding:13px 16px;font-weight:800;cursor:pointer}
 .b{background:#0f2a5f;color:#fff;width:100%}.z{background:#25D366;color:#fff}.l{background:#e6ecf8;color:#0f2a5f}
+.hd{display:flex;align-items:center;gap:10px}.hd a{color:#fff;text-decoration:none;font-size:32px;line-height:1;padding:0 6px 4px 0}
+.conc{display:flex;align-items:center;gap:12px;background:#fff;border-radius:16px;padding:16px;margin-bottom:10px;box-shadow:0 3px 12px rgba(15,42,95,.08);text-decoration:none;color:#172033}
+.conc .ic{flex:none;width:46px;height:46px;border-radius:12px;background:#e8efff;display:grid;place-items:center;font-size:22px;font-weight:900;color:#1d4596}.conc.cargo .ic{font-size:15px;background:#fff3d6;color:#8a6200}
+.conc .tx{flex:1;min-width:0}.conc b{display:block;font-size:16px}.conc span{font-size:13px;color:#5d6880}.conc em{font-style:normal;font-size:26px;color:#9aa3b5}
+.topo small{color:#5d6880;font-size:13px}
 .sec{font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#5d6880;margin:16px 4px 8px}.cab{display:flex;justify-content:space-between;align-items:center;cursor:pointer}.cab span{color:#5d6880;font-size:18px}.kit h2{margin:0 0 2px;font-size:16px}.kit small{color:#5d6880}
 .f{display:flex;gap:12px;align-items:center;padding:11px 0;border-top:1px solid #e7ebf3}.f:first-of-type{border-top:0}
 .f input{width:24px;height:24px;margin:0;flex:none;accent-color:#25D366}.f b{display:block;font-size:14px;font-weight:600}.f span{font-size:12px;color:#5d6880}
@@ -20,7 +25,7 @@ button{font:inherit;border:0;border-radius:11px;padding:13px 16px;font-weight:80
 .msg{font-size:14px;color:#0f2a5f;font-weight:700;text-align:center}.aviso{background:#fff8e1;border:1px solid #f5d77a;color:#6b5200;border-radius:12px;padding:12px;font-size:14px;margin-bottom:10px}
 .ok{color:#16804a;font-weight:700}
 </style></head><body>
-<header><div class="k">HAROLDO CONCURSO</div><h1>📲 Envio de PDFs ao aluno</h1></header>
+<header><div class="k">HAROLDO CONCURSO</div><div class="hd"><a id="vt" href="#" style="display:none">‹</a><h1 id="tt">📲 Envio de PDFs</h1></div></header>
 <main id="app"><div class="card">Carregando…</div></main>
 <div class="bar" id="bar" style="display:none"><div class="in"><div class="msg" id="selmsg">Marque os PDFs</div>
 <div class="r"><button class="z" id="bArq">📎 Enviar PDF</button><button class="l" id="bLink">🔗 Enviar link</button></div></div></div>
@@ -45,18 +50,39 @@ async function carregar(){
   S.kits=r.data;desenhar();
 }
 function desenhar(){
+  const h=decodeURIComponent(location.hash.slice(1)),m=/^c=(\d+)(?:&k=(\d+))?$/.exec(h);
   const grupos=[...new Set(S.kits.map(k=>k.concurso))];
-  $('app').innerHTML=(podeArquivo||window.AndroidApp?'':'<div class="aviso">Para enviar o arquivo, use o aplicativo Envio PDFs instalado no celular.</div>')+
-   (S.kits.length?grupos.map(g=>`<div class="sec">${esc(g)}</div>`+S.kits.map((kt,i)=>kt.concurso!==g?'':`<div class="card kit"><div class="cab" data-ab="${i}"><div><h2>${esc(kt.titulo)}</h2><small>${kt.arquivos.length} PDF${kt.arquivos.length>1?'s':''}</small></div><span>${S.aberto[i]?'▲':'▼'}</span></div>
-     ${S.aberto[i]?`<button class="l" data-todos="${i}" style="width:100%;margin:8px 0;padding:9px">Marcar todos</button>`+kt.arquivos.map((a,j)=>`<label class="f"><input type="checkbox" data-k="${i}" data-a="${j}" ${S.sel.has(a.id)?'checked':''}><div><b>${esc(a.titulo)}</b><span>${kb(a.tamanho)} · <i data-st="${a.id}">${S.cache[a.id]?'✓ pronto':'preparando…'}</i></span></div></label>`).join(''):''}</div>`).join('')).join(''):'<div class="card">Nenhum material cadastrado ainda.</div>')+
-   `<div class="card" style="text-align:center"><button class="l" id="sair">Sair</button></div>`;
-  const marcar=(i,j,on)=>{const kt=S.kits[i],a=kt.arquivos[j];if(on)S.sel.set(a.id,{k:kt.chave,a});else S.sel.delete(a.id);};
-  document.querySelectorAll('[data-ab]').forEach(h=>h.onclick=()=>{const i=h.dataset.ab;S.aberto[i]=!S.aberto[i];desenhar();
-    if(S.aberto[i])(async()=>{for(const a of S.kits[i].arquivos){if(!S.cache[a.id]){try{await prep(S.kits[i].chave,a);}catch(e){}}const el=document.querySelector(`[data-st="${a.id}"]`);if(el)el.textContent=S.cache[a.id]?'✓ pronto':'erro ao preparar';barra();}})();});
-  document.querySelectorAll('[data-todos]').forEach(b=>b.onclick=()=>{const i=b.dataset.todos;S.kits[i].arquivos.forEach((a,j)=>marcar(i,j,true));desenhar();barra();});
-  document.querySelectorAll('[data-k]').forEach(cb=>cb.onchange=()=>{marcar(cb.dataset.k,cb.dataset.a,cb.checked);barra();});
-  $('sair').onclick=async()=>{await sb.auth.signOut();S.sel.clear();barra();login();};
+  const ci=m?+m[1]:null,ki=m&&m[2]!==undefined?+m[2]:null,g=ci!==null?grupos[ci]:null;
+  const avisoApp=(podeArquivo||window.AndroidApp)?'':'<div class="aviso">Para enviar o arquivo, use o aplicativo Envio PDFs instalado no celular.</div>';
+  let html='';
+  if(g===null||g===undefined){
+    $('tt').textContent='📲 Envio de PDFs';$('vt').style.display='none';
+    html=avisoApp+'<div class="sec">Concursos</div>'+(grupos.length?grupos.map((gr,n)=>{const ks=S.kits.filter(k=>k.concurso===gr);const np=ks.reduce((a,k)=>a+k.arquivos.length,0);
+      return `<a class="conc" href="#c=${n}"><div class="ic">🏛️</div><div class="tx"><b>${esc(gr)}</b><span>${ks.length} cargo${ks.length>1?'s':''} · ${np} PDFs</span></div><em>›</em></a>`}).join(''):'<div class="card">Nenhum material cadastrado ainda.</div>')+
+      `<div style="text-align:center;margin-top:18px"><button class="l" id="sair">Sair da conta</button></div>`;
+  } else if(ki===null){
+    $('tt').textContent=g;$('vt').style.display='block';$('vt').href='#';
+    const ks=S.kits.map((k,i)=>[k,i]).filter(([k])=>k.concurso===g);const subs=[...new Set(ks.map(([k])=>k.subtitulo||''))];
+    html=avisoApp+subs.map(sb=>`<div class="sec">${esc(sb||'Cargos')}</div>`+ks.filter(([k])=>(k.subtitulo||'')===sb).map(([k,i])=>`<a class="conc cargo" href="#c=${ci}&k=${i}"><div class="ic">${esc((k.titulo.match(/[A-ZÁÉÍÓÚ]/g)||['?']).slice(0,2).join(''))}</div><div class="tx"><b>${esc(k.titulo)}</b><span>${k.arquivos.length} PDFs</span></div><em>›</em></a>`).join('')).join('');
+  } else {
+    const kt=S.kits[ki];$('tt').textContent=kt.titulo;$('vt').style.display='block';$('vt').href='#c='+ci;
+    const sec=a=>/^⭐|Amostra/.test(a.titulo)?'Amostra grátis (para interessados)':/^EDITAL/i.test(a.titulo)?'Edital':/^Básico/.test(a.titulo)?'Conhecimentos básicos':'Conhecimentos específicos';
+    const ordem=['Conhecimentos específicos','Conhecimentos básicos','Edital','Amostra grátis (para interessados)'];
+    const todosSel=kt.arquivos.filter(a=>!/^⭐/.test(a.titulo)).every(a=>S.sel.has(a.id));
+    html=`<div class="topo"><small>${esc(kt.subtitulo||'')}</small><button class="z" id="todos" style="width:100%;margin-top:8px">${todosSel?'Desmarcar tudo':'✔ Marcar material completo do cargo'}</button></div>`+
+      ordem.map(o=>{const as=kt.arquivos.map((a,j)=>[a,j]).filter(([a])=>sec(a)===o);if(!as.length)return '';
+        return `<div class="sec">${o}</div><div class="card">`+as.map(([a,j])=>`<label class="f"><input type="checkbox" data-a="${j}" ${S.sel.has(a.id)?'checked':''}><div><b>${esc(a.titulo.replace(/^⭐ /,''))}</b><span>${kb(a.tamanho)} · <i data-st="${a.id}">${S.cache[a.id]?'✓ pronto':''}</i></span></div></label>`).join('')+'</div>'}).join('');
+    S.kitAtual=ki;
+  }
+  $('app').innerHTML=html;window.scrollTo(0,0);
+  const prepara=async a=>{const el=()=>document.querySelector(`[data-st="${a.id}"]`);if(!S.cache[a.id]){if(el())el().textContent='preparando…';try{await prep(S.kits[S.kitAtual].chave,a);}catch(e){}}if(el())el().textContent=S.cache[a.id]?'✓ pronto':'erro – toque de novo';barra();};
+  const marcar=(j,on)=>{const kt=S.kits[S.kitAtual],a=kt.arquivos[j];if(on){S.sel.set(a.id,{k:kt.chave,a});prepara(a);}else S.sel.delete(a.id);barra();};
+  document.querySelectorAll('[data-a]').forEach(cb=>cb.onchange=()=>marcar(+cb.dataset.a,cb.checked));
+  if($('todos'))$('todos').onclick=()=>{const kt=S.kits[S.kitAtual];const on=!kt.arquivos.filter(a=>!/^⭐/.test(a.titulo)).every(a=>S.sel.has(a.id));
+    kt.arquivos.forEach((a,j)=>{if(!/^⭐/.test(a.titulo))marcar(j,on)});desenhar();};
+  if($('sair'))$('sair').onclick=async()=>{await sb.auth.signOut();S.sel.clear();barra();login();};
 }
+window.addEventListener('hashchange',()=>{if(S.kits.length)desenhar();});
 function alertar(t){$('selmsg').textContent=t;$('bar').style.display='block';}
 $('bArq').onclick=()=>{const itens=[...S.sel.values()];if(!itens.length)return alertar('Marque pelo menos um PDF.');
   if(window.AndroidApp){if(itens.some(x=>!(S.b64&&S.b64[x.a.id])))return alertar('Aguarde aparecer ✓ pronto no PDF.');const r=window.AndroidApp.enviar(JSON.stringify(itens.map(x=>({nome:x.a.nome,b64:S.b64[x.a.id]}))));return alertar(r==='ok'?'Escolha o WhatsApp e o aluno ✓':r);}
