@@ -258,15 +258,18 @@ const ehCurso = () => !!(CURSO || (typeof Aluno !== 'undefined' && Aluno.trilha 
 let trocaAtiva = false;
 function ativaTroca() {
   if (trocaAtiva) return; trocaAtiva = true;
-  const TROCA = [[/Simulados? semana(l|is)/g, 'Simulado'], [/\bSEMANAS?\b/g, m => m.length > 6 ? 'AULAS' : 'AULA'], [/\bSemanas\b/g, 'Aulas'], [/\bSemana\b/g, 'Aula'], [/\bsemanas\b/g, 'aulas'], [/\bsemana\b/g, 'aula'], [/\bsemanal\b/g, 'da aula'], [/por aula, com simulado no fim/g, 'aula por aula']];
-  const troca = n => { if (MARCA.assin && !CURSO) return; let t = n.nodeValue; if (!/semana/i.test(t)) return; TROCA.forEach(([r, v]) => t = t.replace(r, v)); if (t !== n.nodeValue) n.nodeValue = t };
+  // curso por concurso: organizado por disciplina em módulos (teoria completa e questões); plataformas por aula mantêm "Aula"
+  const TROCA = MARCA.unidade ? [[/Simulados? semana(l|is)/g, 'Simulado'], [/\bSEMANAS?\b/g, m => m.length > 6 ? 'AULAS' : 'AULA'], [/\bSemanas\b/g, 'Aulas'], [/\bSemana\b/g, 'Aula'], [/\bsemanas\b/g, 'aulas'], [/\bsemana\b/g, 'aula'], [/\bsemanal\b/g, 'da aula'], [/por aula, com simulado no fim/g, 'aula por aula']]
+    : [[/Simulados? semana(l|is)/g, 'Simulado'], [/Sua semana de estudos/g, 'Seu curso'], [/Estude esta semana/g, 'Continue daqui'], [/desta semana/g, 'deste módulo'], [/esta semana/g, 'este módulo'], [/da semana/g, 'do módulo'], [/a semana correspondente/g, 'o módulo correspondente'], [/Próximas semanas/g, 'Próximos módulos'], [/semanas concluídas/g, 'módulos concluídos'], [/Semana (\d+) concluída/g, 'Módulo $1 concluído'], [/semana(s?) anterior/g, 'módulo$1 anterior'],
+      [/\bSEMANAS\b/g, 'MÓDULOS'], [/\bSEMANA\b/g, 'MÓDULO'], [/\bSemanas\b/g, 'Módulos'], [/\bSemana\b/g, 'Módulo'], [/\bsemanas\b/g, 'módulos'], [/\bsemana\b/g, 'módulo']];
+  const troca = n => { if (MARCA.assin && !CURSO && !ehCurso()) return; let t = n.nodeValue; if (!/semana/i.test(t)) return; TROCA.forEach(([r, v]) => t = t.replace(r, v)); if (t !== n.nodeValue) n.nodeValue = t };
   const varre = el => { if (el.nodeType === 3) return troca(el); const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT); let n; while ((n = w.nextNode())) troca(n) };
   new MutationObserver(ms => ms.forEach(m => m.type === 'characterData' ? troca(m.target) : m.addedNodes.forEach(varre))).observe(document.documentElement, { childList: true, subtree: true, characterData: true });
   if (document.body) varre(document.body); else document.addEventListener('DOMContentLoaded', () => varre(document.body));
 }
 if (MARCA.unidade) ativaTroca();
 // curso por concurso dentro de plataforma semanal (trilha com acesso_ate): organizado por aula
-const porAula = () => !!(MARCA.unidade || (typeof Aluno !== 'undefined' && Aluno.trilha && Aluno.trilha.acesso_ate && PLAT === 'enfermagem'));
+const porAula = () => !!(MARCA.unidade || (typeof Aluno !== 'undefined' && Aluno.trilha && Aluno.trilha.acesso_ate));
 const PRECO = 'R$ ' + (MARCA.preco || '49,90');
 const NA_ASSIN = CURSO ? 'No curso completo' : 'Na assinatura';
 
@@ -885,7 +888,7 @@ const Aluno = {
     if (this.aba === 'inicio') { this.topo(); if (!ls.get('tour1') && usuario) setTimeout(() => Tour.iniciar(), 600) }
     const c = $('conteudo');
     c.innerHTML = (trilhas.length > 1 ? `<div class="pf" style="margin-bottom:12px"><select id="selTrilha">${trilhas.map(t => `<option value="${t.id}" ${t.id === this.trilha.id ? 'selected' : ''}>${esc(t.nome)}</option>`).join('')}</select></div>` : '') + this['tela_' + this.aba]();
-    if ($('selTrilha')) $('selTrilha').onchange = async e => { const nova = trilhas.find(t => t.id === e.target.value); if (trocaAtiva && !(nova.acesso_ate && PLAT === 'enfermagem') && !MARCA.unidade) { ls.set('trilha', nova.id); return location.reload() } this.trilha = nova; if (porAula()) ativaTroca(); ls.set('trilha', this.trilha.id); c.innerHTML = '<div class="spin">Carregando…</div>'; await this.carregar(); this.render() };
+    if ($('selTrilha')) $('selTrilha').onchange = async e => { const nova = trilhas.find(t => t.id === e.target.value); if (trocaAtiva && !nova.acesso_ate && !MARCA.unidade) { ls.set('trilha', nova.id); return location.reload() } this.trilha = nova; if (porAula()) ativaTroca(); ls.set('trilha', this.trilha.id); c.innerHTML = '<div class="spin">Carregando…</div>'; await this.carregar(); this.render() };
     this.ligar(c);
   },
 
@@ -1068,11 +1071,14 @@ const Aluno = {
     const venc = this.trilha.mat.vence_em ? diasAte(this.trilha.mat.vence_em) : 99;
     let html = (venc <= 7 ? this.vencimento() : '') + this.cardCrono();
     if (!ls.get('comoFunciona')) html += !this.expAberto ? `<div class="explica mini"><button class="exp-h" id="bAbrirExp">❔ <b>Como funciona a Turma</b><span>ver ▾</span></button><button class="x" id="bFecharExp" aria-label="Fechar">×</button></div>` : `<div class="explica"><button class="x" id="bFecharExp" aria-label="Fechar">×</button><b>Como funciona a Turma</b>
-      <ol><li>Toda semana libera um <b>pacote novo</b>, dividido em <b>6 etapas</b> de cerca de 4h, com 2 disciplinas por etapa. Você encaixa as etapas na sua rotina pelo cronograma.</li>
+      ${ehCurso() && !MARCA.unidade ? `<ol><li>O curso está organizado <b>por disciplina</b>: primeiro a <b>teoria completa</b> em PDF, com os mapas mentais, depois as <b>questões comentadas</b>.</li>
+      <li>Tudo já está liberado. Siga a ordem dos módulos ou vá direto à disciplina que quiser.</li>
+      <li>Toque no <b>círculo</b> de cada item para marcar como concluído.</li>
+      <li>Ao concluir um módulo de teoria, os assuntos são marcados no seu <b>Edital vivo</b>.</li></ol></div>` : `<ol><li>Toda semana libera um <b>pacote novo</b>, dividido em <b>6 etapas</b> de cerca de 4h, com 2 disciplinas por etapa. Você encaixa as etapas na sua rotina pelo cronograma.</li>
       <li>Em cada etapa: <b>revisão</b> (flashcards), <b>Aula Completa</b> (teoria + lei seca) e <b>questões</b>. O mapa mental é extra.</li>
       <li>Toque no <b>círculo</b> de cada item para marcar como concluído.</li>
       <li>Ao concluir a semana, os assuntos são marcados no seu <b>Edital vivo</b>.</li>
-      <li>Os <b>cadeados</b> mostram o que vem pela frente e quando chega.</li></ol></div>`;
+      <li>Os <b>cadeados</b> mostram o que vem pela frente e quando chega.</li></ol></div>`}`;
     const { revisar, novos, erros } = this.d;
     let side = '';
     const ata = !(revisar || novos || erros) ? '' : `<div class="atalhos">
@@ -1096,13 +1102,14 @@ const Aluno = {
   aviso(a) { return `<div class="aviso"><h4>📌 ${esc(a.titulo)}</h4>${a.texto ? `<p>${esc(a.texto)}</p>` : ''}${a.link ? `<a href="${esc(a.link)}" target="_blank" rel="noopener">Abrir link ›</a>` : ''}<div class="wd" style="margin-top:4px;font-size:11px">${new Date(a.criado_em).toLocaleDateString('pt-BR')}</div></div>` },
 
   tela_materiais() {
-    const abertas = this.d.semanas.filter(s => s.aberta).reverse();
+    const porModulo = ehCurso() && !MARCA.unidade, abertas = this.d.semanas.filter(s => s.aberta);
+    if (!porModulo) abertas.reverse();
     const cats = ORDEM_CAT.filter(k => abertas.some(s => s.itens.some(i => i.categoria === k)));
     let html = `<div class="chips"><button data-filtro="todos" class="${this.filtro === 'todos' ? 'on' : ''}">Tudo</button>${cats.map(k => `<button data-filtro="${k}" class="${this.filtro === k ? 'on' : ''}">${CAT[k][0]} ${CAT[k][1]}</button>`).join('')}</div>`;
     html += abertas.map((s, idx) => {
       const itens = s.itens.filter(i => this.filtro === 'todos' || i.categoria === this.filtro);
       if (this.filtro !== 'todos' && !itens.length) return '';
-      const aberto = this.abertas[s.id] ?? (idx === 0);
+      const aberto = this.abertas[s.id] ?? (porModulo ? s === this.atual : idx === 0);
       return `<div class="card ${s === this.atual ? 'now' : s.concluida ? 'ok' : ''} semana ${aberto ? 'aberta' : 'fechada'}">${this.semHead(s, true, aberto)}
         ${aberto ? '<div class="sbody">' + (itens.length || (s.plano && this.filtro === 'todos') ? (this.filtro === 'todos' ? this.dias(s) : itens.map(i => this.item(i)).join('')) : '<div class="wd" style="margin-top:8px">Material em preparação.</div>') + '</div>' : ''}</div>`;
     }).join('');
@@ -1205,7 +1212,7 @@ const Aluno = {
     c.querySelectorAll('[data-toggle]').forEach(b => b.onclick = () => {
       const k = b.dataset.toggle, era = b.closest('.dia')?.classList.contains('aberto');
       if (k.startsWith('d') && b.closest('.dia')) { const sid = k.slice(1, -1); for (let d = 1; d <= 6; d++) this.abertas['d' + sid + d] = false; this.abertas[k] = !era }
-      else this.abertas[k] = !(this.abertas[k] ?? (this.aba === 'materiais' && this.d.semanas.filter(s => s.aberta).slice(-1)[0]?.id === k));
+      else this.abertas[k] = !(this.abertas[k] ?? (this.aba === 'materiais' && (ehCurso() && !MARCA.unidade ? this.atual?.id : this.d.semanas.filter(s => s.aberta).slice(-1)[0]?.id) === k));
       this.render();
       if (!era && b.closest('.dia')) setTimeout(() => document.querySelector(`[data-toggle="${k}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 30);
     });
