@@ -979,3 +979,9 @@ body.tema-escuro .mx-card svg{filter:brightness(.92)}
 figure.esq.mapa svg{min-width:1150px}
 figure.esq.mapa.zoom svg{min-width:1500px}
 .bx.lei{display:block}
+
+/* PDF das questões */
+.pq{margin:14px 0;padding:10px 0;border-top:1px solid var(--line);break-inside:avoid}.pqn{font-size:12px;font-weight:700;color:var(--navy2);margin-bottom:6px}
+.pqe{white-space:pre-line}.pqt{white-space:pre-line;font-size:13px;background:#F6F8FB;border:1px solid var(--line);border-radius:8px;padding:8px;margin-bottom:8px;overflow-x:auto}
+.palt{list-style:none;padding:0;margin:6px 0}.palt li{margin:3px 0}.pgab{display:inline-block;white-space:nowrap;margin:0 12px 4px 0}
+@media print{.pbreak{break-before:page}.pbloco .qcom{break-inside:auto}body.imprimindo .rbar{display:none!important}}

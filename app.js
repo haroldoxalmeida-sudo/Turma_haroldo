@@ -905,10 +905,10 @@ const Aluno = {
       <button class="chk" data-feito="${i.id}" aria-label="${feito ? 'Desmarcar' : 'Marcar como concluído'}">${feito ? '✓' : ''}</button>
       <div class="itx"><div class="icat"><span class="iic">${ic}</span>${esc(pre && !/^Aula Completa/i.test(pre) ? pre : nome)}</div><div class="inm">${esc(tit)}</div></div>
       <div class="mb">${!i.storage_path && (i.categoria === 'questoes' || i.categoria === 'flashcards' || i.categoria === 'simulado')
-        ? `<button class="dl gold" data-jogo="${i.categoria}" data-sem="${i.semana_id}" data-mat="${i.id}">${i.categoria === 'questoes' ? 'Resolver' : i.categoria === 'simulado' ? 'Fazer simulado' : 'Praticar'}</button>`
-        : !i.storage_path ? `<button class="dl gold" data-aula="${i.id}" data-t="${esc(i.titulo)}" data-n="${esc(nomeArq(i))}">${i.categoria === 'mapa' ? 'Ver mapa' : 'Ler aula'}</button>`
+        ? `<button class="dl gold" data-jogo="${i.categoria}" data-sem="${i.semana_id}" data-mat="${i.id}">${i.categoria === 'questoes' ? 'Resolver' : i.categoria === 'simulado' ? 'Fazer simulado' : 'Praticar'}</button>${i.categoria !== 'flashcards' ? `<button class="dl alt ico" data-qpdf="${i.id}" data-t="${esc(i.titulo)}" data-n="${esc(nomeArq(i))}" aria-label="Baixar PDF" title="Baixar PDF">⬇</button>` : ''}`
+        : !i.storage_path ? `<button class="dl gold" data-aula="${i.id}" data-t="${esc(i.titulo)}" data-n="${esc(nomeArq(i))}">${i.categoria === 'mapa' ? 'Ver mapa' : 'Ler aula'}</button><button class="dl alt ico" data-apdf="${i.id}" data-t="${esc(i.titulo)}" data-n="${esc(nomeArq(i))}" aria-label="Baixar PDF" title="Baixar PDF">⬇</button>`
         : `<button class="dl" data-ler="${i.id}" data-t="${esc(i.titulo)}" data-n="${esc(nomeArq(i))}">Abrir</button><button class="dl alt ico" data-baixar="${i.id}" data-t="${esc(i.titulo)}" data-n="${esc(nomeArq(i))}" aria-label="Baixar">⬇</button>`}</div></div>
-      ${mapa ? `<div class="extra"><span>🧠 Mapa mental <em>(extra)</em></span>${mapa.storage_path ? `<button class="dl alt" data-ler="${mapa.id}" data-t="${esc(mapa.titulo)}" data-n="${esc(nomeArq(mapa))}">Ver</button><button class="dl alt ico" data-baixar="${mapa.id}" data-t="${esc(mapa.titulo)}" data-n="${esc(nomeArq(mapa))}" aria-label="Baixar">⬇</button>` : `<button class="dl alt" data-aula="${mapa.id}" data-t="${esc(mapa.titulo)}" data-n="${esc(nomeArq(mapa))}">Ver</button>`}</div>` : ''}`;
+      ${mapa ? `<div class="extra"><span>🧠 Mapa mental <em>(extra)</em></span>${mapa.storage_path ? `<button class="dl alt" data-ler="${mapa.id}" data-t="${esc(mapa.titulo)}" data-n="${esc(nomeArq(mapa))}">Ver</button><button class="dl alt ico" data-baixar="${mapa.id}" data-t="${esc(mapa.titulo)}" data-n="${esc(nomeArq(mapa))}" aria-label="Baixar">⬇</button>` : `<button class="dl alt" data-aula="${mapa.id}" data-t="${esc(mapa.titulo)}" data-n="${esc(nomeArq(mapa))}">Ver</button><button class="dl alt ico" data-apdf="${mapa.id}" data-t="${esc(mapa.titulo)}" data-n="${esc(nomeArq(mapa))}" aria-label="Baixar PDF" title="Baixar PDF">⬇</button>`}</div>` : ''}`;
   },
   // semana organizada em dias, com 2 disciplinas por dia
   dias(s) {
@@ -1215,6 +1215,8 @@ const Aluno = {
     c.querySelectorAll('[data-ler]').forEach(b => b.onclick = () => Leitor.abrir(b.dataset.ler, b.dataset.t, b.dataset.n));
     c.querySelectorAll('[data-aula]').forEach(b => b.onclick = () => Aula.abrir(b.dataset.aula, b.dataset.t, b.dataset.n));
     c.querySelectorAll('[data-baixar]').forEach(b => b.onclick = () => Leitor.baixarDireto(b, b.dataset.baixar, b.dataset.n || b.dataset.t));
+    c.querySelectorAll('[data-apdf]').forEach(b => b.onclick = async () => { await Aula.abrir(b.dataset.apdf, b.dataset.t, b.dataset.n); setTimeout(() => $('aPdf') && $('aPdf').click(), 700) });
+    c.querySelectorAll('[data-qpdf]').forEach(b => b.onclick = () => Quiz.pdf(b.dataset.qpdf, b.dataset.t, b.dataset.n));
     c.querySelectorAll('[data-feito]').forEach(b => b.onclick = () => this.alternarFeito(b.dataset.feito, b));
     c.querySelectorAll('[data-jogo]').forEach(b => b.onclick = () => b.dataset.jogo === 'flashcards' ? Flash.abrir(b.dataset.sem, b.dataset.mat) : b.dataset.jogo === 'simulado' ? Prova.abrir(b.dataset.mat) : Quiz.abrir(b.dataset.sem, b.dataset.mat, b.dataset.jogo === 'erros'));
     c.querySelectorAll('[data-ir]').forEach(b => b.onclick = () => this.ir(b.dataset.ir));
@@ -1730,7 +1732,47 @@ async function esquemaQ(q, alvo) {
   } catch (e) { }
 }
 
+// HTML do comentário completo (esquema) para o PDF das questões
+async function esqHtml(q) {
+  if (!q.esquema) return '';
+  try {
+    let s = q.esquema;
+    if (s.startsWith('gz:')) { const bin = Uint8Array.from(atob(s.slice(3)), c => c.charCodeAt(0)); s = await new Response(new Blob([bin]).stream().pipeThrough(new DecompressionStream('gzip'))).text() }
+    if (s.startsWith('<!--rich-->')) return `<div class="aula qrich">${s.replace(/<p>[^<]*(?:Instagram @haroldo|@haroldoconcurseiro)[^<]*<\/p>/g, '')}</div>`;
+    if (s.trim().startsWith('<svg')) return `<figure class="esq"><figcaption><b>ESQUEMA</b> | ${esc(q.esquema_titulo || '')}</figcaption>${s}</figure>`;
+  } catch (e) { }
+  return '';
+}
+// mostra um HTML pronto no leitor e abre a janela de salvar em PDF
+function imprimivel(html, titulo, arquivo, auto) {
+  const marca = usuario ? esc(`${usuario.user_metadata?.nome || ''} · ${usuario.email}`) : 'Amostra grátis · Haroldo Concurso';
+  $('jCorpo').innerHTML = `<div class="rbar"><span class="rtempo">Versão para baixar</span><button class="dl gold" id="aPdf">Baixar PDF</button></div>
+    <div class="rlay"><div class="rtexto"><div class="wm" aria-hidden="true">${usuario ? `Uso exclusivo de ${marca}` : marca}</div>
+    <article class="aula">${html}<p class="uso">${usuario ? `Material de uso exclusivo de ${marca}.` : 'Amostra grátis.'} Proibida a reprodução ou o compartilhamento.</p></article></div></div>`;
+  $('jCorpo').scrollTop = 0;
+  $('jCorpo').querySelectorAll('figure.esq, figure.des').forEach(f => f.onclick = () => f.classList.toggle('zoom'));
+  $('aPdf').onclick = () => {
+    const t0 = document.title; document.title = arquivo || titulo || t0;
+    document.body.classList.add('imprimindo');
+    setTimeout(() => { window.print(); document.body.classList.remove('imprimindo'); setTimeout(() => { document.title = t0 }, 1000) }, 50)
+  };
+  if (auto) setTimeout(() => $('aPdf').click(), 700);
+}
+
 const Quiz = {
+  // caderno em PDF: questões para resolver, depois comentadas (gabarito no fim de cada comentário) e gabarito final
+  async pdf(matId, titulo, arquivo) {
+    Jogo.abrir(titulo);
+    const { data: qs, error } = await sb.from('questoes').select('*').eq('material_id', matId).order('ordem');
+    if (error || !qs?.length) { $('jCorpo').innerHTML = '<div class="empty"><h3>Não foi possível preparar o PDF.</h3><p>Verifique sua internet e tente de novo.</p></div>'; return }
+    const LT = 'ABCDE', gabT = q => q.tipo === 'ce' ? (q.gabarito === 'C' ? 'Certo' : 'Errado') : 'letra ' + q.gabarito;
+    const enun = (q, i) => `<div class="pq"><div class="pqn">Questão ${i + 1}${q.assunto ? ' · ' + esc(q.assunto.split(' · Real: ')[0]) : ''}</div>${q.texto_base ? `<div class="pqt">${q.texto_base.startsWith('<svg') ? q.texto_base : esc(q.texto_base)}</div>` : ''}<div class="pqe">${esc(q.enunciado)}</div>${q.tipo === 'ce' ? '<p>(   ) Certo   (   ) Errado</p>' : `<ol class="palt">${(q.alternativas || []).map((t, k) => `<li><b>${LT[k]})</b> ${esc(t)}</li>`).join('')}</ol>`}</div>`;
+    let h = `<h2>${esc(titulo)}</h2><p>Parte 1: resolva as ${qs.length} questões. Parte 2: confira os comentários. No fim, o gabarito.</p><h2>Parte 1 · Questões para resolver</h2>` + qs.map(enun).join('');
+    h += '<h2 class="pbreak">Parte 2 · Questões comentadas</h2>';
+    for (const [i, q] of qs.entries()) h += `<div class="pbloco">${enun(q, i)}<div class="qcom"><div class="qct">Comentário</div>${limpaHtml(q.comentario || '')}${await esqHtml(q)}${q.armadilha ? `<div class="qbox arm"><div class="qbt">⚠️ Armadilha</div>${limpaHtml(q.armadilha)}</div>` : ''}<p class="qgab">Gabarito: ${gabT(q)}</p></div></div>`;
+    h += `<h2 class="pbreak">Gabarito</h2><p>${qs.map((q, i) => `<span class="pgab"><b>${i + 1}</b> – ${q.tipo === 'ce' ? gabT(q) : q.gabarito}</span>`).join(' ')}</p>`;
+    imprimivel(h, titulo, arquivo, true);
+  },
   async abrir(semana, matId, soErros) {
     Jogo.abrir(soErros ? 'Caderno de erros' : 'Questões comentadas');
     this.matId = matId; this.soErros = soErros;
