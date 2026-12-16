@@ -46,7 +46,7 @@ async function carregar(){
   $('app').innerHTML=(podeArquivo?'':'<div class="aviso">Este navegador não envia o arquivo direto. No celular, abra este endereço no <b>Chrome</b> (Android) ou <b>Safari</b> (iPhone), fora de outros aplicativos. Enquanto isso, use <b>Enviar link</b>.</div>')+
    (S.kits.length?S.kits.map((kt,i)=>`<div class="card kit"><h2>${esc(kt.titulo)}</h2><small>${esc(kt.subtitulo||'')}</small>
      ${kt.arquivos.map((a,j)=>`<label class="f"><input type="checkbox" data-k="${i}" data-a="${j}"><div><b>${esc(a.titulo)}</b><span>${kb(a.tamanho)}</span></div></label>`).join('')}</div>`).join(''):'<div class="card">Nenhum material cadastrado ainda.</div>')+
-   `<div class="card" style="text-align:center"><button class="l" id="sair">Sair</button></div>`;
+   `<div class="card" style="text-align:center"><button class="l" id="sair">Sair</button><div style="font-size:11px;color:#8a93a6;margin-top:10px">Diagnóstico: envio de arquivo ${podeArquivo?'DISPONÍVEL':'INDISPONÍVEL'} · ${esc(/iPhone|iPad/.test(navigator.userAgent)?'iPhone/iPad':/Android/.test(navigator.userAgent)?'Android':'Outro')} · ${esc(/CriOS|Chrome/.test(navigator.userAgent)?'Chrome':/Safari/.test(navigator.userAgent)?'Safari':'Outro navegador')}${/wv|FBAN|Instagram|WhatsApp|Claude/i.test(navigator.userAgent)?' · dentro de outro app':''}</div></div>`;
   document.querySelectorAll('[data-k]').forEach(cb=>cb.onchange=async()=>{const kt=S.kits[cb.dataset.k],a=kt.arquivos[cb.dataset.a];
     if(!cb.checked){S.sel.delete(a.id);return barra();}S.sel.set(a.id,{k:kt.chave,a});barra();
     try{await prep(kt.chave,a);}catch(e){cb.checked=false;S.sel.delete(a.id);alertar('Não consegui preparar '+a.titulo);}barra();});
@@ -56,7 +56,7 @@ function alertar(t){$('selmsg').textContent=t;}
 $('bArq').onclick=async()=>{const itens=[...S.sel.values()];if(!itens.length)return;const files=itens.map(x=>S.cache[x.a.id]).filter(Boolean);
   if(files.length<itens.length)return alertar('Aguarde: ainda preparando os PDFs.');
   if(!(navigator.canShare&&navigator.canShare({files})))return alertar('Este navegador não envia arquivo. Use "Enviar link".');
-  try{await navigator.share({files});}catch(e){if(e.name!=='AbortError')alertar('Não abriu o compartilhar: '+e.message);}};
+  alertar('Abrindo o compartilhar…');try{await navigator.share({files});alertar('Enviado para o compartilhar ✓');}catch(e){if(e.name==='AbortError')alertar('Compartilhamento cancelado.');else{try{await navigator.share({files,title:files[0].name});alertar('Enviado para o compartilhar ✓');}catch(e2){alertar('Erro: '+e2.name+' – '+e2.message);}}}};
 $('bLink').onclick=()=>{const ks=[...new Set([...S.sel.values()].map(x=>x.k))];if(!ks.length)return;
   const fone=(prompt('WhatsApp do aluno (DDD + número). Deixe vazio para escolher o contato no WhatsApp:')||'').replace(/\D/g,'');const n=fone?(fone.length<=11?'55'+fone:fone):'';
   const t='Olá! Obrigado pela compra. Seu material do Haroldo Concurso está neste link (toque em Baixar em cada PDF):\n\n'+ks.map(k=>BASE+k).join('\n')+'\n\nBons estudos!';
