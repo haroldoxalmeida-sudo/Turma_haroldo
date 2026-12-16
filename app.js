@@ -73,6 +73,7 @@ const MARCA = {
   fundamental: { turma: 'Turma Nível Fundamental', kicker: 'TURMA NÍVEL FUNDAMENTAL', publico: 'Preparação para concursos de nível fundamental: Motorista, Merendeira, Auxiliar de Serviços Gerais, Vigia e cargos operacionais, um curso por edital, organizado aula por aula, em linguagem simples.',
     cargos: [
       ['🏛️', 'Rio Branco/MT · CEIBTEC', [['Motorista Categoria D', 1, 'rio-branco-motorista'], ['Apoio Educacional · Transporte Escolar', 1, 'rio-branco-transporte-escolar'], ['Apoio Educacional · Nutrição Escolar', 1, 'rio-branco-nutricao-escolar'], ['Apoio Educacional · Manutenção Escolar', 1, 'rio-branco-manutencao-escolar']]],
+      ['🥖', 'Lucas do Rio Verde/MT · Instituto Selecon', [['Padeiro', 1, 'lucas-do-rio-verde-padeiro']]],
       ['🛠️', 'Próximos cursos', [['Merendeira e Cozinheira', 0], ['Auxiliar de Serviços Gerais', 0], ['Vigia', 0], ['Gari e Agente de Limpeza', 0]]]
     ], estilo: 'no estilo da banca do concurso', autor: 'Aprovado na Polícia Penal e na Polícia Civil',
     unidade: 'Aula',
@@ -105,6 +106,13 @@ const MARCA = {
       nota: '30 questões objetivas (60 pontos) · elimina com menos de 20 pontos no total ou menos de 8 acertos nas 15 de Conhecimentos Específicos',
       especificos: ['Técnicas e rotinas de limpeza, conservação e organização', 'Produtos: uso, diluição, identificação e armazenamento', 'Equipamentos de proteção individual (EPI)', 'Prevenção de acidentes e incêndios', 'Pequenos reparos elétricos, hidráulicos, sanitários e de alvenaria', 'Comunicação de riscos', 'Limpeza de áreas internas, externas e sanitários', 'Jardinagem básica', 'Coleta seletiva e manejo de resíduos', 'Economia de água e energia', 'Acessibilidade, relações humanas e proteção da comunidade escolar', 'Lei Municipal nº 666/2015: cargos, perfis e atribuições'],
       acesso: 'até 24/01/2027, dia da prova'
+    }, {
+      slug: 'lucas-do-rio-verde-padeiro', ic: '🥖', cargo: 'Padeiro', orgao: 'Prefeitura de Lucas do Rio Verde/MT', banca: 'Instituto Selecon', prova: '14/02/2027', salario: 'R$ 2.995,40', selo: 'Inscrições até 20/01/2027', cor: 'a1', titulo: 'Padeiro · Lucas do Rio Verde/MT', sub: 'Concurso Público · Edital nº 001/2026 · Prefeitura de Lucas do Rio Verde/MT · Instituto Selecon',
+      dados: [['Vagas', 'cadastro reserva'], ['Salário', 'R$ 2.995,40'], ['Jornada', '40h semanais'], ['Inscrições', '16/12/2026 a 20/01/2027'], ['Prova objetiva', '14/02/2027 (preferencialmente à tarde)'], ['Etapas', 'Etapa única: prova objetiva'], ['Escolaridade', 'Ensino fundamental completo']],
+      provas: [['Língua Portuguesa', 10, '1,0'], ['Noções de Legislação Aplicada à Administração Pública', 10, '1,0'], ['Conhecimentos Específicos', 20, '1,5']],
+      nota: '40 questões de 4 alternativas (50 pontos) · aprovado com no mínimo 50% do total de pontos',
+      especificos: ['Matérias-primas da panificação e da confeitaria e função de cada ingrediente', 'Etapas do processo de panificação', 'Tipos de massas e produtos', 'Fermentação: tipos, fatores e defeitos', 'Cálculos aplicados à produção', 'Equipamentos e utensílios: uso, limpeza, conservação e segurança', 'Higiene e boas práticas (RDC nº 216/2004), contaminação cruzada e DTA', 'Recebimento, armazenamento e conservação', 'Alimentação escolar, larga escala e combate ao desperdício', 'Segurança do trabalho, EPI e primeiros socorros'],
+      acesso: 'até 14/02/2027, dia da prova'
     }] },
   pedagogia: { turma: 'Turma Pedagogia', kicker: 'TURMA PEDAGOGIA', publico: 'Preparação para concursos da educação: Pedagogo, Professor PE-I, Professor de Anos Iniciais e de Educação Infantil e cargos pedagógicos, um curso por edital, organizado aula por aula.',
     cargos: [
