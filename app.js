@@ -1359,7 +1359,7 @@ const Painel = {
   async render() {
     const c = $('conteudo'); c.innerHTML = '<div class="spin">Carregando painel…</div>';
     await this.carregar();
-    const abas = [['alunos', 'Alunos'], ['editais', 'Editais'], ['avisos', 'Mural'], ['material', 'Semanas e PDFs'], ['pix', 'Pix']];
+    const abas = [['alunos', 'Alunos'], ['editais', 'Editais'], ['avisos', 'Mural'], ['material', 'Semanas e PDFs'], ['whats', 'Enviar PDF'], ['pix', 'Pix']];
     c.innerHTML = `<div class="ptabs">${abas.map(([k, n]) => `<button data-aba="${k}" class="${this.aba === k ? 'on' : ''}">${n}</button>`).join('')}</div><div id="pBody"></div>`;
     c.querySelectorAll('[data-aba]').forEach(b => b.onclick = () => { this.aba = b.dataset.aba; this.render() });
     this['aba_' + this.aba]();
@@ -1509,6 +1509,72 @@ const Painel = {
     toast(r.error ? 'Erro: ' + r.error.message : 'PDF publicado!'); this.render();
   },
 
+
+  // --- Enviar PDF ao aluno pelo WhatsApp (arquivo direto, pelo menu de compartilhar do celular, ou link)
+  aba_whats() {
+    const P = 'envio', S = this.zap || (this.zap = { sel: new Set(), cache: {}, pasta: '' });
+    const nomeVis = n => n.replace(/^\d{13}-/, '').replace(/_/g, ' ').replace(/\.pdf$/i, '');
+    const limpa = n => n.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Za-z0-9.\- ]/g, '').trim().replace(/\s+/g, '_');
+    const podeArquivo = !!(navigator.canShare && window.File && navigator.canShare({ files: [new File(['x'], 't.pdf', { type: 'application/pdf' })] }));
+    $('pBody').innerHTML = `<div class="card pf"><div class="wt">📲 Enviar PDF para o aluno pelo WhatsApp</div>
+      <div class="wd">${podeArquivo ? '✅ Este aparelho envia o <b>arquivo PDF</b> direto: marque os PDFs, toque em <b>Enviar arquivo</b> e escolha WhatsApp e o aluno.' : '⚠️ Este aparelho/navegador não envia arquivo direto (comum no computador). Use <b>Enviar link</b>: o aluno toca no link e baixa o PDF. No celular, abra esta página no Chrome (Android) ou Safari (iPhone) para enviar o arquivo.'}</div>
+      <label>Pasta (concurso · cargo)</label><select id="zPasta"><option value="">Carregando…</option></select>
+      <div id="zLista" class="wd" style="margin-top:8px">Carregando PDFs…</div>
+      <label>WhatsApp do aluno (só para "Enviar link"; DDD + número)</label><input id="zFone" inputmode="numeric" placeholder="65999998888" value="${esc(S.fone || '')}">
+      <label>Mensagem</label><input id="zMsg" value="${esc(S.msg || 'Olá! Segue o seu material do Haroldo Concurso. Bons estudos!')}">
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn" id="zArq" style="background:#25D366">📎 Enviar arquivo</button><button class="btn" id="zLink">🔗 Enviar link (válido 7 dias)</button></div></div>
+      <div class="card pf"><div class="wt">Adicionar PDFs a esta lista</div>
+        <label>Pasta (nova ou existente)</label><input id="zNovaPasta" placeholder="Ex.: Barra do Garças · Médico ESF">
+        <input type="file" id="zUp" accept="application/pdf" multiple style="margin-top:6px"><button class="btn" id="zEnviar" style="margin-top:8px">Guardar PDFs</button></div>`;
+    const lista = async () => {
+      const r = await sb.storage.from('materiais').list(P, { limit: 1000, sortBy: { column: 'name', order: 'asc' } });
+      const pastas = (r.data || []).filter(x => !x.id).map(x => x.name);
+      if (!S.pasta || !pastas.includes(S.pasta)) S.pasta = pastas[0] || '';
+      $('zPasta').innerHTML = pastas.length ? pastas.map(p => `<option value="${esc(p)}" ${p === S.pasta ? 'selected' : ''}>${esc(p.replace(/_/g, ' '))}</option>`).join('') : '<option value="">Nenhuma pasta ainda</option>';
+      if (!S.pasta) { $('zLista').innerHTML = 'Nenhum PDF guardado. Use "Adicionar PDFs" abaixo.'; return }
+      const f = await sb.storage.from('materiais').list(P + '/' + S.pasta, { limit: 1000, sortBy: { column: 'name', order: 'asc' } });
+      const arqs = (f.data || []).filter(x => x.id && /\.pdf$/i.test(x.name));
+      S.arqs = arqs.map(x => ({ path: `${P}/${S.pasta}/${x.name}`, nome: nomeVis(x.name), tam: x.metadata?.size || 0 }));
+      $('zLista').innerHTML = S.arqs.length ? S.arqs.map((a, i) => `<label style="display:flex;gap:10px;align-items:center;font-weight:500;margin:8px 0"><input type="checkbox" data-zi="${i}" ${S.sel.has(a.path) ? 'checked' : ''} style="width:22px;height:22px;flex:none"><span style="flex:1">${esc(a.nome)} <small style="color:#5B6579">${a.tam ? Math.round(a.tam / 1024) + ' KB' : ''}${S.cache[a.path] ? ' · pronto' : ''}</small></span><button class="dl red" data-zrm="${i}">Excluir</button></label>`).join('') : 'Pasta vazia.';
+      $('zLista').querySelectorAll('[data-zi]').forEach(cb => cb.onchange = async () => {
+        const a = S.arqs[cb.dataset.zi]; if (!cb.checked) { S.sel.delete(a.path); return }
+        S.sel.add(a.path);
+        if (!S.cache[a.path]) { const d = await sb.storage.from('materiais').download(a.path); if (d.data) { S.cache[a.path] = new File([d.data], a.nome + '.pdf', { type: 'application/pdf' }); lista() } else toast('Não consegui preparar ' + a.nome) }
+      });
+      $('zLista').querySelectorAll('[data-zrm]').forEach(b => b.onclick = async e => { e.preventDefault(); if (b.dataset.conf !== '1') { b.dataset.conf = '1'; b.textContent = 'Confirmar?'; return }
+        const a = S.arqs[b.dataset.zrm]; await sb.storage.from('materiais').remove([a.path]); S.sel.delete(a.path); delete S.cache[a.path]; toast('PDF excluído da lista'); lista() });
+    };
+    $('zPasta').onchange = e => { S.pasta = e.target.value; S.sel.clear(); lista() };
+    $('zFone').oninput = e => S.fone = e.target.value; $('zMsg').oninput = e => S.msg = e.target.value;
+    $('zArq').onclick = async () => {
+      const sel = (S.arqs || []).filter(a => S.sel.has(a.path)); if (!sel.length) { toast('Marque pelo menos um PDF.'); return }
+      const files = sel.map(a => S.cache[a.path]).filter(Boolean);
+      if (files.length < sel.length) { toast('Aguarde: preparando os PDFs (aparece "pronto" ao lado).'); return }
+      if (!(navigator.canShare && navigator.canShare({ files }))) { toast('Este aparelho não envia arquivo direto. Use "Enviar link".'); return }
+      try { await navigator.share({ files, text: $('zMsg').value }); }
+      catch (e) { if (e.name !== 'AbortError') { try { await navigator.share({ files }); } catch (e2) { if (e2.name !== 'AbortError') toast('Não foi possível abrir o compartilhamento: ' + e2.message) } } }
+    };
+    $('zLink').onclick = async () => {
+      const sel = (S.arqs || []).filter(a => S.sel.has(a.path)); if (!sel.length) { toast('Marque pelo menos um PDF.'); return }
+      const w = window.open('', '_blank');
+      const r = await sb.storage.from('materiais').createSignedUrls(sel.map(a => a.path), 7 * 86400, { download: true });
+      if (r.error) { if (w) w.close(); toast('Erro ao gerar link: ' + r.error.message); return }
+      const txt = $('zMsg').value + '\n\n' + sel.map((a, i) => `📄 ${a.nome}\n${r.data[i].signedUrl}`).join('\n\n') + '\n\n(Link válido por 7 dias.)';
+      const fone = $('zFone').value.replace(/\D/g, ''); const num = fone ? (fone.length <= 11 ? '55' + fone : fone) : '';
+      const url = `https://wa.me/${num}?text=${encodeURIComponent(txt)}`;
+      if (w) w.location.href = url; else location.href = url;
+    };
+    $('zEnviar').onclick = async () => {
+      const arqs = [...$('zUp').files]; const pasta = limpa($('zNovaPasta').value) || S.pasta;
+      if (!arqs.length || !pasta) { toast('Escolha a pasta e os PDFs.'); return }
+      const b = $('zEnviar'); b.disabled = true;
+      for (let i = 0; i < arqs.length; i++) { b.textContent = `Enviando ${i + 1} de ${arqs.length}…`;
+        const up = await sb.storage.from('materiais').upload(`${P}/${pasta}/${Date.now()}-${limpa(arqs[i].name)}`, arqs[i], { contentType: 'application/pdf' });
+        if (up.error) { toast('Erro em ' + arqs[i].name + ': ' + up.error.message); break } }
+      S.pasta = pasta; toast('PDFs guardados!'); this.aba_whats();
+    };
+    lista();
+  },
   // --- Pix
   aba_pix() {
     $('pBody').innerHTML = `<div class="card pf"><div class="wt">Dados de pagamento</div><div class="wd">Aparecem para o aluno quando a mensalidade estiver para vencer ou vencida.</div>
