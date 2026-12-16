@@ -312,6 +312,9 @@ a.dl{text-decoration:none;display:inline-block}
   body.imprimindo{-webkit-print-color-adjust:exact;print-color-adjust:exact}
   body.imprimindo .aula figure.esq,.qcom figure.esq{overflow:visible;border:0;break-inside:avoid}
   body.imprimindo .aula figure.esq svg,.qcom figure.esq svg{min-width:0!important}
+  body.imprimindo .aula [style*="overflow-x"]{overflow:visible!important}
+  body.imprimindo .aula [style*="min-width"]{min-width:0!important}
+  body.imprimindo .aula svg{max-width:100%!important;height:auto;break-inside:avoid}
   body.imprimindo .aula figure.esq figcaption::after{display:none}
   body.imprimindo > *:not(#jogo){display:none!important}
   body.imprimindo #jogo{position:static;display:block;background:#fff}
