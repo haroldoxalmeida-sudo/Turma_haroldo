@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow"><title>Envio PDFs · Haroldo</title>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0f2a5f"><link rel="apple-touch-icon" href="../icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Envio PDFs">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#eef1f7;color:#172033;font-size:15px}
+header{background:linear-gradient(135deg,#0f2a5f,#1d4596);color:#fff;padding:18px 16px 16px;position:sticky;top:0;z-index:3}
+.k{color:#f2a900;font-weight:800;font-size:11px;letter-spacing:.16em}h1{margin:4px 0 0;font-size:20px}
+main{max-width:640px;margin:0 auto;padding:14px 14px 140px}
+.card{background:#fff;border-radius:14px;padding:14px;margin-bottom:10px;box-shadow:0 3px 12px rgba(15,42,95,.07)}
+input{font:inherit;width:100%;padding:12px;border:1px solid #d6dcea;border-radius:10px;margin:6px 0}
+button{font:inherit;border:0;border-radius:11px;padding:13px 16px;font-weight:800;cursor:pointer}
+.b{background:#0f2a5f;color:#fff;width:100%}.z{background:#25D366;color:#fff}.l{background:#e6ecf8;color:#0f2a5f}
+.kit h2{margin:0 0 2px;font-size:16px}.kit small{color:#5d6880}
+.f{display:flex;gap:12px;align-items:center;padding:11px 0;border-top:1px solid #e7ebf3}.f:first-of-type{border-top:0}
+.f input{width:24px;height:24px;margin:0;flex:none;accent-color:#25D366}.f b{display:block;font-size:14px;font-weight:600}.f span{font-size:12px;color:#5d6880}
+.bar{position:fixed;left:0;right:0;bottom:0;background:#fff;box-shadow:0 -4px 16px rgba(0,0,0,.1);padding:12px 14px calc(12px + env(safe-area-inset-bottom));z-index:4}
+.bar .in{max-width:640px;margin:0 auto;display:grid;gap:8px}.bar .r{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.msg{font-size:13px;color:#5d6880;text-align:center}.aviso{background:#fff8e1;border:1px solid #f5d77a;color:#6b5200;border-radius:12px;padding:12px;font-size:14px;margin-bottom:10px}
+.ok{color:#16804a;font-weight:700}
+</style></head><body>
+<header><div class="k">HAROLDO CONCURSO</div><h1>📲 Envio de PDFs ao aluno</h1></header>
+<main id="app"><div class="card">Carregando…</div></main>
+<div class="bar" id="bar" style="display:none"><div class="in"><div class="msg" id="selmsg">Marque os PDFs</div>
+<div class="r"><button class="z" id="bArq">📎 Enviar PDF</button><button class="l" id="bLink">🔗 Enviar link</button></div></div></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const sb=supabase.createClient('https://ewwuryyxuclzbrmeofhe.supabase.co','sb_publishable_thljmXVSK9bkqDysfUmNgA_DF3orVZS');
+const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const kb=n=>n>1048576?(n/1048576).toFixed(1).replace('.',',')+' MB':Math.round(n/1024)+' KB';
+const BASE=location.origin+location.pathname.replace(/envio\/.*$/,'')+'entrega/?k=';
+const S={kits:[],sel:new Map(),cache:{}};
+const podeArquivo=!!(navigator.canShare&&navigator.canShare({files:[new File(['x'],'t.pdf',{type:'application/pdf'})]}));
+async function prep(k,a){if(S.cache[a.id])return;const {data,error}=await sb.rpc('entrega_pdf',{k,arq:a.id});if(error||!data)throw error||new Error('vazio');
+  const bin=atob(data.replace(/\s/g,''));const u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);S.cache[a.id]=new File([u],a.nome,{type:'application/pdf'});}
+function barra(){const n=S.sel.size;$('bar').style.display=n?'block':'none';const prontos=[...S.sel.keys()].filter(id=>S.cache[id]).length;
+  $('selmsg').innerHTML=n?(prontos<n?`Preparando ${n-prontos} PDF(s)…`:`<span class="ok">${n} PDF(s) pronto(s) para enviar</span>`):'Marque os PDFs';}
+function login(msg){$('app').innerHTML=`<div class="card"><b>Entrar</b><p style="color:#5d6880;font-size:14px;margin:4px 0 8px">Use o mesmo e-mail e senha de administrador da plataforma.</p>${msg?`<div class="aviso">${esc(msg)}</div>`:''}
+  <input id="em" type="email" placeholder="E-mail" autocomplete="username"><input id="se" type="password" placeholder="Senha" autocomplete="current-password"><button class="b" id="en">Entrar</button></div>`;
+  $('en').onclick=async()=>{$('en').disabled=true;const {error}=await sb.auth.signInWithPassword({email:$('em').value.trim(),password:$('se').value});if(error)login('E-mail ou senha incorretos.');else carregar();};}
+async function carregar(){
+  const {data:{session}}=await sb.auth.getSession();if(!session)return login();
+  const {data,error}=await sb.rpc('envio_lista');if(error||data===null)return login('Esta conta não é de administrador.');
+  S.kits=data;
+  $('app').innerHTML=(podeArquivo?'':'<div class="aviso">Este navegador não envia o arquivo direto. No celular, abra este endereço no <b>Chrome</b> (Android) ou <b>Safari</b> (iPhone), fora de outros aplicativos. Enquanto isso, use <b>Enviar link</b>.</div>')+
+   (S.kits.length?S.kits.map((kt,i)=>`<div class="card kit"><h2>${esc(kt.titulo)}</h2><small>${esc(kt.subtitulo||'')}</small>
+     ${kt.arquivos.map((a,j)=>`<label class="f"><input type="checkbox" data-k="${i}" data-a="${j}"><div><b>${esc(a.titulo)}</b><span>${kb(a.tamanho)}</span></div></label>`).join('')}</div>`).join(''):'<div class="card">Nenhum material cadastrado ainda.</div>')+
+   `<div class="card" style="text-align:center"><button class="l" id="sair">Sair</button></div>`;
+  document.querySelectorAll('[data-k]').forEach(cb=>cb.onchange=async()=>{const kt=S.kits[cb.dataset.k],a=kt.arquivos[cb.dataset.a];
+    if(!cb.checked){S.sel.delete(a.id);return barra();}S.sel.set(a.id,{k:kt.chave,a});barra();
+    try{await prep(kt.chave,a);}catch(e){cb.checked=false;S.sel.delete(a.id);alertar('Não consegui preparar '+a.titulo);}barra();});
+  $('sair').onclick=async()=>{await sb.auth.signOut();S.sel.clear();barra();login();};
+}
+function alertar(t){$('selmsg').textContent=t;}
+$('bArq').onclick=async()=>{const itens=[...S.sel.values()];if(!itens.length)return;const files=itens.map(x=>S.cache[x.a.id]).filter(Boolean);
+  if(files.length<itens.length)return alertar('Aguarde: ainda preparando os PDFs.');
+  if(!(navigator.canShare&&navigator.canShare({files})))return alertar('Este navegador não envia arquivo. Use "Enviar link".');
+  try{await navigator.share({files});}catch(e){if(e.name!=='AbortError')alertar('Não abriu o compartilhar: '+e.message);}};
+$('bLink').onclick=()=>{const ks=[...new Set([...S.sel.values()].map(x=>x.k))];if(!ks.length)return;
+  const fone=(prompt('WhatsApp do aluno (DDD + número). Deixe vazio para escolher o contato no WhatsApp:')||'').replace(/\D/g,'');const n=fone?(fone.length<=11?'55'+fone:fone):'';
+  const t='Olá! Obrigado pela compra. Seu material do Haroldo Concurso está neste link (toque em Baixar em cada PDF):\n\n'+ks.map(k=>BASE+k).join('\n')+'\n\nBons estudos!';
+  location.href='https://wa.me/'+n+'?text='+encodeURIComponent(t);};
+carregar();
+</script></body></html>
