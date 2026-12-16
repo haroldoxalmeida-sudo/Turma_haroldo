@@ -12,7 +12,7 @@ main{max-width:640px;margin:0 auto;padding:14px 14px 140px}
 input{font:inherit;width:100%;padding:12px;border:1px solid #d6dcea;border-radius:10px;margin:6px 0}
 button{font:inherit;border:0;border-radius:11px;padding:13px 16px;font-weight:800;cursor:pointer}
 .b{background:#0f2a5f;color:#fff;width:100%}.z{background:#25D366;color:#fff}.l{background:#e6ecf8;color:#0f2a5f}
-.kit h2{margin:0 0 2px;font-size:16px}.kit small{color:#5d6880}
+.sec{font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#5d6880;margin:16px 4px 8px}.cab{display:flex;justify-content:space-between;align-items:center;cursor:pointer}.cab span{color:#5d6880;font-size:18px}.kit h2{margin:0 0 2px;font-size:16px}.kit small{color:#5d6880}
 .f{display:flex;gap:12px;align-items:center;padding:11px 0;border-top:1px solid #e7ebf3}.f:first-of-type{border-top:0}
 .f input{width:24px;height:24px;margin:0;flex:none;accent-color:#25D366}.f b{display:block;font-size:14px;font-weight:600}.f span{font-size:12px;color:#5d6880}
 .bar{position:fixed;left:0;right:0;bottom:0;background:#fff;box-shadow:0 -4px 16px rgba(0,0,0,.1);padding:12px 14px calc(12px + env(safe-area-inset-bottom));z-index:4}
@@ -30,7 +30,7 @@ const sb=supabase.createClient('https://ewwuryyxuclzbrmeofhe.supabase.co','sb_pu
 const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const kb=n=>n>1048576?(n/1048576).toFixed(1).replace('.',',')+' MB':Math.round(n/1024)+' KB';
 const BASE=location.origin+location.pathname.replace(/envio\/.*$/,'')+'entrega/?k=';
-const S={kits:[],sel:new Map(),cache:{}};
+const S={kits:[],aberto:{},sel:new Map(),cache:{}};
 const podeArquivo=!!(navigator.canShare&&navigator.canShare({files:[new File(['x'],'t.pdf',{type:'application/pdf'})]}));
 async function prep(k,a){if(S.cache[a.id])return;const {data,error}=await sb.rpc('entrega_pdf',{k,arq:a.id});if(error||!data)throw error||new Error('vazio');
   S.b64=S.b64||{};S.b64[a.id]=data.replace(/\s/g,'');const bin=atob(S.b64[a.id]);const u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);S.cache[a.id]=new File([u],a.nome,{type:'application/pdf'});}
@@ -41,16 +41,20 @@ function login(msg){$('app').innerHTML=`<div class="card"><b>Entrar</b><p style=
   $('en').onclick=async()=>{$('en').disabled=true;const {error}=await sb.auth.signInWithPassword({email:$('em').value.trim(),password:$('se').value});if(error)login('E-mail ou senha incorretos.');else carregar();};}
 async function carregar(){
   const {data:{session}}=await sb.auth.getSession();if(!session)return login();
-  const {data,error}=await sb.rpc('envio_lista');if(error||data===null)return login('Esta conta não é de administrador.');
-  S.kits=data;
-  $('app').innerHTML=(podeArquivo?'':'<div class="aviso">Este navegador não envia o arquivo direto. No celular, abra este endereço no <b>Chrome</b> (Android) ou <b>Safari</b> (iPhone), fora de outros aplicativos. Enquanto isso, use <b>Enviar link</b>.</div>')+
-   (S.kits.length?S.kits.map((kt,i)=>`<div class="card kit"><h2>${esc(kt.titulo)}</h2><small>${esc(kt.subtitulo||'')}</small>
-     ${kt.arquivos.map((a,j)=>`<label class="f"><input type="checkbox" data-k="${i}" data-a="${j}"><div><b>${esc(a.titulo)}</b><span>${kb(a.tamanho)} · <i data-st="${a.id}">${S.cache[a.id]?'✓ pronto':'preparando…'}</i></span></div></label>`).join('')}</div>`).join(''):'<div class="card">Nenhum material cadastrado ainda.</div>')+
-   `<div class="card" style="text-align:center"><button class="l" id="sair">Sair</button><div style="font-size:11px;color:#8a93a6;margin-top:10px">Diagnóstico: envio de arquivo ${podeArquivo?'DISPONÍVEL':'INDISPONÍVEL'} · ${esc(/iPhone|iPad/.test(navigator.userAgent)?'iPhone/iPad':/Android/.test(navigator.userAgent)?'Android':'Outro')} · ${esc(/CriOS|Chrome/.test(navigator.userAgent)?'Chrome':/Safari/.test(navigator.userAgent)?'Safari':'Outro navegador')}${/wv|FBAN|Instagram|WhatsApp|Claude/i.test(navigator.userAgent)?' · dentro de outro app':''}</div></div>`;
-  document.querySelectorAll('[data-k]').forEach(cb=>cb.onchange=async()=>{const kt=S.kits[cb.dataset.k],a=kt.arquivos[cb.dataset.a];
-    if(!cb.checked){S.sel.delete(a.id);return barra();}S.sel.set(a.id,{k:kt.chave,a});barra();
-    try{await prep(kt.chave,a);}catch(e){cb.checked=false;S.sel.delete(a.id);alertar('Não consegui preparar '+a.titulo);}barra();});
-  (async()=>{for(const kt of S.kits)for(const a of kt.arquivos){try{await prep(kt.chave,a);const el=document.querySelector(`[data-st="${a.id}"]`);if(el)el.textContent='✓ pronto';}catch(e){const el=document.querySelector(`[data-st="${a.id}"]`);if(el)el.textContent='erro ao preparar';}barra();}})();
+  const r=await sb.rpc('envio_lista');if(r.error||r.data===null)return login('Esta conta não é de administrador.');
+  S.kits=r.data;desenhar();
+}
+function desenhar(){
+  const grupos=[...new Set(S.kits.map(k=>k.concurso))];
+  $('app').innerHTML=(podeArquivo||window.AndroidApp?'':'<div class="aviso">Para enviar o arquivo, use o aplicativo Envio PDFs instalado no celular.</div>')+
+   (S.kits.length?grupos.map(g=>`<div class="sec">${esc(g)}</div>`+S.kits.map((kt,i)=>kt.concurso!==g?'':`<div class="card kit"><div class="cab" data-ab="${i}"><div><h2>${esc(kt.titulo)}</h2><small>${kt.arquivos.length} PDF${kt.arquivos.length>1?'s':''}</small></div><span>${S.aberto[i]?'▲':'▼'}</span></div>
+     ${S.aberto[i]?`<button class="l" data-todos="${i}" style="width:100%;margin:8px 0;padding:9px">Marcar todos</button>`+kt.arquivos.map((a,j)=>`<label class="f"><input type="checkbox" data-k="${i}" data-a="${j}" ${S.sel.has(a.id)?'checked':''}><div><b>${esc(a.titulo)}</b><span>${kb(a.tamanho)} · <i data-st="${a.id}">${S.cache[a.id]?'✓ pronto':'preparando…'}</i></span></div></label>`).join(''):''}</div>`).join('')).join(''):'<div class="card">Nenhum material cadastrado ainda.</div>')+
+   `<div class="card" style="text-align:center"><button class="l" id="sair">Sair</button></div>`;
+  const marcar=(i,j,on)=>{const kt=S.kits[i],a=kt.arquivos[j];if(on)S.sel.set(a.id,{k:kt.chave,a});else S.sel.delete(a.id);};
+  document.querySelectorAll('[data-ab]').forEach(h=>h.onclick=()=>{const i=h.dataset.ab;S.aberto[i]=!S.aberto[i];desenhar();
+    if(S.aberto[i])(async()=>{for(const a of S.kits[i].arquivos){if(!S.cache[a.id]){try{await prep(S.kits[i].chave,a);}catch(e){}}const el=document.querySelector(`[data-st="${a.id}"]`);if(el)el.textContent=S.cache[a.id]?'✓ pronto':'erro ao preparar';barra();}})();});
+  document.querySelectorAll('[data-todos]').forEach(b=>b.onclick=()=>{const i=b.dataset.todos;S.kits[i].arquivos.forEach((a,j)=>marcar(i,j,true));desenhar();barra();});
+  document.querySelectorAll('[data-k]').forEach(cb=>cb.onchange=()=>{marcar(cb.dataset.k,cb.dataset.a,cb.checked);barra();});
   $('sair').onclick=async()=>{await sb.auth.signOut();S.sel.clear();barra();login();};
 }
 function alertar(t){$('selmsg').textContent=t;$('bar').style.display='block';}
