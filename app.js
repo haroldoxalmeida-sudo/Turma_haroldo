@@ -1592,7 +1592,7 @@ const Aula = {
     const marca = usuario ? esc(`${usuario.user_metadata?.nome || ''} · ${usuario.email}`) : 'Amostra grátis · Haroldo Concurso';
     $('jCorpo').innerHTML = `<div class="rprog"><div id="aProg"></div></div><div class="rbar"><button class="rb" id="aSum">☰ <span>Sumário</span></button><button class="rb" id="aMenos" aria-label="Diminuir letra">A−</button><button class="rb" id="aMais" aria-label="Aumentar letra">A+</button><button class="rb" id="aTema" aria-label="Modo noturno">🌙</button><span class="rtempo" id="aTempo"></span><button class="dl gold" id="aPdf">Baixar PDF</button></div>
       <div class="rlay"><aside class="rsum" id="rSum"></aside><div class="rtexto">
-      <div class="wm" aria-hidden="true">${Array(40).fill(`<span>${marca}</span>`).join('')}</div>
+      <div class="wm" aria-hidden="true">${usuario ? `Uso exclusivo de ${marca}` : marca}</div>
       <article class="aula">${html}<p class="uso">${usuario ? `Material de uso exclusivo de ${marca}.` : `Amostra grátis da ${MARCA.turma}.`} Proibida a reprodução ou o compartilhamento.</p></article><div id="aFim"></div>${Demo.cta()}</div></div>`;
     $('jCorpo').scrollTop = 0;
     this.leitor(id);
