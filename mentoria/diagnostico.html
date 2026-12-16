@@ -161,14 +161,21 @@ function montar(o) {
   return { formato: FORMATO, versao: VERSAO, geradoEm: new Date().toISOString(), aluno: { nome: o.nome, email: o.email.toLowerCase(), whatsapp: o.whatsapp }, diag, pagamento: { preferencia: o.pagamento, valorMensal: 150 } };
 }
 function resumo(p) {
-  const d = p.diag, tot = d.disp.reduce((s, x) => s + x, 0);
-  return [`DIAGNÓSTICO · MENTORIA HAROLDO CONCURSO`, `Nome: ${p.aluno.nome}`, `E-mail: ${p.aluno.email}`, p.aluno.whatsapp && `WhatsApp: ${p.aluno.whatsapp}`,
-    `Concurso: ${d.concurso}`, `Cargo: ${d.cargo || 'não informado'}`, `Situação: ${d.situacao === 'depois' ? 'edital publicado' : 'antes do edital'}`, d.dataProva && `Data da prova: ${d.dataProva.split('-').reverse().join('/')}`,
-    `Nível: ${NIVEIS[d.nivel]}`, `Minutos por dia: ${d.disp.map((v, i) => `${DSEM_C[i]} ${v}`).join(' · ')} (total ${minH(tot)}/semana)`, `Descanso: ${DSEM[d.descanso]}`,
-    d.historico && `Histórico: ${d.historico}`, d.discEst && `Já estudou: ${d.discEst}`, d.materiais && `Materiais: ${d.materiais}`, d.rotina && `Rotina: ${d.rotina}`, d.difs && `Dificuldades: ${d.difs}`, d.obs && `Observações: ${d.obs}`, p.pagamento && `Pagamento preferido: ${p.pagamento.preferencia === 'cartao' ? 'cartão de crédito' : 'Pix'} (R$ 150/mês, a confirmar com o mentor)`].filter(Boolean).join('\n');
+  const d = p.diag, a = p.aluno, tot = d.disp.reduce((s, x) => s + x, 0), um = v => String(v || '').replace(/\s*\n\s*/g, ' / ').trim();
+  const ordem = [1, 2, 3, 4, 5, 6, 0], B = '\u0000';
+  const dia = i => +d.descanso === i ? `• ${DSEM[i]}: descanso` : `• ${DSEM[i]}: ${d.disp[i] ? `${minH(d.disp[i])} (${d.disp[i]} min)` : 'sem estudo'}`;
+  const L = ['*MENTORIA HAROLDO CONCURSO*', '_Diagnóstico inicial_', B,
+    '👤 *Dados*', `• Nome: ${um(a.nome)}`, `• E-mail: ${um(a.email)}`, a.whatsapp && `• WhatsApp: ${um(a.whatsapp)}`, B,
+    '🎯 *Objetivo*', `• Concurso: ${um(d.concurso)}`, `• Cargo: ${um(d.cargo) || 'não definido'}`, `• Situação: ${d.situacao === 'depois' ? 'edital publicado' : 'antes do edital'}`, d.dataProva && `• Data da prova: ${d.dataProva.split('-').reverse().join('/')}`, `• Nível: ${NIVEIS[d.nivel]}`, B,
+    '⏰ *Rotina e disponibilidade*', ...ordem.map(dia), `• Total: ${minH(tot)} por semana`, d.rotina && `• Rotina: ${um(d.rotina)}`, B,
+    (d.historico || d.discEst || d.materiais) && '📚 *Histórico*', d.historico && `• Provas e estudos: ${um(d.historico)}`, d.discEst && `• Já estudou: ${um(d.discEst)}`, d.materiais && `• Materiais: ${um(d.materiais)}`, (d.historico || d.discEst || d.materiais) && B,
+    (d.difs || d.obs) && '⚠️ *Dificuldades e observações*', d.difs && `• Dificuldades: ${um(d.difs)}`, d.obs && `• Observações: ${um(d.obs)}`, (d.difs || d.obs) && B,
+    p.pagamento && '💳 *Pagamento*', p.pagamento && `• Preferência: ${p.pagamento.preferencia === 'cartao' ? 'cartão de crédito' : 'Pix'}`, p.pagamento && '• Valor: R$ 150 por mês (a confirmar com o mentor)', p.pagamento && B,
+    `_Enviado pelo formulário da mentoria em ${new Date(p.geradoEm).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' })} · v1_`];
+  return L.filter(Boolean).filter((x, i, arr) => !(x === B && arr[i - 1] === B)).join('\n').split(B).join('');
 }
 let PACOTE = null;
-const textoCompleto = p => resumo(p) + '\n\n--- código para a mentoria (não apague) ---\n' + JSON.stringify(p);
+const textoCompleto = p => resumo(p);
 const nomeArq = p => 'diagnostico-' + (p.aluno.nome.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'aluno') + '.json';
 function arquivo(p) { return new File([JSON.stringify(p, null, 1)], nomeArq(p), { type: 'application/json' }) }
 
@@ -178,7 +185,7 @@ $('bConcluir').onclick = () => {
   box.classList.add('hidden'); PACOTE = montar(o);
   $('resumo').textContent = resumo(PACOTE);
   const txt = textoCompleto(PACOTE);
-  $('bWa').href = 'https://wa.me/' + WHATS_MENTOR + '?text=' + encodeURIComponent(txt.length > 3500 ? resumo(PACOTE) + '\n\n(Resumo. O arquivo completo vai em seguida.)' : txt);
+  $('bWa').href = 'https://wa.me/' + WHATS_MENTOR + '?text=' + encodeURIComponent(txt);
   const podeArq = !!(navigator.canShare && navigator.canShare({ files: [arquivo(PACOTE)] }));
   $('bShare').classList.toggle('hidden', !podeArq);
   $('f').classList.add('hidden'); $('barra').classList.add('hidden'); $('fim').classList.remove('hidden'); scrollTo(0, 0);

@@ -241,8 +241,10 @@ function acessoHtml() {
 // Formato versionado: { formato: 'mentoria-hc-diagnostico', versao: 1, geradoEm, aluno: { nome, email, whatsapp }, diag: { ... } }
 const FORMATO_DIAG = 'mentoria-hc-diagnostico';
 function lerPacoteDiag(txt) {
-  txt = String(txt || ''); const i = txt.indexOf('{'); if (i < 0) throw new Error('Não achei o código do diagnóstico. Use o arquivo .json ou cole a mensagem inteira, com o “código para a mentoria”.');
-  let p = null; for (let j = txt.lastIndexOf('}'); j > i && !p; j = txt.lastIndexOf('}', j - 1)) { try { p = JSON.parse(txt.slice(txt.indexOf('{"formato"') >= 0 ? txt.indexOf('{"formato"') : i, j + 1)) } catch (e) { } }
+  txt = String(txt || ''); let p = null;
+  const i = txt.indexOf('{"formato"') >= 0 ? txt.indexOf('{"formato"') : txt.trim().startsWith('{') ? txt.indexOf('{') : -1;
+  if (i >= 0) for (let j = txt.lastIndexOf('}'); j > i && !p; j = txt.lastIndexOf('}', j - 1)) { try { p = JSON.parse(txt.slice(i, j + 1)) } catch (e) { } }
+  if (!p) p = textoParaPacote(txt);
   if (!p || p.formato !== FORMATO_DIAG) throw new Error('Este conteúdo não é um diagnóstico da mentoria.');
   if (p.versao !== 1) throw new Error('Versão do formulário desconhecida (' + p.versao + '). Atualize a página.');
   const d = p.diag || {}, disp = Array.isArray(d.disp) ? d.disp.slice(0, 7).map(Number) : [];
@@ -252,11 +254,33 @@ function lerPacoteDiag(txt) {
   if (p.pagamento && ['pix', 'cartao'].includes(p.pagamento.preferencia)) diag.pagamento = p.pagamento.preferencia;
   return { aluno: { nome: txtc(p.aluno && p.aluno.nome, 120), email: txtc(p.aluno && p.aluno.email, 200).toLowerCase(), whatsapp: txtc(p.aluno && p.aluno.whatsapp, 30) }, geradoEm: txtc(p.geradoEm, 40), diag };
 }
+// Lê a mensagem formatada do WhatsApp (linhas "• Rótulo: valor")
+function textoParaPacote(txt) {
+  const t = String(txt || '').replace(/\r/g, '');
+  if (!/diagn[óo]stico/i.test(t) || !/•\s*Concurso\s*:/i.test(t)) throw new Error('Não reconheci a mensagem. Cole a mensagem inteira do diagnóstico, do título até o fim, ou use o arquivo .json.');
+  const campos = {};
+  for (const ln of t.split('\n')) {
+    const m = ln.match(/^\s*[•·\-*]\s*([^:]{2,40}?)\s*:\s*(.*)$/); if (!m) continue;
+    const k = m[1].replace(/[*_]/g, '').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); campos[k] = m[2].replace(/^\*|\*$/g, '').trim();
+  }
+  const g = k => campos[k] || '';
+  const dias = ['domingo', 'segunda', 'terca', 'quarta', 'quinta', 'sexta', 'sabado'];
+  let descanso = ''; const disp = dias.map((n, i) => { const v = g(n); if (/descanso/i.test(v)) { descanso = i; return 0 } const mm = v.match(/\((\d+)\s*min\)/) || v.match(/^(\d+)\s*min/); return mm ? +mm[1] : 0 });
+  if (!dias.some(n => n in campos)) throw new Error('A mensagem não tem os minutos por dia. Cole a mensagem inteira.');
+  const niv = { 'iniciante': 'iniciante', 'intermediario': 'intermediario', 'avancado': 'avancado' }[g('nivel').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')] || '';
+  const dp = g('data da prova').match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+  const pref = /cart/i.test(g('preferencia')) ? 'cartao' : /pix/i.test(g('preferencia')) ? 'pix' : '';
+  const em = t.match(/em (\d{2})\/(\d{2})\/(\d{4}),? (\d{2}):(\d{2}) · v1/); const geradoEm = em ? new Date(+em[3], em[2] - 1, +em[1], +em[4], +em[5]).toISOString() : '';
+  const cargo = g('cargo');
+  return { formato: FORMATO_DIAG, versao: 1, geradoEm, aluno: { nome: g('nome'), email: g('e-mail') || g('email'), whatsapp: g('whatsapp') },
+    diag: { concurso: g('concurso'), cargo: /^n[ãa]o definido$/i.test(cargo) ? '' : cargo, situacao: /publicado/i.test(g('situacao')) ? 'depois' : 'antes', dataProva: dp ? `${dp[3]}-${dp[2]}-${dp[1]}` : '', nivel: niv, historico: g('provas e estudos'), disp, descanso, rotina: g('rotina'), materiais: g('materiais'), discEst: g('ja estudou'), difs: g('dificuldades'), obs: g('observacoes') },
+    pagamento: pref ? { preferencia: pref, valorMensal: 150 } : null };
+}
 let PAC_DIAG = null;
 function folhaImpDiag() {
   const a = aluno(R.mAluno); PAC_DIAG = null;
-  sheet(`<h2>Importar diagnóstico</h2><div class="small">Para <b>${esc(a.nome)}</b>. Escolha o arquivo .json que o aluno mandou ou cole a mensagem inteira do WhatsApp. Você confere antes de gravar.</div>
-    <div class="f"><label>Arquivo do aluno</label><input type="file" id="impArq" accept=".json,application/json,text/plain"><label>Ou cole a mensagem</label><textarea id="impTxt" style="min-height:110px;font-size:12px" placeholder="Cole aqui o texto, incluindo a parte “código para a mentoria”"></textarea>
+  sheet(`<h2>Importar diagnóstico</h2><div class="small">Para <b>${esc(a.nome)}</b>. Cole a mensagem que o aluno mandou no WhatsApp (inteira, do título até o fim) ou escolha o arquivo .json. Você confere antes de gravar.</div>
+    <div class="f"><label>Arquivo do aluno</label><input type="file" id="impArq" accept=".json,application/json,text/plain"><label>Ou cole a mensagem</label><textarea id="impTxt" style="min-height:110px;font-size:12px" placeholder="Cole aqui a mensagem do diagnóstico"></textarea>
     <div class="row end"><button type="button" class="btn" id="impVer">Conferir</button></div></div><div id="impPrev"></div>`);
   $('impVer').onclick = async () => {
     const box = $('impPrev'); let txt = $('impTxt').value; const f = $('impArq').files[0];
