@@ -252,7 +252,7 @@ let CURSO = MARCA.curso || null;
 // plataformas de assinatura que também vendem curso por concurso (ex.: Área Médica): a aba "Material por concurso" vira a vitrine de cursos, igual à Turma Pedagogia
 // assinatura fora da vitrine pública: só abre pelo link direto (?aba=assinatura), enviado ao assinante
 const LINK_ASSIN = new URLSearchParams(location.search).get('aba') === 'assinatura';
-const CURSO_ASSIN = MARCA.assin && MARCA.concursos ? { preco: 'R$ ' + (MARCA.preco || '49,99'), acesso: 'até o dia da prova' } : null;
+const CURSO_ASSIN = MARCA.assin && ((MARCA.concursos || []).length || (MARCA.destaques || []).length) ? { preco: 'R$ ' + (MARCA.preco || '49,99'), acesso: 'até o dia da prova' } : null;
 const modoCurso = on => { if (CURSO_ASSIN) CURSO = on ? CURSO_ASSIN : null };
 // aluno logado em curso de concurso (trilha com acesso_ate) dentro de plataforma de assinatura
 const ehCurso = () => { try { return !!(CURSO || (Aluno.trilha && Aluno.trilha.acesso_ate)) } catch (e) { return !!CURSO } };
@@ -614,7 +614,7 @@ const Demo = {
       <button class="btn sec2" data-assinar>Já decidi: criar minha conta</button></div>`;
   },
   render() {
-    if (MARCA.assin) { modoCurso(this.aba === 'concurso' || !!this.curso || !!this.conc); if (!CURSO) return this.renderAssin() }
+    if (MARCA.assin) { if (!LINK_ASSIN) this.aba = 'concurso'; modoCurso(this.aba === 'concurso' || !!this.curso || !!this.conc); if (!CURSO) return this.renderAssin() }
     if (CURSO) return this.curso ? this.renderCurso() : this.conc ? this.renderConcurso() : this.renderVitrine();
     if (MARCA.cargos) return this.renderCapa();
     const c = $('conteudo'), its = this.itens;
