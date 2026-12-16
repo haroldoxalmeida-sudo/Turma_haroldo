@@ -250,10 +250,12 @@ const MARCA = {
 }[PLAT];
 let CURSO = MARCA.curso || null;
 // plataformas de assinatura que também vendem curso por concurso (ex.: Área Médica): a aba "Material por concurso" vira a vitrine de cursos, igual à Turma Pedagogia
+// assinatura fora da vitrine pública: só abre pelo link direto (?aba=assinatura), enviado ao assinante
+const LINK_ASSIN = new URLSearchParams(location.search).get('aba') === 'assinatura';
 const CURSO_ASSIN = MARCA.assin && MARCA.concursos ? { preco: 'R$ ' + (MARCA.preco || '49,99'), acesso: 'até o dia da prova' } : null;
 const modoCurso = on => { if (CURSO_ASSIN) CURSO = on ? CURSO_ASSIN : null };
 // aluno logado em curso de concurso (trilha com acesso_ate) dentro de plataforma de assinatura
-const ehCurso = () => !!(CURSO || (typeof Aluno !== 'undefined' && Aluno.trilha && Aluno.trilha.acesso_ate));
+const ehCurso = () => { try { return !!(CURSO || (Aluno.trilha && Aluno.trilha.acesso_ate)) } catch (e) { return !!CURSO } };
 // Plataformas organizadas por aula (ex.: Área Administrativa): troca "Semana" por "Aula" só no texto exibido
 let trocaAtiva = false;
 function ativaTroca() {
@@ -269,7 +271,7 @@ function ativaTroca() {
 }
 if (MARCA.unidade) ativaTroca();
 // curso por concurso dentro de plataforma semanal (trilha com acesso_ate): organizado por aula
-const porAula = () => !!(MARCA.unidade || (typeof Aluno !== 'undefined' && Aluno.trilha && Aluno.trilha.acesso_ate));
+const porAula = () => { try { return !!(MARCA.unidade || (Aluno.trilha && Aluno.trilha.acesso_ate)) } catch (e) { return !!MARCA.unidade } };
 const PRECO = 'R$ ' + (MARCA.preco || '49,90');
 const NA_ASSIN = CURSO ? 'No curso completo' : 'Na assinatura';
 
@@ -307,7 +309,9 @@ const Demo = {
   comoFunciona() {
     const passos = [
       CURSO ? ['Compre o curso e entre', 'Pagamento único no Pix, sem mensalidade. Você cria sua conta e o acesso ao curso é liberado no mesmo dia, até a data definida para o seu curso, no celular e no computador.'] : ['Assine e entre', `${PRECO} por mês no Pix. Você cria sua conta e o acesso é liberado no mesmo dia, no celular e no computador.`],
-      ...(MARCA.unidade ? [
+      ...(CURSO && !MARCA.unidade ? [
+      ['Escolha a disciplina', 'O curso é organizado pelas disciplinas do edital do seu cargo, tudo liberado desde o primeiro dia.'],
+      ['Em cada disciplina, 4 itens', 'Teoria completa em PDF, questões comentadas (reais da banca e inéditas no estilo dela), mapas mentais e flashcards.']] : MARCA.unidade ? [
       ['O curso inteiro liberado, aula por aula', 'Todas as aulas ficam abertas desde o primeiro dia, na ordem do conteúdo programático do edital. Você vai da Aula 1 em diante, no seu ritmo.'],
       ['Estude cada aula em 3 passos', 'Leia a Aula Completa (com o mapa mental), resolva as questões comentadas e revise com os flashcards.']] : [
       ['Monte seu cronograma', 'Diga quais dias e quantas horas você tem. A plataforma encaixa as etapas na sua rotina e mostra o que estudar hoje.'],
@@ -320,8 +324,8 @@ const Demo = {
       ['📘', 'Aula Completa', 'Teoria completa, sem resumão. Quando cita um artigo de lei, o texto vem ali mesmo. Tem esquemas visuais e mapa mental no fim. Leia na tela ou baixe em PDF.'],
       ['✍️', 'Questões comentadas', `Questões ${MARCA.estilo}. O comentário é uma mini aula: por que a certa está certa, por que cada errada está errada e qual é a armadilha.`],
       ['🃏', 'Flashcards', 'Um ponto por card, tirado da aula. Cada card volta em 1, 3, 7, 15 e 30 dias, para você não esquecer.'],
-      ['🏆', 'Simulado semanal', 'Questões das disciplinas da semana, com tempo de prova e resultado por disciplina.'],
-      ['📋', 'Edital do seu concurso', 'Mande o edital da sua prova e o Haroldo organiza as aulas na ordem do conteúdo programático.']
+      ...(CURSO ? [['🧠', 'Mapas mentais', 'Um conjunto por disciplina, com os assuntos da teoria, as palavras-chave e as pegadinhas de prova.']] : [['🏆', 'Simulado semanal', 'Questões das disciplinas da semana, com tempo de prova e resultado por disciplina.'],
+      ['📋', 'Edital do seu concurso', 'Mande o edital da sua prova e o Haroldo organiza as aulas na ordem do conteúdo programático.']])
     ];
     return `<div class="sec" id="comoF">${CURSO ? 'Como funciona o curso' : 'Como funciona a Turma'}</div>
       <div class="cf"><div class="tls">${passos.map(([t, d], i) => `<div class="tl cfp"><div class="tl-n">${i + 1}</div><div class="tl-t"><b>${t}</b><span>${d}</span></div></div>`).join('')}</div></div>
@@ -408,7 +412,7 @@ const Demo = {
         <details class="dq-d" open><summary>A base que todo curso de ${MARCA.area || 'enfermagem'} traz</summary><ul>${MARCA.vazio.base.map(x => `<li>${esc(x)}</li>`).join('')}</ul></details>
         <div class="dq-b"><a class="wa" href="https://wa.me/5565996818656?text=${encodeURIComponent(`Oi Haroldo! Quero um curso da ${MARCA.turma} para o meu concurso.`)}" target="_blank" rel="noopener">💬 Enviar meu edital no WhatsApp</a><button class="btn sec2" data-assinar>Já comprei: criar minha conta</button></div></div>` : ''}
       ${breve.length ? `<div class="breve"><b>Próximos cursos</b>${breve.map(n => `<span>${esc(n)}</span>`).join('')}</div>` : ''}
-      ${CURSO_ASSIN ? `<div class="dq" style="margin-top:14px"><div class="dq-h"><span>📚</span><div><b>Quer estudar para vários concursos de ${MARCA.area}?</b><small>Na assinatura mensal (${PRECO}/mês) você tem todo o conteúdo, parte básica e específica, organizado em uma semana de estudos por vez.</small></div></div><div class="dq-b"><button class="btn sec2" id="vtAssin">Conhecer a assinatura mensal ›</button></div></div>` : ''}
+      ${CURSO_ASSIN && LINK_ASSIN ? `<div class="dq" style="margin-top:14px"><div class="dq-h"><span>📚</span><div><b>Quer estudar para vários concursos de ${MARCA.area}?</b><small>Na assinatura mensal (${PRECO}/mês) você tem todo o conteúdo, parte básica e específica, organizado em uma semana de estudos por vez.</small></div></div><div class="dq-b"><button class="btn sec2" id="vtAssin">Conhecer a assinatura mensal ›</button></div></div>` : ''}
       ${this.comoFunciona()}
       ${this.cta(true)}</div>`;
     $('cpComo').onclick = () => $('comoF')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -434,9 +438,9 @@ const Demo = {
         <small class="dq-n">${esc(d.nota)}</small>
         <details class="dq-d"><summary>Ver os conhecimentos específicos do edital</summary><ul>${d.especificos.map(x => `<li>${esc(x)}</li>`).join('')}</ul></details></div>
       <div class="sec">Amostra grátis do material</div>
-      ${t && (t.itens || []).length ? `<div class="dq"><b style="color:var(--navy)">Teste o curso agora, sem cadastro</b><p class="wd" style="margin:4px 0 10px">A Etapa 1 completa, do jeito que o aluno usa na plataforma:</p>${this.resumoAmostra(t)}<button class="btn" style="width:100%" data-cargo="${esc(d.trilha || d.slug)}" data-cn="${esc(d.cargo + ' · ' + d.orgao)}">👀 Abrir a amostra grátis</button>${d.amostra ? `<a class="btn sec2" style="width:100%;display:block;text-align:center;text-decoration:none;margin-top:8px" href="${esc(d.amostra)}" target="_blank" rel="noopener">📄 Ver também a amostra em PDF</a>` : ''}</div>`
+      ${t && (t.itens || []).length ? `<div class="dq"><b style="color:var(--navy)">Teste o curso agora, sem cadastro</b><p class="wd" style="margin:4px 0 10px">A amostra completa, do jeito que o aluno usa na plataforma:</p>${this.resumoAmostra(t)}<button class="btn" style="width:100%" data-cargo="${esc(d.trilha || d.slug)}" data-cn="${esc(d.cargo + ' · ' + d.orgao)}">👀 Abrir a amostra grátis</button>${d.amostra ? `<a class="btn sec2" style="width:100%;display:block;text-align:center;text-decoration:none;margin-top:8px" href="${esc(d.amostra)}" target="_blank" rel="noopener">📄 Ver também a amostra em PDF</a>` : ''}</div>`
         : d.amostra ? `<div class="dq"><b style="color:var(--navy)">Veja o material por dentro, sem cadastro</b><p class="wd" style="margin:4px 0 10px">Páginas reais da teoria esquematizada e das questões comentadas deste curso, do jeito que o aluno recebe.</p><a class="btn" style="width:100%;display:block;text-align:center;text-decoration:none" href="${esc(d.amostra)}" target="_blank" rel="noopener">👀 Abrir a amostra grátis (PDF)</a></div>`
-        : t ? `<div class="dq"><b style="color:var(--navy)">Teste a Etapa 1 do curso, sem cadastro</b><p class="wd" style="margin:4px 0 10px">Aula completa e questões comentadas, do jeito que o aluno usa.</p><button class="btn" style="width:100%" data-cargo="${esc(d.trilha || d.slug)}" data-cn="${esc(d.cargo + ' · ' + d.orgao)}">👀 Abrir a amostra grátis</button></div>`
+        : t ? `<div class="dq"><b style="color:var(--navy)">Teste a amostra do curso, sem cadastro</b><p class="wd" style="margin:4px 0 10px">Aula completa e questões comentadas, do jeito que o aluno usa.</p><button class="btn" style="width:100%" data-cargo="${esc(d.trilha || d.slug)}" data-cn="${esc(d.cargo + ' · ' + d.orgao)}">👀 Abrir a amostra grátis</button></div>`
         : `<div class="dq-s" style="margin-top:0">📚 A amostra grátis deste curso está em preparação. A primeira aula entra aqui em breve.</div>`}
       <div class="sec">Garanta o seu curso</div>
       <div class="dq"><div class="dq-p" style="margin-top:0"><small>Investimento</small><b>${esc(d.preco || (CURSO || {}).preco || '')}</b><small>Pagamento único no Pix · acesso ${esc(d.acesso || (CURSO || {}).acesso || '')}</small></div>
@@ -467,7 +471,7 @@ const Demo = {
     const num = t => [t.n_aulas ? t.n_aulas + ' aulas' : '', t.n_questoes ? t.n_questoes + ' questões' : ''].filter(Boolean).join(' · ');
     c.innerHTML = `<div class="demo capa2">
       <div class="dhero cap"><div class="cta-k">${MARCA.kicker}</div><h2>Qual é o seu cargo?</h2>
-        <p>Escolha abaixo e teste grátis a primeira etapa de estudos do seu cargo, sem cadastro.</p><button class="chero-l" id="cpComo">Entenda como funciona o curso ›</button>
+        <p>Escolha abaixo e teste grátis a amostra do curso do seu cargo, sem cadastro.</p><button class="chero-l" id="cpComo">Entenda como funciona o curso ›</button>
         <div class="dautor"><div class="avatar">H</div><div><b>Haroldo · Haroldo Concurso</b><small>${MARCA.autor}</small></div></div></div>
       ${disp.length ? '' : `<div class="dq-s" style="margin-top:12px">${CURSO ? 'Veja abaixo os cursos disponíveis: toque em Ver amostra grátis ou compre direto pelo WhatsApp.' : 'A primeira semana de aulas está em produção. Veja abaixo o concurso que já estamos preparando e o que cai na prova.'}</div>`}
       <div class="ccgrid" id="carrH">${disp.map(d => `<button class="cc a${d.k}" data-cargo="${d.t.slug}" data-cn="${esc(junta(d.nomes))}">
@@ -498,15 +502,16 @@ const Demo = {
       ['Como funciona o pagamento?', `A assinatura é de ${PRECO} por mês, no Pix. Você chama o Haroldo no WhatsApp, cria sua conta e o acesso é liberado no mesmo dia.`],
       ['Serve para o meu concurso?', `A trilha cobre o conteúdo que mais cai nos concursos e seletivos de ${MARCA.area}. Tem um edital em vista? Mande no WhatsApp.`],
       ['Funciona no celular?', 'Sim. Você estuda no celular e no computador, e pode baixar as aulas em PDF.']];
+    if (!LINK_ASSIN) this.aba = 'concurso';
     const aba = this.aba || MARCA.abaInicial || 'assin', D = MARCA.destaques || [];
-    const abas = `<div class="as-abas" id="asAbas"><button class="as-aba ${aba === 'assin' ? 'on' : ''}" data-aba="assin"><span>📚</span><b>Assinatura mensal</b><small>Todo o conteúdo · ${PRECO}/mês</small></button><button class="as-aba ${aba === 'concurso' ? 'on' : ''}" data-aba="concurso"><span>🎯</span><b>Material por concurso</b><small>${(n => n ? n + (n > 1 ? ' concursos abertos' : ' concurso aberto') : 'Para o edital da sua prova')((MARCA.concursos || []).length + D.filter(d => !this.concDe(d.slug)).length)}</small></button></div>`;
+    const abas = !LINK_ASSIN ? '' : `<div class="as-abas" id="asAbas"><button class="as-aba ${aba === 'assin' ? 'on' : ''}" data-aba="assin"><span>📚</span><b>Assinatura mensal</b><small>Todo o conteúdo · ${PRECO}/mês</small></button><button class="as-aba ${aba === 'concurso' ? 'on' : ''}" data-aba="concurso"><span>🎯</span><b>Material por concurso</b><small>${(n => n ? n + (n > 1 ? ' concursos abertos' : ' concurso aberto') : 'Para o edital da sua prova')((MARCA.concursos || []).length + D.filter(d => !this.concDe(d.slug)).length)}</small></button></div>`;
     if (aba === 'concurso') {
       const waEd = `https://wa.me/5565996818656?text=${encodeURIComponent(`Oi Haroldo! Quero material de ${MARCA.area} para o meu concurso.`)}`;
       c.innerHTML = `<div class="demo capa2 as"><div class="as-topo"><div class="cta-k">${MARCA.kicker}</div><b>Como você quer estudar?</b></div>${abas}
         <div class="as-sec"><span>Material por concurso</span>Curso feito para o edital da sua prova</div>
-        <div class="as-expl">${[['📄', 'Só o que o edital cobra', 'O conteúdo programático do seu cargo, conferido item por item.'], ['🎯', 'No estilo da banca', 'Questões da banca organizadora e inéditas no mesmo formato da prova.'], ['📅', 'Cronograma até a prova', 'Estudo organizado até o dia da prova, com simulado no final.'], ['💳', 'Pagamento único', 'Acesso ao curso até o dia da prova.']].map(([ic, t, d]) => `<div><span>${ic}</span><b>${t}</b><small>${d}</small></div>`).join('')}</div>
-        ${D.length ? `<div class="as-sec"><span>Inscrições abertas</span>Escolha o seu concurso</div><div class="cvgrid">${MARCA.abaInicial === 'concurso' ? this.criativoAssin() : ''}${(MARCA.concursos || []).map(k => this.criativoConc(k)).join('')}${D.filter(d => !this.concDe(d.slug)).map(d => this.criativo(d)).join('')}</div>`
-          : `<div class="as-vazio"><span>📣</span><b>Nenhum concurso aberto nesta área no momento</b><small>Os cursos entram aqui assim que os editais saem. Vai fazer um concurso? Mande o edital pelo WhatsApp.</small><a class="wa" href="${waEd}" target="_blank" rel="noopener">💬 Enviar meu edital no WhatsApp</a><button class="btn sec2" data-aba="assin">📚 Enquanto isso, conhecer a assinatura</button></div>`}
+        <div class="as-expl">${[['📄', 'Só o que o edital cobra', 'O conteúdo programático do seu cargo, conferido item por item.'], ['🎯', 'No estilo da banca', 'Questões da banca organizadora e inéditas no mesmo formato da prova.'], ['📚', 'Organizado por disciplina', 'Em cada disciplina: teoria completa, questões comentadas, mapas mentais e flashcards.'], ['💳', 'Pagamento único', 'Acesso ao curso até o dia da prova.']].map(([ic, t, d]) => `<div><span>${ic}</span><b>${t}</b><small>${d}</small></div>`).join('')}</div>
+        ${D.length ? `<div class="as-sec"><span>Inscrições abertas</span>Escolha o seu concurso</div><div class="cvgrid">${MARCA.abaInicial === 'concurso' && LINK_ASSIN ? this.criativoAssin() : ''}${(MARCA.concursos || []).map(k => this.criativoConc(k)).join('')}${D.filter(d => !this.concDe(d.slug)).map(d => this.criativo(d)).join('')}</div>`
+          : `<div class="as-vazio"><span>📣</span><b>Nenhum concurso aberto nesta área no momento</b><small>Os cursos entram aqui assim que os editais saem. Vai fazer um concurso? Mande o edital pelo WhatsApp.</small><a class="wa" href="${waEd}" target="_blank" rel="noopener">💬 Enviar meu edital no WhatsApp</a>${LINK_ASSIN ? '<button class="btn sec2" data-aba="assin">📚 Enquanto isso, conhecer a assinatura</button>' : ''}</div>`}
       </div>`;
       c.querySelectorAll('[data-aba]').forEach(x => x.onclick = () => { this.aba = x.dataset.aba; this.render(); $('asAbas')?.scrollIntoView({ block: 'start' }) });
       c.querySelectorAll('[data-curso]').forEach(x => x.onclick = () => { this.curso = x.dataset.curso; this.render(); window.scrollTo(0, 0) });
@@ -573,7 +578,7 @@ const Demo = {
         <div class="chero-t"><span class="chero-ic">${A.ic}</span><div><small>${esc(A.area)} · amostra grátis</small><h2>${esc(nome)}</h2></div></div>
         ${nums.length ? `<div class="cnum">${nums.map(([n, l]) => `<div><b>${n}</b><span>${l}</span></div>`).join('')}</div>` : ''}
         ${aula1 ? `<button class="btn chero-b" id="ceAula">▶ Abrir a aula grátis</button>` : ''}<button class="chero-l" id="ceComo">${CURSO ? 'Como funciona o curso' : 'Como funciona a Turma'} ›</button></div>
-      <div class="sec">${MARCA.unidade ? 'Teste agora, sem cadastro' : 'Teste agora · Etapa 1'}</div>
+      <div class="sec">${MARCA.unidade || CURSO ? 'Teste agora, sem cadastro' : 'Teste agora · Etapa 1'}</div>
       <div class="tcs">${its.length ? cards : '<div class="card wd">Amostra em preparação.</div>'}</div>
       <div class="wd" style="margin:2px 4px 0">Nesta amostra, suas respostas não ficam salvas.</div>
       ${etapas ? `<div class="sec">Sua Semana 1${t.titulo ? ' · ' + esc(t.titulo) : ''}</div>
@@ -908,6 +913,11 @@ const Aluno = {
   // semana organizada em dias, com 2 disciplinas por dia
   dias(s) {
     if (porAula()) { // plataforma ou curso por aula: lista única, aula completa com o mapa ao lado, depois flashcards e questões
+      if (ehCurso() && !MARCA.unidade && /Teoria completa/i.test(s.titulo || '')) { // curso por concurso: módulo da disciplina com os 4 itens, sempre nesta ordem
+        const SEC = [['aula', '📘', 'Teoria completa', ['aula', 'legislacao']], ['questoes', '✍️', 'Questões comentadas', ['questoes', 'simulado']], ['mapa', '🧠', 'Mapas mentais', ['mapa']], ['flashcards', '🃏', 'Flashcards', ['flashcards']]];
+        return SEC.map(([k, ic, nome, cats]) => { const its = s.itens.filter(i => cats.includes(i.categoria)).sort((x, y) => x.ordem - y.ordem);
+          return `<div class="disc-h" style="margin-top:14px">${ic} ${nome}${its.length ? '' : ' <span class="tag soon">em produção</span>'}</div>` + (its.length ? its.map(i => this.item(i)).join('') : `<div class="wd" style="margin:2px 4px 8px">Em produção. Entra aqui assim que for revisado e aprovado.</div>`) }).join('') + s.itens.filter(i => !SEC.some(x => x[3].includes(i.categoria))).map(i => this.item(i)).join('');
+      }
       const its = s.itens.slice().sort((a, b) => ORDEM_CAT.indexOf(a.categoria) - ORDEM_CAT.indexOf(b.categoria) || a.ordem - b.ordem);
       const mapas = its.filter(i => i.categoria === 'mapa'), pr = its.filter(i => i.categoria !== 'mapa'); let k = 0;
       return pr.map(i => this.item(i, i.categoria === 'aula' ? mapas[k++] : null)).join('') + mapas.slice(k).map(m => this.item(m)).join('');
