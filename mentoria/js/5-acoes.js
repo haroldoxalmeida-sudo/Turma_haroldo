@@ -483,6 +483,7 @@ const A = {
   modoAuth: ds => { modoAuth = ds.k; telaAuth() },
   esqueci: () => esqueci(),
   linkSenha: ds => { fechar(); gerarLinkSenha(ds.id) },
+  impDiag: () => folhaImpDiag(),
   acesso: async ds => { const on = ds.on === '1'; if (!on && !(await confirmar('Pausar o acesso deste aluno? Ele não consegue mais entrar na mentoria até você reativar. Nada é apagado.', 'Pausar'))) return; const { error } = await sb.from('mentoria_alunos').update({ ativo: on }).eq('user_id', ds.id); if (error) return toast('Erro: ' + error.message, true); const p = Nuvem.part.find(x => x.user_id === ds.id); if (p) p.ativo = on; toast(on ? 'Acesso reativado.' : 'Acesso pausado.'); render() },
 
   ...Object.fromEntries(['diag', 'mudanca', 'registrar', 'editarReg', 'regAvulso', 'semanal', 'novaDuvida', 'duvida', 'novoAluno', 'novoPlano', 'diaForm', 'tarefaForm', 'editalForm', 'anexarEdital', 'retificacao', 'topicos', 'matForm'].map(k => [k, ds => F[k](ds)]))
