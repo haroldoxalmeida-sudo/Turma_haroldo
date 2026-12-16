@@ -1588,7 +1588,8 @@ const Aula = {
     let html = await abrirHtml(data.html);
     // mapas mentais da aula entram no fim do texto (e no PDF)
     const mapas = (await Promise.all((mp?.data || []).map(m => abrirHtml(m.html)))).filter(Boolean);
-    if (mapas.length) html += `<div class="ban mx-ban"><span>Revisão visual</span><b>Mapas mentais desta aula</b></div>` + mapas.join('');
+    // nos cursos por disciplina os mapas ficam só no item "Mapas mentais" (separados da apostila)
+    if (mapas.length && !(typeof ehCurso === 'function' && ehCurso())) html += `<div class="ban mx-ban"><span>Revisão visual</span><b>Mapas mentais desta aula</b></div>` + mapas.join('');
     const marca = usuario ? esc(`${usuario.user_metadata?.nome || ''} · ${usuario.email}`) : 'Amostra grátis · Haroldo Concurso';
     $('jCorpo').innerHTML = `<div class="rprog"><div id="aProg"></div></div><div class="rbar"><button class="rb" id="aSum">☰ <span>Sumário</span></button><button class="rb" id="aMenos" aria-label="Diminuir letra">A−</button><button class="rb" id="aMais" aria-label="Aumentar letra">A+</button><button class="rb" id="aTema" aria-label="Modo noturno">🌙</button><span class="rtempo" id="aTempo"></span><button class="dl gold" id="aPdf">Baixar PDF</button></div>
       <div class="rlay"><aside class="rsum" id="rSum"></aside><div class="rtexto">
