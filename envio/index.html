@@ -17,7 +17,7 @@ button{font:inherit;border:0;border-radius:11px;padding:13px 16px;font-weight:80
 .f input{width:24px;height:24px;margin:0;flex:none;accent-color:#25D366}.f b{display:block;font-size:14px;font-weight:600}.f span{font-size:12px;color:#5d6880}
 .bar{position:fixed;left:0;right:0;bottom:0;background:#fff;box-shadow:0 -4px 16px rgba(0,0,0,.1);padding:12px 14px calc(12px + env(safe-area-inset-bottom));z-index:4}
 .bar .in{max-width:640px;margin:0 auto;display:grid;gap:8px}.bar .r{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.msg{font-size:13px;color:#5d6880;text-align:center}.aviso{background:#fff8e1;border:1px solid #f5d77a;color:#6b5200;border-radius:12px;padding:12px;font-size:14px;margin-bottom:10px}
+.msg{font-size:14px;color:#0f2a5f;font-weight:700;text-align:center}.aviso{background:#fff8e1;border:1px solid #f5d77a;color:#6b5200;border-radius:12px;padding:12px;font-size:14px;margin-bottom:10px}
 .ok{color:#16804a;font-weight:700}
 </style></head><body>
 <header><div class="k">HAROLDO CONCURSO</div><h1>📲 Envio de PDFs ao aluno</h1></header>
@@ -52,11 +52,16 @@ async function carregar(){
     try{await prep(kt.chave,a);}catch(e){cb.checked=false;S.sel.delete(a.id);alertar('Não consegui preparar '+a.titulo);}barra();});
   $('sair').onclick=async()=>{await sb.auth.signOut();S.sel.clear();barra();login();};
 }
-function alertar(t){$('selmsg').textContent=t;}
-$('bArq').onclick=async()=>{const itens=[...S.sel.values()];if(!itens.length)return;const files=itens.map(x=>S.cache[x.a.id]).filter(Boolean);
-  if(files.length<itens.length)return alertar('Aguarde: ainda preparando os PDFs.');
-  if(!(navigator.canShare&&navigator.canShare({files})))return alertar('Este navegador não envia arquivo. Use "Enviar link".');
-  alertar('Abrindo o compartilhar…');try{await navigator.share({files});alertar('Enviado para o compartilhar ✓');}catch(e){if(e.name==='AbortError')alertar('Compartilhamento cancelado.');else{try{await navigator.share({files,title:files[0].name});alertar('Enviado para o compartilhar ✓');}catch(e2){alertar('Erro: '+e2.name+' – '+e2.message);}}}};
+function alertar(t){$('selmsg').textContent=t;$('bar').style.display='block';}
+$('bArq').onclick=async()=>{const itens=[...S.sel.values()];if(!itens.length)return alertar('Marque pelo menos um PDF.');
+  const b=$('bArq');b.textContent='⏳ Preparando…';b.disabled=true;
+  try{for(const x of itens)await prep(x.k,x.a);}catch(e){b.textContent='📎 Enviar PDF';b.disabled=false;return alertar('Erro ao preparar o PDF: '+(e&&e.message||e));}
+  const files=itens.map(x=>S.cache[x.a.id]);b.textContent='📎 Enviar PDF';b.disabled=false;
+  if(!navigator.share)return alertar('Este navegador não tem o botão de compartilhar. Abra no Chrome.');
+  if(navigator.canShare&&!navigator.canShare({files}))return alertar('Este navegador não aceita compartilhar PDF. Abra no Chrome.');
+  alertar('Abrindo o compartilhar…');
+  try{await navigator.share({files});alertar('Pronto! Escolha o WhatsApp e o aluno ✓');}
+  catch(e){if(e.name==='AbortError')alertar('Compartilhamento cancelado.');else if(e.name==='NotAllowedError')alertar('O celular pediu um novo toque: toque em Enviar PDF de novo.');else alertar('Erro: '+e.name+' – '+e.message);}};
 $('bLink').onclick=()=>{const ks=[...new Set([...S.sel.values()].map(x=>x.k))];if(!ks.length)return;
   const fone=(prompt('WhatsApp do aluno (DDD + número). Deixe vazio para escolher o contato no WhatsApp:')||'').replace(/\D/g,'');const n=fone?(fone.length<=11?'55'+fone:fone):'';
   const t='Olá! Obrigado pela compra. Seu material do Haroldo Concurso está neste link (toque em Baixar em cada PDF):\n\n'+ks.map(k=>BASE+k).join('\n')+'\n\nBons estudos!';
