@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#14243F">
+<title>Diagnóstico · Mentoria Haroldo Concurso</title>
+<style>
+:root{--navy:#14243F;--navy2:#1E3358;--gold:#C9A24A;--goldl:#FBF3DF;--line:#E3E8F0;--grey:#5E6B80;--red:#B3261E;--green:#1F7A4D}
+*{box-sizing:border-box}
+body{margin:0;font-family:Poppins,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#F3F5F9;color:#1B2436;font-size:15px;line-height:1.5}
+header{background:var(--navy);color:#fff;padding:26px 18px 22px;border-radius:0 0 22px 22px}
+.kicker{color:var(--gold);font-size:11.5px;letter-spacing:2.5px;font-weight:600}
+h1{margin:6px 0 4px;font-size:24px;line-height:1.2}
+header p{margin:0;color:#C8D1E3;font-size:13.5px}
+main{max-width:620px;margin:0 auto;padding:14px 14px 120px}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:12px}
+h2{font-size:16px;margin:0 0 4px;color:var(--navy)}
+.sub{font-size:12.5px;color:var(--grey);margin:0 0 6px}
+label{display:block;font-weight:600;font-size:13.5px;margin:14px 0 5px;color:var(--navy)}
+input,select,textarea{width:100%;font:inherit;font-size:16px;padding:11px 12px;border:1px solid #CBD3E1;border-radius:11px;background:#fff;color:#1B2436}
+textarea{min-height:84px;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--gold);border-color:var(--gold)}
+.hint{font-size:12px;color:var(--grey);margin-top:4px}
+.dias{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.dias div{text-align:center}.dias label{margin:0 0 3px;font-size:12px;font-weight:600}
+.dias input{padding:9px 2px;text-align:center;font-size:15px}
+.tot{font-size:13px;color:var(--navy);margin-top:8px;font-weight:600}
+.alerta{background:var(--goldl);border:1px solid #E7D29A;color:#5A430C;border-radius:12px;padding:11px 13px;font-size:13px;margin-bottom:12px}
+.err{background:#FDECEA;border:1px solid #F1B9B3;color:#7A1A14;border-radius:12px;padding:10px 12px;font-size:13.5px;margin-top:12px}
+.ok{background:#E8F5EE;border:1px solid #BFE3CF;color:#155A39}
+.btn{display:block;width:100%;border:0;border-radius:13px;padding:14px;font:600 15.5px inherit;font-family:inherit;cursor:pointer;background:var(--gold);color:var(--navy);margin-top:10px;text-align:center;text-decoration:none}
+.btn.alt{background:#fff;border:1.5px solid var(--navy);color:var(--navy)}
+.btn.navy{background:var(--navy);color:#fff}
+.barra{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding:10px 14px calc(10px + env(safe-area-inset-bottom))}
+.barra .in{max-width:620px;margin:0 auto;display:flex;gap:8px}.barra .btn{margin:0}
+.salvo{font-size:11.5px;color:var(--grey);text-align:center;margin-top:4px}
+pre{white-space:pre-wrap;font:12.5px/1.5 ui-monospace,Menlo,monospace;background:#F6F8FB;border:1px solid var(--line);border-radius:10px;padding:10px;max-height:260px;overflow:auto}
+.hidden{display:none!important}
+.req{color:var(--red)}
+</style>
+</head>
+<body>
+<header>
+  <div class="kicker">MENTORIA HAROLDO CONCURSO</div>
+  <h1>Diagnóstico inicial</h1>
+  <p>Responda com calma. Isso ajuda o mentor a montar um plano que caiba na sua rotina.</p>
+</header>
+<main>
+  <div class="alerta">As respostas ficam salvas só neste celular enquanto você preenche. Nada é enviado sozinho: no final, você manda o resultado para o mentor pelo WhatsApp.</div>
+
+  <form id="f" novalidate>
+  <div class="card">
+    <h2>1. Sobre você</h2>
+    <label for="nome">Nome completo <span class="req">*</span></label><input id="nome" name="nome" autocomplete="name">
+    <label for="email">E-mail <span class="req">*</span></label><input id="email" name="email" type="email" autocomplete="email" placeholder="o mesmo que você usa (ou vai usar) para entrar na mentoria">
+    <label for="whatsapp">WhatsApp</label><input id="whatsapp" name="whatsapp" inputmode="tel" autocomplete="tel" placeholder="(65) 99999-9999">
+  </div>
+
+  <div class="card">
+    <h2>2. Seu objetivo</h2>
+    <label for="concurso">Concurso pretendido <span class="req">*</span></label><input id="concurso" name="concurso" placeholder="Ex.: Polícia Civil de MT">
+    <label for="cargo">Cargo pretendido</label><input id="cargo" name="cargo" placeholder="Se ainda não sabe, escreva “indefinido”">
+    <label for="situacao">Situação do concurso</label>
+    <select id="situacao" name="situacao"><option value="antes">Ainda sem edital (antes do edital)</option><option value="depois">Edital já publicado</option></select>
+    <label for="dataProva">Data da prova</label><input id="dataProva" name="dataProva" type="date"><div class="hint">Só se já for conhecida.</div>
+  </div>
+
+  <div class="card">
+    <h2>3. Sua preparação</h2>
+    <label for="nivel">Nível de preparação <span class="req">*</span></label>
+    <select id="nivel" name="nivel"><option value="">Escolha</option><option value="iniciante">Iniciante: estou começando agora</option><option value="intermediario">Intermediário: já estudei um pouco</option><option value="avancado">Avançado: já estudo há tempo / já fiz provas</option></select>
+    <label for="historico">Histórico de estudos e provas</label><textarea id="historico" name="historico" placeholder="Já fez concurso? Quais? Como foi? Estuda há quanto tempo?"></textarea>
+    <label for="discEst">Disciplinas que já estudou</label><textarea id="discEst" name="discEst" placeholder="Ex.: Português (bem), Constitucional (pouco)…"></textarea>
+    <label for="materiais">Materiais que você tem</label><textarea id="materiais" name="materiais" placeholder="Apostilas, PDFs, cursos, livros…"></textarea>
+  </div>
+
+  <div class="card">
+    <h2>4. Seu tempo</h2>
+    <p class="sub">Quantos <b>minutos</b> você consegue estudar em cada dia da semana? Conte as pausas. Ex.: 3 horas = 180. Dia sem estudo = 0.</p>
+    <div class="dias" id="dias"></div>
+    <div class="tot" id="tot"></div>
+    <label for="descanso">Dia de descanso <span class="req">*</span></label>
+    <select id="descanso" name="descanso"><option value="">Escolha</option><option value="0">Domingo</option><option value="1">Segunda</option><option value="2">Terça</option><option value="3">Quarta</option><option value="4">Quinta</option><option value="5">Sexta</option><option value="6">Sábado</option></select>
+    <label for="rotina">Rotina de trabalho e outras obrigações</label><textarea id="rotina" name="rotina" placeholder="Horário de trabalho, filhos, faculdade, deslocamento…"></textarea>
+  </div>
+
+  <div class="card">
+    <h2>5. Para o mentor</h2>
+    <label for="difs">Principais dificuldades</label><textarea id="difs" name="difs" placeholder="Concentração, por onde começar, alguma matéria…"></textarea>
+    <label for="obs">Observações</label><textarea id="obs" name="obs" placeholder="Algo mais que o mentor deve saber?"></textarea>
+  </div>
+  <div id="erro" class="err hidden" role="alert"></div>
+  </form>
+
+  <div id="fim" class="card hidden">
+    <h2>Pronto! Agora mande para o mentor</h2>
+    <p class="sub">Escolha uma opção. O mentor confere e coloca no seu perfil da mentoria.</p>
+    <button type="button" class="btn" id="bShare">Enviar arquivo pelo WhatsApp</button>
+    <a class="btn navy" id="bWa" target="_blank" rel="noopener">Abrir o WhatsApp com o texto</a>
+    <button type="button" class="btn alt" id="bBaixar">Baixar o arquivo</button>
+    <button type="button" class="btn alt" id="bCopiar">Copiar o texto</button>
+    <div class="hint" style="margin-top:10px">Se uma opção não funcionar no seu celular, tente a próxima.</div>
+    <label>Resumo do que você respondeu</label><pre id="resumo"></pre>
+    <button type="button" class="btn alt" id="bEditar">Voltar e corrigir</button>
+  </div>
+</main>
+<div class="barra" id="barra"><div class="in"><button type="button" class="btn" id="bConcluir">Concluir diagnóstico</button></div><div class="salvo" id="salvo">Rascunho salvo neste celular</div></div>
+
+<script>
+'use strict';
+const FORMATO = 'mentoria-hc-diagnostico', VERSAO = 1;
+const WHATS_MENTOR = '5565996818656';
+const CHAVE = 'mentoriaHC-diag-rascunho';
+const DSEM = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'], DSEM_C = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
+const NIVEIS = { iniciante: 'Iniciante', intermediario: 'Intermediário', avancado: 'Avançado' };
+const $ = id => document.getElementById(id);
+const CAMPOS = ['nome', 'email', 'whatsapp', 'concurso', 'cargo', 'situacao', 'dataProva', 'nivel', 'historico', 'discEst', 'materiais', 'descanso', 'rotina', 'difs', 'obs'];
+$('dias').innerHTML = DSEM_C.map((n, i) => `<div><label for="d${i}">${n}</label><input id="d${i}" type="number" inputmode="numeric" min="0" max="960" step="5" placeholder="0"></div>`).join('');
+const minH = m => { const h = Math.floor(m / 60), r = m % 60; return h ? `${h}h${r ? String(r).padStart(2, '0') : ''}` : `${r} min` };
+
+function ler() {
+  const o = {}; CAMPOS.forEach(k => o[k] = $(k).value.trim());
+  o.disp = DSEM.map((_, i) => { const v = $('d' + i).value; return v === '' ? 0 : Number(v) });
+  return o;
+}
+function total() { const d = ler().disp.filter(x => Number.isFinite(x) && x > 0); $('tot').textContent = d.length ? `Total: ${minH(d.reduce((s, x) => s + x, 0))} por semana, em ${d.length} ${d.length === 1 ? 'dia' : 'dias'}` : '' }
+let tSalvo;
+function salvar() { try { localStorage.setItem(CHAVE, JSON.stringify(ler())); $('salvo').textContent = 'Rascunho salvo neste celular' } catch (e) { $('salvo').textContent = 'Este navegador não deixa salvar rascunho: não feche antes de concluir.' } total() }
+function carregar() {
+  let o = null; try { o = JSON.parse(localStorage.getItem(CHAVE) || 'null') } catch (e) { }
+  if (!o) return; CAMPOS.forEach(k => { if (o[k] != null) $(k).value = o[k] });
+  (o.disp || []).forEach((v, i) => { if (v) $('d' + i).value = v });
+}
+document.addEventListener('input', salvar); addEventListener('pagehide', salvar);
+document.addEventListener('change', salvar);
+
+function validar(o) {
+  const falta = [];
+  if (!o.nome) falta.push('nome'); if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(o.email)) falta.push('e-mail válido'); if (!o.concurso) falta.push('concurso');
+  if (!o.nivel) falta.push('nível de preparação'); if (!o.disp.some(x => x > 0)) falta.push('minutos em pelo menos um dia'); if (o.descanso === '') falta.push('dia de descanso');
+  if (falta.length) return 'Falta preencher: ' + falta.join(', ') + '.';
+  if (o.disp.some(x => !Number.isFinite(x) || x < 0 || x > 960)) return 'Os minutos de cada dia precisam ficar entre 0 e 960.';
+  if (o.descanso !== '' && o.disp[+o.descanso] > 0) return `Você marcou ${DSEM[o.descanso]} como descanso, mas colocou ${o.disp[o.descanso]} minutos nesse dia.`;
+  return '';
+}
+function montar(o) {
+  const diag = { concurso: o.concurso, cargo: o.cargo, situacao: o.situacao, dataProva: o.dataProva, nivel: o.nivel, historico: o.historico, disp: o.disp, descanso: Number(o.descanso), rotina: o.rotina, materiais: o.materiais, discEst: o.discEst, difs: o.difs, obs: o.obs };
+  return { formato: FORMATO, versao: VERSAO, geradoEm: new Date().toISOString(), aluno: { nome: o.nome, email: o.email.toLowerCase(), whatsapp: o.whatsapp }, diag };
+}
+function resumo(p) {
+  const d = p.diag, tot = d.disp.reduce((s, x) => s + x, 0);
+  return [`DIAGNÓSTICO · MENTORIA HAROLDO CONCURSO`, `Nome: ${p.aluno.nome}`, `E-mail: ${p.aluno.email}`, p.aluno.whatsapp && `WhatsApp: ${p.aluno.whatsapp}`,
+    `Concurso: ${d.concurso}`, `Cargo: ${d.cargo || 'não informado'}`, `Situação: ${d.situacao === 'depois' ? 'edital publicado' : 'antes do edital'}`, d.dataProva && `Data da prova: ${d.dataProva.split('-').reverse().join('/')}`,
+    `Nível: ${NIVEIS[d.nivel]}`, `Minutos por dia: ${d.disp.map((v, i) => `${DSEM_C[i]} ${v}`).join(' · ')} (total ${minH(tot)}/semana)`, `Descanso: ${DSEM[d.descanso]}`,
+    d.historico && `Histórico: ${d.historico}`, d.discEst && `Já estudou: ${d.discEst}`, d.materiais && `Materiais: ${d.materiais}`, d.rotina && `Rotina: ${d.rotina}`, d.difs && `Dificuldades: ${d.difs}`, d.obs && `Observações: ${d.obs}`].filter(Boolean).join('\n');
+}
+let PACOTE = null;
+const textoCompleto = p => resumo(p) + '\n\n--- código para a mentoria (não apague) ---\n' + JSON.stringify(p);
+const nomeArq = p => 'diagnostico-' + (p.aluno.nome.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'aluno') + '.json';
+function arquivo(p) { return new File([JSON.stringify(p, null, 1)], nomeArq(p), { type: 'application/json' }) }
+
+$('bConcluir').onclick = () => {
+  salvar(); const o = ler(), er = validar(o), box = $('erro');
+  if (er) { box.textContent = er; box.classList.remove('hidden'); box.scrollIntoView({ behavior: 'smooth', block: 'center' }); return }
+  box.classList.add('hidden'); PACOTE = montar(o);
+  $('resumo').textContent = resumo(PACOTE);
+  const txt = textoCompleto(PACOTE);
+  $('bWa').href = 'https://wa.me/' + WHATS_MENTOR + '?text=' + encodeURIComponent(txt.length > 3500 ? resumo(PACOTE) + '\n\n(Resumo. O arquivo completo vai em seguida.)' : txt);
+  const podeArq = !!(navigator.canShare && navigator.canShare({ files: [arquivo(PACOTE)] }));
+  $('bShare').classList.toggle('hidden', !podeArq);
+  $('f').classList.add('hidden'); $('barra').classList.add('hidden'); $('fim').classList.remove('hidden'); scrollTo(0, 0);
+};
+$('bEditar').onclick = () => { $('fim').classList.add('hidden'); $('f').classList.remove('hidden'); $('barra').classList.remove('hidden') };
+$('bShare').onclick = async () => { try { await navigator.share({ files: [arquivo(PACOTE)], title: 'Diagnóstico', text: 'Meu diagnóstico da mentoria' }) } catch (e) { if (e.name !== 'AbortError') alertar('Não consegui compartilhar o arquivo. Use outra opção abaixo.') } };
+$('bBaixar').onclick = () => { const u = URL.createObjectURL(arquivo(PACOTE)), a = document.createElement('a'); a.href = u; a.download = nomeArq(PACOTE); document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000); alertar('Arquivo baixado. Agora anexe no WhatsApp do mentor: (65) 99681-8656.', true) };
+$('bCopiar').onclick = async () => { const t = textoCompleto(PACOTE); try { await navigator.clipboard.writeText(t); alertar('Texto copiado. Cole na conversa com o mentor no WhatsApp.', true) } catch (e) { $('resumo').textContent = t; alertar('Não consegui copiar sozinho: selecione o texto do resumo e copie.') } };
+function alertar(t, ok) { let e = $('aviso'); if (!e) { e = document.createElement('div'); e.id = 'aviso'; $('fim').insertBefore(e, $('fim').children[2]) } e.className = 'err' + (ok ? ' ok' : ''); e.textContent = t }
+carregar(); total();
+</script>
+</body>
+</html>

@@ -78,8 +78,8 @@ const TMA = {
   },
   diagnostico(a) {
     const d = a.diag || {}, mud = DB.mudancas.filter(m => m.alunoId === a.id);
-    if (!d.status || d.status === 'pendente' || d.status === 'rascunho') return `<div class="card"><h3>Diagnóstico ${d.status === 'rascunho' ? 'em rascunho' : 'não respondido'}</h3><div class="wd">O aluno ainda não enviou. Ele responde na área dele, em “Conta” › Diagnóstico.</div></div>${proxRevHtml(a)}`;
-    return `<div class="card"><div class="tags" style="margin:0 0 6px">${tag(d.status === 'analisado' ? 'analisado' : 'aguardando análise', d.status === 'analisado' ? 'ok' : 'gold')}${tag('enviado em ' + fmtDH(d.enviadoEm), 'blue')}</div>${diagTabela(d)}</div>
+    if (!d.status || d.status === 'pendente' || d.status === 'rascunho') return `<div class="card"><h3>Diagnóstico ${d.status === 'rascunho' ? 'em rascunho' : 'não respondido'}</h3><div class="wd">O aluno ainda não enviou. Ele responde na área dele, em “Mais” › Diagnóstico, ou no formulário em arquivo que você manda pelo WhatsApp.</div><div class="row">${btn('Importar diagnóstico do aluno', 'impDiag', {}, 'sm')}</div></div>${proxRevHtml(a)}`;
+    return `<div class="card"><div class="tags" style="margin:0 0 6px">${tag(d.status === 'analisado' ? 'analisado' : 'aguardando análise', d.status === 'analisado' ? 'ok' : 'gold')}${tag('enviado em ' + fmtDH(d.enviadoEm), 'blue')}${d.origem === 'arquivo' ? tag('importado de arquivo') : ''}</div>${diagTabela(d)}<div class="row">${btn('Substituir por arquivo do aluno', 'impDiag', {}, 'sm alt')}</div></div>
       <div class="sec">Avaliação inicial do mentor</div><form class="card f" data-f="aval">${ta('texto', a.aval ? a.aval.texto : '', 'required placeholder="Leitura do perfil, prioridades e o que falta confirmar"')}${a.aval ? `<div class="hint">Salva em ${fmtDH(a.aval.em)}</div>` : ''}<div class="row"><button class="btn">Salvar avaliação${d.status === 'enviado' ? ' e marcar como analisado' : ''}</button></div></form>
       ${mud.length ? `<div class="sec">Mudanças informadas pelo aluno</div>${mud.map(m => `<form class="card f" data-f="mudResp" data-id="${m.id}"><div class="wt" style="font-size:14px">${fmtDH(m.em)} ${m.status === 'pendente' ? tag('pendente', 'gold') : tag('analisada', 'ok')}</div><div class="pre">${esc(m.texto)}</div>${m.disp ? `<div class="small">Nova disponibilidade: ${m.disp.map((v, i) => `${DSEM_C[i]} ${v || 0}`).join(' · ')} min</div>` : ''}<div class="small">O plano liberado não foi alterado. Ajuste o plano e libere uma nova versão, se for o caso.</div>${fld('Resposta ao aluno', ta('resposta', m.resposta))}<label class="chips" style="margin-top:8px"><label><input type="checkbox" name="aplicar" ${m.disp ? '' : 'disabled'}>Atualizar a disponibilidade do diagnóstico</label></label><div class="row"><button class="btn sm">${m.status === 'pendente' ? 'Marcar como analisada' : 'Salvar resposta'}</button></div></form>`).join('')}` : ''}
       ${proxRevHtml(a)}`;
@@ -234,4 +234,43 @@ function acessoHtml() {
     <div class="row" style="margin:0 0 10px">${btn('+ Incluir aluno pelo e-mail', 'novoAluno')}</div>
     <div class="card">${ps.length ? ps.map(p => { const a = aluno(p.user_id); return `<div class="li"><div class="grow"><div class="wt" style="font-size:14px">${esc((a && a.nome) || p.nome || 'Aluno')}</div><div class="small">Incluído em ${fmtDH(p.criado_em)} · ${p.ativo ? 'acesso liberado' : 'acesso pausado'}</div></div><div class="tbtns-col">${btn('Link de senha', 'linkSenha', { id: p.user_id }, 'sm alt')}${p.ativo ? btn('Pausar', 'acesso', { id: p.user_id, on: '0' }, 'sm alt') : btn('Reativar', 'acesso', { id: p.user_id, on: '1' }, 'sm')}</div></div>` }).join('') : '<div class="wd">Nenhum aluno incluído ainda.</div>'}</div>
     <div class="small" style="margin:8px 4px">Acesso de mentor = administradores da Turma. Cada aluno só enxerga os próprios dados; isso é conferido pelo servidor, não por esta tela.</div>`;
+}
+
+// ---------- importar diagnóstico (arquivo do formulário diagnostico-mentoria.html)
+// Formato versionado: { formato: 'mentoria-hc-diagnostico', versao: 1, geradoEm, aluno: { nome, email, whatsapp }, diag: { ... } }
+const FORMATO_DIAG = 'mentoria-hc-diagnostico';
+function lerPacoteDiag(txt) {
+  txt = String(txt || ''); const i = txt.indexOf('{'); if (i < 0) throw new Error('Não achei o código do diagnóstico. Use o arquivo .json ou cole a mensagem inteira, com o “código para a mentoria”.');
+  let p = null; for (let j = txt.lastIndexOf('}'); j > i && !p; j = txt.lastIndexOf('}', j - 1)) { try { p = JSON.parse(txt.slice(txt.indexOf('{"formato"') >= 0 ? txt.indexOf('{"formato"') : i, j + 1)) } catch (e) { } }
+  if (!p || p.formato !== FORMATO_DIAG) throw new Error('Este conteúdo não é um diagnóstico da mentoria.');
+  if (p.versao !== 1) throw new Error('Versão do formulário desconhecida (' + p.versao + '). Atualize a página.');
+  const d = p.diag || {}, disp = Array.isArray(d.disp) ? d.disp.slice(0, 7).map(Number) : [];
+  if (disp.length !== 7 || disp.some(x => !Number.isFinite(x) || x < 0 || x > 960)) throw new Error('A disponibilidade por dia está incompleta ou inválida.');
+  const txtc = (v, n = 4000) => String(v == null ? '' : v).slice(0, n);
+  const diag = { concurso: txtc(d.concurso, 200), cargo: txtc(d.cargo, 200), situacao: d.situacao === 'depois' ? 'depois' : 'antes', dataProva: /^\d{4}-\d{2}-\d{2}$/.test(d.dataProva || '') ? d.dataProva : '', nivel: NIVEIS[d.nivel] ? d.nivel : '', historico: txtc(d.historico), disp, descanso: Number.isInteger(+d.descanso) && +d.descanso >= 0 && +d.descanso <= 6 && d.descanso !== '' ? +d.descanso : '', rotina: txtc(d.rotina), materiais: txtc(d.materiais), discEst: txtc(d.discEst), difs: txtc(d.difs), obs: txtc(d.obs) };
+  return { aluno: { nome: txtc(p.aluno && p.aluno.nome, 120), email: txtc(p.aluno && p.aluno.email, 200).toLowerCase(), whatsapp: txtc(p.aluno && p.aluno.whatsapp, 30) }, geradoEm: txtc(p.geradoEm, 40), diag };
+}
+let PAC_DIAG = null;
+function folhaImpDiag() {
+  const a = aluno(R.mAluno); PAC_DIAG = null;
+  sheet(`<h2>Importar diagnóstico</h2><div class="small">Para <b>${esc(a.nome)}</b>. Escolha o arquivo .json que o aluno mandou ou cole a mensagem inteira do WhatsApp. Você confere antes de gravar.</div>
+    <div class="f"><label>Arquivo do aluno</label><input type="file" id="impArq" accept=".json,application/json,text/plain"><label>Ou cole a mensagem</label><textarea id="impTxt" style="min-height:110px;font-size:12px" placeholder="Cole aqui o texto, incluindo a parte “código para a mentoria”"></textarea>
+    <div class="row end"><button type="button" class="btn" id="impVer">Conferir</button></div></div><div id="impPrev"></div>`);
+  $('impVer').onclick = async () => {
+    const box = $('impPrev'); let txt = $('impTxt').value; const f = $('impArq').files[0];
+    try { if (f) { if (f.size > 200000) throw new Error('Arquivo grande demais para um diagnóstico.'); txt = await f.text() } PAC_DIAG = lerPacoteDiag(txt) } catch (e) { box.innerHTML = `<div class="alerta erro">${esc(e.message)}</div>`; return }
+    const p = PAC_DIAG, d = p.diag, falta = [!d.concurso && 'concurso', !d.nivel && 'nível', !d.disp.some(x => x > 0) && 'disponibilidade', d.descanso === '' && 'dia de descanso'].filter(Boolean);
+    const nomeDif = p.aluno.nome && p.aluno.nome.trim().toLowerCase() !== String(a.nome || '').trim().toLowerCase();
+    box.innerHTML = `<div class="sec">Confira</div><div class="card"><div class="small">Preenchido por <b>${esc(p.aluno.nome || '—')}</b> · ${esc(p.aluno.email || 'sem e-mail')}${p.aluno.whatsapp ? ' · ' + esc(p.aluno.whatsapp) : ''}${p.geradoEm ? ' · em ' + fmtDH(p.geradoEm) : ''}</div>
+      ${nomeDif ? `<div class="alerta">O nome no arquivo (${esc(p.aluno.nome)}) é diferente do aluno aberto (${esc(a.nome)}). Confira se é a pessoa certa.</div>` : ''}${falta.length ? `<div class="alerta">Faltou no arquivo: ${esc(falta.join(', '))}. Você pode gravar e completar depois com o aluno.</div>` : ''}
+      ${diagTabela(d)}${a.diag && (a.diag.status === 'enviado' || a.diag.status === 'analisado') ? '<div class="alerta">Este aluno já tem diagnóstico. O atual fica guardado no histórico e é substituído por este.</div>' : ''}
+      <div class="row end"><button type="button" class="btn" id="impGravar">Gravar no perfil de ${esc(a.nome)}</button></div></div>`;
+    $('impGravar').onclick = () => {
+      const ant = clone(a.diag || {}), antH = clone(a.diagHist || []);
+      if (ant.status === 'enviado' || ant.status === 'analisado') a.diagHist = [...antH, { ...ant, substituidoEm: agora() }];
+      a.diag = { ...p.diag, status: 'enviado', enviadoEm: p.geradoEm && !isNaN(new Date(p.geradoEm)) ? p.geradoEm : agora(), origem: 'arquivo', importadoEm: agora() };
+      if (!salvar()) { a.diag = ant; a.diagHist = antH; return toast('Não foi possível gravar.', true) }
+      fechar(); toast('Diagnóstico gravado no perfil. Agora escreva a avaliação inicial.'); render();
+    };
+  };
 }
