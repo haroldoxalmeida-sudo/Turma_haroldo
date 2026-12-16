@@ -56,7 +56,7 @@ const TM = {
 const SUBS = [['resumo', 'Resumo'], ['diagnostico', 'Diagnóstico'], ['edital', 'Edital'], ['planos', 'Planos'], ['registros', 'Registros'], ['acomp', 'Devolutiva'], ['relatorios', 'Relatórios'], ['duvidas', 'Dúvidas']];
 function renderMentorAluno() {
   const a = aluno(R.mAluno); if (!a) { R.mAluno = null; return renderMentor() }
-  topo('Modo mentor', a.nome + (pausado(a.id) ? ' (acesso pausado)' : ''), '', `<button type="button" class="out voltar" data-a="voltarPainel">‹ Voltar ao painel</button><div class="tabs subs">${SUBS.map(([k, l]) => `<button type="button" class="${R.mSub === k ? 'on' : ''}" data-a="mSub" data-k="${k}">${l}</button>`).join('')}</div>`);
+  topo('Modo mentor', a.nome + (pausado(a.id) ? ' (acesso pausado)' : ''), '', `<div class="row" style="margin:0 0 8px"><button type="button" class="out voltar" data-a="voltarPainel">‹ Voltar ao painel</button><button type="button" class="out voltar" data-a="verAluno" data-id="${a.id}">👁 Ver como o aluno</button>${rascunhoDe(a.id) ? `<button type="button" class="out voltar" data-a="verAluno" data-id="${a.id}" data-r="1">👁 Ver com o rascunho</button>` : ''}</div><div class="tabs subs">${SUBS.map(([k, l]) => `<button type="button" class="${R.mSub === k ? 'on' : ''}" data-a="mSub" data-k="${k}">${l}</button>`).join('')}</div>`);
   if (R.planoEd && R.mSub === 'planos') { $('conteudo').innerHTML = editorPlano(a, DB.planos.find(p => p.id === R.planoEd)); return }
   $('conteudo').innerHTML = TMA[R.mSub](a);
 }
