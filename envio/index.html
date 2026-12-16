@@ -33,7 +33,7 @@ const BASE=location.origin+location.pathname.replace(/envio\/.*$/,'')+'entrega/?
 const S={kits:[],sel:new Map(),cache:{}};
 const podeArquivo=!!(navigator.canShare&&navigator.canShare({files:[new File(['x'],'t.pdf',{type:'application/pdf'})]}));
 async function prep(k,a){if(S.cache[a.id])return;const {data,error}=await sb.rpc('entrega_pdf',{k,arq:a.id});if(error||!data)throw error||new Error('vazio');
-  const bin=atob(data.replace(/\s/g,''));const u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);S.cache[a.id]=new File([u],a.nome,{type:'application/pdf'});}
+  S.b64=S.b64||{};S.b64[a.id]=data.replace(/\s/g,'');const bin=atob(S.b64[a.id]);const u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);S.cache[a.id]=new File([u],a.nome,{type:'application/pdf'});}
 function barra(){const n=S.sel.size;$('bar').style.display=n?'block':'none';const prontos=[...S.sel.keys()].filter(id=>S.cache[id]).length;
   $('selmsg').innerHTML=n?(prontos<n?`Preparando ${n-prontos} PDF(s)…`:`<span class="ok">${n} PDF(s) pronto(s) para enviar</span>`):'Marque os PDFs';}
 function login(msg){$('app').innerHTML=`<div class="card"><b>Entrar</b><p style="color:#5d6880;font-size:14px;margin:4px 0 8px">Use o mesmo e-mail e senha de administrador da plataforma.</p>${msg?`<div class="aviso">${esc(msg)}</div>`:''}
@@ -55,6 +55,7 @@ async function carregar(){
 }
 function alertar(t){$('selmsg').textContent=t;$('bar').style.display='block';}
 $('bArq').onclick=()=>{const itens=[...S.sel.values()];if(!itens.length)return alertar('Marque pelo menos um PDF.');
+  if(window.AndroidApp){if(itens.some(x=>!(S.b64&&S.b64[x.a.id])))return alertar('Aguarde aparecer ✓ pronto no PDF.');const r=window.AndroidApp.enviar(JSON.stringify(itens.map(x=>({nome:x.a.nome,b64:S.b64[x.a.id]}))));return alertar(r==='ok'?'Escolha o WhatsApp e o aluno ✓':r);}
   const files=itens.map(x=>S.cache[x.a.id]);if(files.some(f=>!f))return alertar('Aguarde aparecer ✓ pronto no PDF e toque de novo.');
   if(!navigator.share)return alertar('Este navegador não tem o compartilhar. Abra no Chrome.');
   navigator.share({files}).then(()=>alertar('Pronto! ✓')).catch(e=>alertar(e.name==='AbortError'?'Compartilhamento cancelado.':'Erro: '+e.name+' – '+e.message));};
