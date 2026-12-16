@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>Seu material · Haroldo Concurso</title>
+<style>
+body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#eef1f7;color:#172033}
+header{background:linear-gradient(135deg,#0f2a5f,#1d4596);color:#fff;padding:22px 16px 40px}
+.w{max-width:640px;margin:0 auto}.k{color:#f2a900;font-weight:800;font-size:11px;letter-spacing:.16em}
+h1{margin:6px 0 2px;font-size:22px}header p{margin:0;opacity:.85;font-size:14px}
+main{padding:0 16px 40px;margin-top:-24px}.c{background:#fff;border-radius:14px;padding:14px;margin-bottom:10px;box-shadow:0 4px 14px rgba(15,42,95,.08);display:flex;gap:12px;align-items:center}
+.p{flex:none;width:38px;height:44px;border-radius:7px;background:#fdecea;color:#c0392b;display:grid;place-items:center;font-weight:900;font-size:11px}
+.t{flex:1;min-width:0}.t b{display:block;font-size:14.5px}.t small{color:#5d6880}
+button{border:0;border-radius:10px;padding:11px 14px;font-weight:700;background:#16804a;color:#fff;font-size:14px;cursor:pointer}button:disabled{opacity:.6}
+.m{background:#fff;border-radius:14px;padding:16px;color:#5d6880}.r{font-size:12px;color:#5d6880;text-align:center;margin-top:18px}
+</style></head><body>
+<header><div class="w"><div class="k">HAROLDO CONCURSO</div><h1 id="tit">Seu material</h1><p id="sub">Carregando…</p></div></header>
+<main><div class="w" id="lista"><div class="m">Carregando seus PDFs…</div></div>
+<div class="w r">Material de uso pessoal. Dúvidas: WhatsApp (65) 99681-8656 · @haroldoconcurso</div></main>
+<script>
+const U='https://ewwuryyxuclzbrmeofhe.supabase.co/rest/v1/rpc/',K='sb_publishable_thljmXVSK9bkqDysfUmNgA_DF3orVZS';
+const H={'apikey':K,'Authorization':'Bearer '+K,'Content-Type':'application/json'};
+const k=new URLSearchParams(location.search).get('k')||'';
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const kb=n=>n>1048576?(n/1048576).toFixed(1).replace('.',',')+' MB':Math.round(n/1024)+' KB';
+async function rpc(f,b){const r=await fetch(U+f,{method:'POST',headers:H,body:JSON.stringify(b)});if(!r.ok)throw new Error(r.status);return r.json();}
+(async()=>{
+  try{
+    const d=await rpc('entrega_kit',{k});
+    if(!d){document.getElementById('sub').textContent='';document.getElementById('lista').innerHTML='<div class="m">Link inválido ou expirado. Fale com o Haroldo pelo WhatsApp (65) 99681-8656.</div>';return;}
+    document.getElementById('tit').textContent=d.titulo;document.getElementById('sub').textContent=(d.subtitulo||'')+' · toque em Baixar em cada PDF';
+    document.getElementById('lista').innerHTML=d.arquivos.map((a,i)=>`<div class="c"><div class="p">PDF</div><div class="t"><b>${esc(a.titulo)}</b><small>${kb(a.tamanho)}</small></div><button data-i="${i}">Baixar</button></div>`).join('');
+    document.querySelectorAll('[data-i]').forEach(b=>b.onclick=async()=>{
+      const a=d.arquivos[b.dataset.i];b.disabled=true;b.textContent='Baixando…';
+      try{const b64=await rpc('entrega_pdf',{k,arq:a.id});const bin=atob(b64.replace(/\s/g,''));const u8=new Uint8Array(bin.length);for(let j=0;j<bin.length;j++)u8[j]=bin.charCodeAt(j);
+        const url=URL.createObjectURL(new Blob([u8],{type:'application/pdf'}));const l=document.createElement('a');l.href=url;l.download=a.nome;document.body.appendChild(l);l.click();l.remove();
+        b.textContent='Baixado ✓';setTimeout(()=>URL.revokeObjectURL(url),60000);}
+      catch(e){b.textContent='Tentar de novo';}b.disabled=false;});
+  }catch(e){document.getElementById('lista').innerHTML='<div class="m">Não consegui carregar. Verifique a internet e abra o link de novo.</div>';}
+})();
+</script></body></html>
