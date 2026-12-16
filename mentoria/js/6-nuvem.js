@@ -179,7 +179,7 @@ function telaAuth(msg, erro) {
       <div class="amsg ${erro ? 'err' : ''}" id="mAuth" role="status">${esc(msg || '')}</div>
     </form>
     <button type="button" class="link" data-a="esqueci">Esqueci minha senha</button>
-    <div class="small" style="margin-top:10px">Use o mesmo e-mail e senha da Turma Haroldo Concurso, se já tiver conta.</div>`;
+    <div class="alerta" style="margin-top:14px;text-align:left"><b>Primeira vez?</b> Abra o link de convite que o mentor mandou no seu WhatsApp: nele você cria a sua senha. Já é aluno da Turma? Entre com o mesmo e-mail e senha de lá.</div>`;
   $('fAuth').onsubmit = enviarAuth;
 }
 async function enviarAuth(e) {
@@ -213,8 +213,78 @@ function telaAviso(titulo, texto, comSair = true) {
   $('authCorpo').innerHTML = `<div class="alerta" style="text-align:left"><b>${esc(titulo)}</b><br>${texto}</div>${comSair ? '<button type="button" class="btn alt" data-a="sair">Sair</button>' : ''}`;
 }
 
+// ---------- criar senha (link de convite ou de nova senha)
+const PARAMS = new URLSearchParams(location.search);
+const CONVITE = PARAMS.get('convite') ? { token: PARAMS.get('convite'), tipo: PARAMS.get('t') === 'r' ? 'recovery' : 'invite' } : null;
+let definindoSenha = !!CONVITE;
+function limparUrl() { try { history.replaceState(null, '', location.pathname) } catch (e) { } }
+function telaSenha(titulo) {
+  definindoSenha = true; R.papel = null; $('app').classList.add('hidden'); $('auth').classList.remove('hidden');
+  $('authCorpo').innerHTML = `<div class="alerta" style="text-align:left"><b>${esc(titulo)}</b><br>Conta: <b>${esc(Nuvem.eu ? Nuvem.eu.email : '')}</b>. Escolha uma senha com pelo menos 6 caracteres. É com ela e com este e-mail que você vai entrar daqui para frente.</div>
+    <form id="fSenha" class="f"><label for="nSenha">Nova senha</label><input id="nSenha" type="password" autocomplete="new-password" minlength="6" required>
+    <label for="nSenha2">Repita a senha</label><input id="nSenha2" type="password" autocomplete="new-password" minlength="6" required>
+    <button class="btn" type="submit">Salvar senha e entrar</button><div class="amsg" id="mAuth" role="status"></div></form>`;
+  $('fSenha').onsubmit = async e => {
+    e.preventDefault(); const a = $('nSenha').value, b2 = $('nSenha2').value, m = $('mAuth'), bt = e.target.querySelector('button');
+    if (a.length < 6) { m.className = 'amsg err'; m.textContent = 'A senha precisa ter pelo menos 6 caracteres.'; return }
+    if (a !== b2) { m.className = 'amsg err'; m.textContent = 'As duas senhas não são iguais.'; return }
+    bt.disabled = true; m.className = 'amsg'; m.textContent = 'Salvando…';
+    const { error } = await sb.auth.updateUser({ password: a });
+    if (error) { bt.disabled = false; m.className = 'amsg err'; m.textContent = 'Erro: ' + error.message; return }
+    definindoSenha = false; limparUrl(); toast('Senha criada!'); entrar(Nuvem.eu);
+  };
+}
+async function abrirConvite() {
+  telaAviso('Abrindo o seu convite…', 'Um instante.', false);
+  const { data, error } = await sb.auth.verifyOtp({ token_hash: CONVITE.token, type: CONVITE.tipo });
+  limparUrl();
+  if (error || !data || !data.user) {
+    definindoSenha = false;
+    const { data: s } = await sb.auth.getSession();
+    if (s && s.session) return entrar(s.session.user);
+    modoAuth = 'entrar'; telaAuth('Este link já foi usado ou venceu. Se você já criou a senha, entre abaixo. Se não, peça um link novo ao mentor.', true); return;
+  }
+  Nuvem.eu = data.user;
+  telaSenha(CONVITE.tipo === 'recovery' ? 'Crie a sua nova senha' : 'Bem-vindo à mentoria! Crie a sua senha');
+}
+
+// ---------- mentor: convite e link de nova senha (função no servidor; nenhum e-mail é enviado)
+async function chamarConvite(corpo) {
+  const { data, error } = await sb.functions.invoke('mentoria-convite', { body: corpo });
+  if (error) { let msg = error.message; try { const j = await error.context.json(); if (j && j.erro) msg = j.erro } catch (e) { } throw new Error(msg) }
+  return data;
+}
+const linkConvite = (token, tipo) => location.origin + location.pathname + '?convite=' + encodeURIComponent(token) + (tipo === 'recovery' ? '&t=r' : '');
+function folhaLink(nome, whats, link, tipo) {
+  const inicio = location.origin + location.pathname;
+  const txt = tipo === 'recovery'
+    ? `Olá, ${nome}! Para criar uma nova senha na Mentoria Haroldo Concurso, abra este link: ${link}\n\nO link vale por pouco tempo e só uma vez. Depois, entre sempre por ${inicio}`
+    : `Olá, ${nome}! Seu acesso à Mentoria Haroldo Concurso foi liberado. Abra este link para criar a sua senha: ${link}\n\nO link vale por pouco tempo e só uma vez. Depois, entre sempre por ${inicio} com o seu e-mail e a senha que você criou.`;
+  const num = String(whats || '').replace(/\D/g, ''), fone = num ? (num.length <= 11 ? '55' + num : num) : '';
+  const wa = 'https://wa.me/' + fone + '?text=' + encodeURIComponent(txt);
+  sheet(`<h2>${tipo === 'recovery' ? 'Link de nova senha' : 'Convite criado'}</h2>
+    <div class="alerta ok">${tipo === 'recovery' ? `Mande este link para <b>${esc(nome)}</b>. Ao abrir, ele cria uma senha nova e já entra.` : `Pronto! Agora mande o link para <b>${esc(nome)}</b>. Ao abrir, ele cria a própria senha e já entra na mentoria.`}</div>
+    <div class="small">Nenhum e-mail é enviado: você manda pelo WhatsApp. O link funciona uma vez só e vence em pouco tempo (normalmente 1 hora). Se vencer, gere outro na aba “Acesso”.</div>
+    <div class="row"><a class="btn" href="${esc(wa)}" target="_blank" rel="noopener">Enviar pelo WhatsApp</a><button type="button" class="btn alt" id="bCopLink">Copiar mensagem</button></div>
+    <textarea id="txtLink" readonly style="width:100%;min-height:120px;font-size:12px;margin-top:8px">${esc(txt)}</textarea>`);
+  $('bCopLink').onclick = async () => { try { await navigator.clipboard.writeText(txt); toast('Mensagem copiada.') } catch (e) { $('txtLink').select(); toast('Selecionei o texto: copie manualmente.', true) } };
+}
+async function gerarLinkSenha(id) {
+  const a = aluno(id), p = Nuvem.part.find(x => x.user_id === id);
+  const email = (a && a.email) || (p && p.email);
+  try {
+    let em = email;
+    if (!em) { const { data } = await sb.from('alunos').select('email,whatsapp').eq('user_id', id).maybeSingle(); em = data && data.email }
+    if (!em) return toast('Não achei o e-mail deste aluno.', true);
+    const r = await chamarConvite({ acao: 'senha', email: em });
+    const { data: c } = await sb.from('alunos').select('whatsapp').eq('user_id', id).maybeSingle();
+    folhaLink((a && a.nome) || 'aluno', c && c.whatsapp, linkConvite(r.token, 'recovery'), 'recovery');
+  } catch (e) { toast('Não foi possível gerar o link: ' + (e.message || e), true) }
+}
+
 let entrando = null;
 async function entrar(user) {
+  if (definindoSenha) return;
   if (entrando === user.id) return; entrando = user.id;
   Nuvem.eu = user;
   telaAviso('Carregando…', 'Buscando os seus dados da mentoria.', false);
@@ -250,11 +320,13 @@ function sairConta() { DB = seedVazio(); Nuvem.eu = null; Nuvem.mentor = false; 
 async function iniciarNuvem() {
   if (!sb) return telaAviso('Sem conexão', 'Não foi possível carregar o sistema. Verifique a internet e atualize a página.', false);
   sb.auth.onAuthStateChange((ev, s) => {
-    if (ev === 'PASSWORD_RECOVERY') { setTimeout(async () => { const nova = prompt('Digite a sua nova senha (mínimo 6 caracteres):'); if (nova && nova.length >= 6) { const { error } = await sb.auth.updateUser({ password: nova }); toast(error ? 'Erro: ' + error.message : 'Senha alterada!', !!error) } }, 300); return }
+    if (ev === 'PASSWORD_RECOVERY' && s && s.user) { Nuvem.eu = s.user; definindoSenha = true; setTimeout(() => telaSenha('Crie a sua nova senha'), 0); return }
+    if (definindoSenha) return;
     if (ev === 'SIGNED_OUT') { Nuvem.eu = null; modoAuth = 'entrar'; telaAuth(); return }
     if ((ev === 'SIGNED_IN' || ev === 'INITIAL_SESSION') && s && s.user && (!Nuvem.eu || Nuvem.eu.id !== s.user.id)) setTimeout(() => entrar(s.user), 0);
     if (ev === 'INITIAL_SESSION' && !s) telaAuth();
   });
+  if (CONVITE) abrirConvite();
 }
 
 // ---------- início

@@ -89,7 +89,7 @@ const F = {
       <form class="f" data-f="msgDuvida" data-id="${d.id}">${fld(eu === 'mentor' ? 'Responder ao aluno' : 'Nova mensagem', ta('texto', '', 'required'))}<div class="row end">${d.status === 'aberta' ? `<button type="button" class="btn alt" data-a="statusDuv" data-id="${d.id}" data-s="resolvida">Marcar como resolvida</button>` : `<button type="button" class="btn alt" data-a="statusDuv" data-id="${d.id}" data-s="aberta">Reabrir</button>`}<button class="btn">Enviar mensagem</button></div></form>`);
   },
   // ----- mentor
-  novoAluno() { sheet(`<h2>Incluir aluno na mentoria</h2><div class="small">O aluno precisa ter conta (pode criar na tela de entrada da mentoria ou no site da Turma). Digite o mesmo e-mail que ele usa para entrar.</div><form class="f" data-f="novoAluno">${fld('E-mail da conta do aluno *', '<input type="email" name="email" required autocomplete="off">')}${fld('Concurso', inp('concurso'))}${fld('Cargo', inp('cargo'))}<div class="small">O aluno responde o diagnóstico depois, na área dele.</div><div class="row end"><button class="btn">Incluir</button></div></form>`) },
+  novoAluno() { sheet(`<h2>Incluir aluno na mentoria</h2><div class="small">Se o aluno ainda não tem conta, a página cria um <b>link de convite</b> para você mandar pelo WhatsApp: ele abre o link e cria a própria senha. Se ele já é aluno da Turma, entra com o mesmo e-mail e senha de lá.</div><form class="f" data-f="novoAluno">${fld('Nome do aluno *', inp('nome', '', 'required maxlength="120"'))}${fld('E-mail do aluno *', '<input type="email" name="email" required autocomplete="off">')}${fld('WhatsApp do aluno', '<input name="whats" inputmode="tel" placeholder="(65) 99999-9999">', 'Opcional: abre a conversa dele direto no WhatsApp.')}${fld('Concurso', inp('concurso'))}${fld('Cargo', inp('cargo'))}<div class="row end"><button class="btn">Incluir e gerar convite</button></div></form>`) },
   novoPlano() {
     const a = aluno(R.mAluno), ult = planosDe(a.id).slice(-1)[0];
     const bases = DB.planos.map(p => [p.id, `Semana ${p.semana} de ${aluno(p.alunoId).nome}${p.alunoId === a.id ? '' : ' (outro aluno)'}`]);
@@ -251,21 +251,22 @@ const FS = {
   mudResp(f, v) { const m = DB.mudancas.find(x => x.id === f.dataset.id), a = aluno(m.alunoId), ant = clone(m), antD = clone(a.diag.disp); m.resposta = v.resposta.trim(); m.status = 'analisada'; if (v.aplicar && m.disp) a.diag.disp = m.disp.slice(); if (!gravar('Mudança analisada.' + (v.aplicar ? ' Disponibilidade atualizada; o plano liberado continua igual.' : ''))) { Object.assign(m, ant); a.diag.disp = antD } },
   proxRev(f, v) { const a = aluno(R.mAluno), ant = a.proxRevisao; a.proxRevisao = v.data; if (!gravar('Data salva.')) a.proxRevisao = ant },
   async novoAluno(f, v) {
-    const email = String(v.email || '').trim().toLowerCase(); if (!email) return erroForm(f, 'Informe o e-mail.');
-    const bt = f.querySelector('button'); bt.disabled = true;
+    const email = String(v.email || '').trim().toLowerCase(), nome = String(v.nome || '').trim();
+    if (!nome) return erroForm(f, 'Informe o nome.'); if (!email) return erroForm(f, 'Informe o e-mail.');
+    const bt = f.querySelector('button'); bt.disabled = true; bt.textContent = 'Aguarde…';
     try {
-      const { data: c, error } = await sb.from('alunos').select('user_id,nome,email').ilike('email', email.replace(/[\\%_]/g, '\\$&')).limit(2);
-      if (error) throw error;
-      if (!c || c.length !== 1) { bt.disabled = false; return erroForm(f, c && c.length > 1 ? 'Há mais de uma conta com esse e-mail. Confira o endereço exato.' : 'Não achei conta com esse e-mail. Peça ao aluno para criar a conta (tela de entrada da mentoria, “Criar conta”) e tente de novo.') }
-      const u = c[0];
-      if (aluno(u.user_id)) { bt.disabled = false; return erroForm(f, 'Este aluno já está na mentoria. Para liberar de novo, use a aba “Acesso”.') }
-      const r = await sb.from('mentoria_alunos').upsert({ user_id: u.user_id, nome: u.nome || '', ativo: true }, { onConflict: 'user_id' });
-      if (r.error) throw r.error;
+      const r = await chamarConvite({ acao: 'convidar', email, nome, whatsapp: v.whats || '' });
+      if (aluno(r.user_id)) { bt.disabled = false; bt.textContent = 'Incluir e gerar convite'; return erroForm(f, 'Este aluno já está na mentoria. Para liberar de novo ou gerar link de senha, use a aba “Acesso”.') }
+      const up = await sb.from('mentoria_alunos').upsert({ user_id: r.user_id, nome: r.nome || nome, ativo: true }, { onConflict: 'user_id' });
+      if (up.error) throw up.error;
       const pa = await sb.from('mentoria_alunos').select('user_id,nome,ativo,criado_em').order('criado_em'); if (!pa.error) Nuvem.part = pa.data || [];
-      const a = { id: u.user_id, nome: (u.nome || email.split('@')[0]).trim(), criadoEm: agora(), editalId: '', proxRevisao: '', aval: null, diag: { status: 'pendente', concurso: v.concurso.trim(), cargo: v.cargo.trim(), situacao: 'antes', disp: [0, 0, 0, 0, 0, 0, 0], descanso: '' } };
-      DB.alunos.push(a); salvar(); fechar(); R.mAluno = a.id; R.mSub = 'diagnostico'; toast('Aluno incluído. Ele já pode entrar com o e-mail e a senha dele.'); render();
-    } catch (e) { bt.disabled = false; erroForm(f, 'Não foi possível incluir: ' + (e.message || e)) }
+      const a = { id: r.user_id, nome, criadoEm: agora(), editalId: '', proxRevisao: '', aval: null, diag: { status: 'pendente', concurso: v.concurso.trim(), cargo: v.cargo.trim(), situacao: 'antes', disp: [0, 0, 0, 0, 0, 0, 0], descanso: '' } };
+      DB.alunos.push(a); salvar(); R.mAluno = null; R.mAba = 'dados'; render();
+      if (r.existe) sheet(`<h2>Aluno incluído</h2><div class="alerta ok"><b>${esc(nome)}</b> já tinha conta na Turma com ${esc(email)}. Ele entra na mentoria com o <b>mesmo e-mail e a mesma senha</b> que já usa.</div><div class="small">Se ele não lembrar a senha, gere um link de nova senha e mande pelo WhatsApp.</div><div class="row">${btn('Gerar link de nova senha', 'linkSenha', { id: r.user_id })}${btn('Fechar', 'fechar', {}, 'alt')}</div>`);
+      else folhaLink(nome, v.whats || r.whatsapp, linkConvite(r.token, 'invite'), 'invite');
+    } catch (e) { bt.disabled = false; bt.textContent = 'Incluir e gerar convite'; erroForm(f, 'Não foi possível incluir: ' + (e.message || e)) }
   },
+
 
   novoPlano(f, v) {
     const a = aluno(R.mAluno), sem = Number(v.semana), nd = Math.min(7, Math.max(1, Number(v.ndias) || 6));
@@ -481,6 +482,7 @@ const A = {
   sair: () => { if (Nuvem.pendentes) return toast('Aguarde terminar de salvar.', true); sairConta(); scrollTo(0, 0) },
   modoAuth: ds => { modoAuth = ds.k; telaAuth() },
   esqueci: () => esqueci(),
+  linkSenha: ds => { fechar(); gerarLinkSenha(ds.id) },
   acesso: async ds => { const on = ds.on === '1'; if (!on && !(await confirmar('Pausar o acesso deste aluno? Ele não consegue mais entrar na mentoria até você reativar. Nada é apagado.', 'Pausar'))) return; const { error } = await sb.from('mentoria_alunos').update({ ativo: on }).eq('user_id', ds.id); if (error) return toast('Erro: ' + error.message, true); const p = Nuvem.part.find(x => x.user_id === ds.id); if (p) p.ativo = on; toast(on ? 'Acesso reativado.' : 'Acesso pausado.'); render() },
 
   ...Object.fromEntries(['diag', 'mudanca', 'registrar', 'editarReg', 'regAvulso', 'semanal', 'novaDuvida', 'duvida', 'novoAluno', 'novoPlano', 'diaForm', 'tarefaForm', 'editalForm', 'anexarEdital', 'retificacao', 'topicos', 'matForm'].map(k => [k, ds => F[k](ds)]))

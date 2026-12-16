@@ -246,3 +246,4 @@ table.t.kv td:first-child{color:var(--grey);width:34%;font-size:12px}
 .amsg{font-size:13px;margin-top:10px;color:#C8D1E3;min-height:18px}
 .amsg.err{color:#FFB4AC}
 .auth .foot{font-size:12px;color:#8FA0BF;margin-top:22px}
+.tbtns-col{display:flex;flex-direction:column;gap:6px;align-items:stretch}
