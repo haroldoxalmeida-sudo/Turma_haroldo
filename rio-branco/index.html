@@ -471,6 +471,10 @@ const PRONTOS = [
   { nome:"Apoio Adm. Educacional · Transporte Escolar", codigo:"F102", vagas:"3", salario:"R$ 1.670,89", carga:"", eduzz:"https://chk.eduzz.com/8017NO8K07", icone:"🚸",
     material:["Teoria: 122 páginas, 15 capítulos","Mapas mentais: 48 mapas","Caderno de treino: 358 questões com gabarito (103 reais + 255 inéditas)"],
     amostra:{ pdf:"amostras/amostra-transporte-escolar.pdf", imgs:["amostras/te-1.jpg","amostras/te-3.jpg","amostras/te-7.jpg","amostras/te-10.jpg"] } },
+  { nome:"Gestor de Convênios", codigo:"S314", vagas:"1", salario:"R$ 3.000,00", carga:"", eduzz:"https://chk.eduzz.com/69K12BXEWO", icone:"📑",
+    obs:"parte básica + específica",
+    material:["Teoria esquematizada","Questões comentadas","Mapas mentais"],
+    amostra:{ pdf:"", imgs:["amostras/gestor-convenios-capa.jpg"] } },
   { nome:"Motorista Categoria D", codigo:"F101", vagas:"2", salario:"R$ 1.881,54", carga:"", eduzz:"", icone:"🚌",
     material:["Teoria: 13 capítulos (~100 páginas)","Mapas mentais: 40 mapas","308 questões comentadas (112 reais + 196 inéditas)","Caderno de treinamento e flashcards"],
     amostra:{ pdf:"amostras/amostra-motorista-categoria-d.pdf", imgs:["amostras/mot-3.jpg","amostras/mot-8.jpg","amostras/mot-13.jpg","amostras/mot-14.jpg"] } },
@@ -500,7 +504,6 @@ const PREFEITURA = [
   ["S311","Psicólogo · Educação","1","R$ 4.479,89",""],
   ["S312","Nutricionista","2","R$ 2.500,00",""],
   ["S313","Químico","1","R$ 2.500,00",""],
-  ["S314","Gestor de Convênios","1","R$ 3.000,00",""],
 ];
 const CAMARA = [
   ["C402","Agente de Serviços Diversos","1","R$ 1.640,00",""],
@@ -561,7 +564,7 @@ function cartao(c,k){
     <ul class="inclui">${c.material.map(i=>`<li>${esc(i)}</li>`).join("")}</ul>
     <div class="acoes" style="margin-top:auto">
       <div class="compra"><div class="pv"><b>${PRECO}</b><span>${c.materia?"material completo":"material completo"}</span></div>${acao}</div>
-      <div class="links-am"><button data-am="${k}">👀 Ver amostra</button><a href="${esc(c.amostra.pdf)}" download>⬇ Baixar PDF</a></div>
+      <div class="links-am"><button data-am="${k}">👀 ${c.amostra.pdf?"Ver amostra":"Ver capa do material"}</button>${c.amostra.pdf?`<a href="${esc(c.amostra.pdf)}" download>⬇ Baixar PDF</a>`:""}</div>
     </div></div>`;
 }
 // ordem: à venda primeiro, depois os outros cargos prontos; Língua Portuguesa por último
@@ -590,8 +593,8 @@ const fundo=document.getElementById("fundo");
 function abrir(k){const c=PRONTOS[k];
   document.getElementById("amTitulo").textContent="Amostra · "+c.nome;
   document.getElementById("paginas").innerHTML=c.amostra.imgs.map(s=>`<div class="pg"><img src="${esc(s)}" alt="Página de amostra" loading="lazy"></div>`).join("")
-    +`<p style="margin:4px 0 0;text-align:center;font-size:14px;color:#5b6680">Estas são algumas páginas. Baixe o PDF da amostra para ver mais.</p>`;
-  document.getElementById("amBaixar").href=c.amostra.pdf;
+    +(c.amostra.pdf?`<p style="margin:4px 0 0;text-align:center;font-size:14px;color:#5b6680">Estas são algumas páginas. Baixe o PDF da amostra para ver mais.</p>`:`<p style="margin:4px 0 0;text-align:center;font-size:14px;color:#5b6680">Amostra com páginas do material em breve. Dúvidas? Fale comigo no WhatsApp.</p>`);
+  const bx=document.getElementById("amBaixar"); if(c.amostra.pdf){bx.href=c.amostra.pdf;bx.classList.remove("oculto");document.querySelector(".folha-pe").style.gridTemplateColumns="";}else{bx.classList.add("oculto");document.querySelector(".folha-pe").style.gridTemplateColumns="1fr";}
   const b=document.getElementById("amComprar");
   if(c.eduzz){b.className="btn btn-comprar";b.href=c.eduzz;b.textContent="🛒 Quero o material";}
   else{b.className="btn btn-wa";b.href=WA(c.nome);b.textContent="💬 Quero este material";}
