@@ -263,6 +263,22 @@ details.mais[open]>summary::after{content:"–"}
 details.mais .lista{border:0;border-top:1px solid #e3e8f0;border-radius:0}
 details.temas{margin:0 0 14px;font-size:14px}
 details.temas summary{cursor:pointer;font-weight:700;color:#1d4596}
+/* cartões com cor própria por cargo (estilo criativo) */
+.card{padding:0;overflow:hidden;border-width:2px}
+.card .topo-cor{background:var(--cor);color:#fff;padding:14px 16px 16px;position:relative}
+.card .topo-cor::after{content:"";position:absolute;right:-30px;top:-30px;width:110px;height:110px;border:14px solid rgba(255,255,255,.12);border-radius:50%}
+.card .topo-cor .pilula{display:inline-block;background:#ffd23f;color:#1d1600;font-weight:800;font-size:12.5px;padding:3px 10px;border-radius:99px;margin-bottom:8px}
+.card .topo-cor h4{font-size:21px;line-height:1.2;margin:0;font-weight:800}
+.card .topo-cor .sub-cor{font-size:13.5px;opacity:.9;margin-top:4px}
+.card .corpo-card{padding:14px 16px 16px;display:flex;flex-direction:column;flex:1}
+.card .inclui{font-size:15px}
+.card .meta{font-size:14.5px}
+.compra .btn{font-size:17px;padding:15px 10px}
+.links-am{font-size:15px}
+.passos-topo{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 16px}
+.passos-topo div{background:#fff;border:1px solid #e3e8f0;border-radius:12px;padding:10px;text-align:center;font-size:13.5px;font-weight:600;color:#172033;line-height:1.3}
+.passos-topo b{display:block;margin:0 auto 4px;width:26px;height:26px;line-height:26px;border-radius:50%;background:#f2b200;color:#1d1600}
+body{font-size:17px}
 </style>
 </head>
 <body>
@@ -310,7 +326,8 @@ details.temas summary{cursor:pointer;font-weight:700;color:#1d4596}
 
   <section id="cargos">
     <h2>Escolha o material do seu cargo</h2>
-    <p class="sub">Cada material segue a divisão de matérias da prova do seu cargo.</p>
+    <p class="sub">É simples, em 3 passos:</p>
+    <div class="passos-topo"><div><b>1</b>Ache o seu cargo</div><div><b>2</b>Veja a amostra</div><div><b>3</b>Toque em Comprar</div></div>
     <div id="destaque"></div>
     <div class="grupo-tit">Material pronto · veja a amostra</div>
     <div class="faixa-conf"><span>💰 R$ 39,99 cada</span><span>🔒 Compra segura pela Eduzz</span><span>🛡️ 7 dias de garantia</span><span>📩 Envio por e-mail</span></div>
@@ -553,19 +570,21 @@ const WA=n=>"https://wa.me/5565996818656?text="+encodeURIComponent("Olá, Harold
   </div>`;})();
 
 // cartões dos outros materiais prontos
+const CORES=["#0f2a5f","#0b6e4f","#6a2c91","#b4451f","#0e6f8a","#8a1f4a","#2f4fb3","#5b6b12","#7a3e00","#1f5f5b"];
 function cartao(c,k){
-  const pronto=!!c.eduzz;
-  const meta=c.materia?`<p class="meta">${esc(c.obs||"")}</p>`:`<p class="meta"><b>${esc(c.salario)}</b> · ${esc(c.vagas)} vaga${c.vagas==="1"?"":"s"}${c.obs?" · "+esc(c.obs):""}</p>`;
+  const pronto=!!c.eduzz, cor=c.cor||CORES[k%CORES.length];
+  const meta=c.materia?`<p class="meta">${esc(c.obs||"")}</p>`:`<p class="meta">Salário: <b>${esc(c.salario)}</b> · ${esc(c.vagas)} vaga${c.vagas==="1"?"":"s"}${c.obs?"<br>"+esc(c.obs.charAt(0).toUpperCase()+c.obs.slice(1)):""}</p>`;
   const acao=pronto?`<a class="btn btn-comprar" href="${esc(c.eduzz)}">🛒 Comprar</a>`:`<a class="btn btn-wa" href="${WA(c.nome)}">💬 Quero este</a>`;
-  return `<div class="card" id="${slug(c.nome)}">
-    <div class="card-top"><div class="ico">${c.icone||"📘"}</div><div><h4>${esc(c.nome)}</h4>
-      <div class="tags"><span class="tag ok">${pronto?"✓ À venda":"✓ Pronto"}</span><span class="tag">${esc(c.codigo)}</span></div></div></div>
+  return `<div class="card" id="${slug(c.nome)}" style="--cor:${cor};border-color:${cor}">
+    <div class="topo-cor"><span class="pilula">${c.materia?"MATÉRIA":"CARGO "+esc(c.codigo)}</span><h4>${c.icone||"📘"} ${esc(c.nome)}</h4>
+      <div class="sub-cor">${pronto?"✓ Disponível para compra":"✓ Material pronto · peça no WhatsApp"}</div></div>
+    <div class="corpo-card">
     ${meta}
     <ul class="inclui">${c.material.map(i=>`<li>${esc(i)}</li>`).join("")}</ul>
     <div class="acoes" style="margin-top:auto">
-      <div class="compra"><div class="pv"><b>${PRECO}</b><span>${c.materia?"material completo":"material completo"}</span></div>${acao}</div>
+      <div class="compra"><div class="pv"><b>${PRECO}</b><span>material completo</span></div>${acao}</div>
       <div class="links-am"><button data-am="${k}">👀 ${c.amostra.pdf?"Ver amostra":"Ver capa do material"}</button>${c.amostra.pdf?`<a href="${esc(c.amostra.pdf)}" download>⬇ Baixar PDF</a>`:""}</div>
-    </div></div>`;
+    </div></div></div>`;
 }
 // ordem: à venda primeiro, depois os outros cargos prontos; Língua Portuguesa por último
 const ordem=PRONTOS.map((c,k)=>[c,k]).filter(([c,k])=>k).sort((a,b)=>((a[0].materia?2:a[0].eduzz?0:1)-(b[0].materia?2:b[0].eduzz?0:1))||a[1]-b[1]);
