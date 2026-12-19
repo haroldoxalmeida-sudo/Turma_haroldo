@@ -238,6 +238,10 @@ footer .btn{margin-top:14px}
 .prova-hero .estrelas{color:#f2b200;font-size:15px;letter-spacing:1px;white-space:nowrap}
 .prova-hero b{font-weight:600;opacity:.85}
 .confianca{font-size:12.5px;color:#5b6680;text-align:center;line-height:1.4}
+.preco-linha{display:flex;align-items:baseline;gap:8px;margin:2px 0 10px}
+.preco-linha b{font-size:28px;font-weight:800;color:#0f2a5f;line-height:1}
+.preco-linha span{font-size:13px;color:#5b6680}
+.linha .pr{font-weight:800;color:#0f2a5f;font-size:15px;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -255,6 +259,7 @@ footer .btn{margin-top:14px}
     <ul class="fatos">
       <li><b>58</b> vagas imediatas</li>
       <li>Professor Pedagogo: <b>10 vagas · R$ 4.887,50</b></li>
+      <li>Material do seu cargo: <b>R$ 39,99</b></li>
     </ul>
     <a class="prova-hero" href="#aprovados"><span class="estrelas">🏆</span><span>“Fui classificada. Gratidão pelo material.” <b>— Marielle, classificada para Fonoaudiólogo (TO)</b></span></a>
     <div class="seletor">
@@ -390,6 +395,7 @@ footer .btn{margin-top:14px}
 
   <section>
     <h2>Dúvidas frequentes</h2>
+    <details class="faq"><summary>Quanto custa o material?</summary><p>Cada material custa R$ 39,99 e é o material completo do cargo (teoria, mapas mentais e questões). O pagamento é feito na Eduzz e você tem 7 dias de garantia.</p></details>
     <details class="faq"><summary>Como eu recebo o material?</summary><p>Depois de concluir a compra na Eduzz, você recebe o acesso no e-mail cadastrado. O material é em PDF: dá para estudar no celular, no computador ou imprimir.</p></details>
         <details class="faq"><summary>As questões são no estilo da banca?</summary><p>O material segue o formato da prova da CEIBTEC: questões de 5 alternativas, com os conteúdos do edital do seu cargo.</p></details>
     <details class="faq"><summary>Meu cargo ainda não tem o botão "Comprar". E agora?</summary><p>Toque em "Pedir no WhatsApp" no seu cargo e fale comigo. Eu te explico como garantir o material.</p></details>
@@ -481,6 +487,7 @@ const CAMARA = [
 ];
 const PROVA = new Date(2027,1,14), FIM_INSC = new Date(2027,0,20), PROVA_TXT = "14/02/2027";
 const CONCURSO = "concurso de Rio Branco/MT";
+const PRECO = "R$ 39,99"; // preço de cada material
 /* ====================================================== */
 
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -515,7 +522,7 @@ const WA=n=>"https://wa.me/5565996818656?text="+encodeURIComponent("Olá, Harold
       <div>
         <div class="cai-tit">Temas dos Específicos (edital)</div>
         <div class="vale-lista" style="margin:0 0 16px">${c.temas.map(t=>`<span>${esc(t)}</span>`).join("")}</div>
-        <div class="acoes">${acao}${am}<div class="seguro">${pronto?"🔒 Compra segura pela Eduzz · 7 dias de garantia · envio por e-mail":"Fale comigo no WhatsApp para garantir o seu material"}</div></div>
+        <div class="preco-linha"><b>${PRECO}</b><span>material completo do Professor Pedagogo</span></div><div class="acoes">${acao}${am}<div class="seguro">${pronto?"🔒 Compra segura pela Eduzz · 7 dias de garantia · envio por e-mail":"Fale comigo no WhatsApp para garantir o seu material"}</div></div>
       </div>
     </div>
   </div>`;})();
@@ -530,6 +537,7 @@ function cartao(c,k){
       <div class="tags"><span class="tag ok">${pronto?"✓ Disponível para compra":"✓ Material pronto"}</span><span class="tag">${esc(c.codigo)}</span></div></div></div>
     ${dados}${c.obs?`<p class="obs">${esc(c.obs)}</p>`:""}
     <div class="cai-tit">O que vem no material</div><ul class="inclui">${c.material.map(i=>`<li>${esc(i)}</li>`).join("")}</ul>
+    <div class="preco-linha"><b>${PRECO}</b><span>${c.materia?"material completo da matéria":"material completo do cargo"}</span></div>
     <div class="acoes">${acao}${pronto?'<div class="confianca">🔒 Compra segura pela Eduzz · 7 dias de garantia · envio por e-mail</div>':''}<div class="dupla"><button class="btn btn-leve" data-am="${k}">👀 Ver amostra</button><a class="btn btn-leve" href="${esc(c.amostra.pdf)}" download>⬇ PDF</a></div></div></div>`;
 }
 // ordem: à venda primeiro, depois os outros cargos prontos; Língua Portuguesa por último
@@ -538,7 +546,7 @@ document.getElementById("prontos").innerHTML=ordem.map(([c,k])=>cartao(c,k)).joi
 
 // listas
 const linha=([cod,nome,vagas,sal,link])=>`<div class="linha" id="${slug(nome)}"><div class="nome"><b>${esc(nome)}</b><span>${esc(cod)} · ${esc(vagas)} vaga${vagas==="1"?"":"s"} · ${esc(sal)}</span></div>
-  ${link?`<a class="btn btn-comprar" href="${esc(link)}">🛒 Comprar</a>`:`<a class="btn btn-wa" href="${WA(nome)}">💬 Pedir</a>`}</div>`;
+  ${link?`<span class="pr">${PRECO}</span><a class="btn btn-comprar" href="${esc(link)}">🛒 Comprar</a>`:`<a class="btn btn-wa" href="${WA(nome)}">💬 Pedir</a>`}</div>`;
 document.getElementById("listaPref").innerHTML=PREFEITURA.map(linha).join("");
 document.getElementById("listaCam").innerHTML=CAMARA.map(linha).join("");
 
