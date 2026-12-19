@@ -242,6 +242,27 @@ footer .btn{margin-top:14px}
 .preco-linha b{font-size:28px;font-weight:800;color:#0f2a5f;line-height:1}
 .preco-linha span{font-size:13px;color:#5b6680}
 .linha .pr{font-weight:800;color:#0f2a5f;font-size:15px;white-space:nowrap}
+.preco-linha b{white-space:nowrap}
+.card .meta{font-size:13.5px;color:#5b6680;margin:0 0 10px}
+.card .meta b{color:#172033}
+.card .inclui{margin:0 0 12px;font-size:13.5px}
+.card .inclui li{padding:2px 0 2px 20px}
+.compra{display:flex;align-items:center;gap:10px;margin:2px 0 8px}
+.compra .pv{flex:none}
+.compra .pv b{display:block;font-size:24px;font-weight:800;color:#0f2a5f;line-height:1;white-space:nowrap}
+.compra .pv span{font-size:11.5px;color:#5b6680}
+.compra .btn{flex:1;padding:13px 10px}
+.links-am{display:flex;gap:16px;justify-content:center;font-size:14px}
+.links-am button,.links-am a{background:none;border:0;padding:6px 2px;font:inherit;font-weight:700;color:#1d4596;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.faixa-conf{display:flex;flex-wrap:wrap;gap:6px 16px;justify-content:center;background:#eef6f1;border:1px solid #cfe9da;color:#0f5a32;border-radius:12px;padding:10px 12px;font-size:13.5px;font-weight:600;margin:0 0 14px}
+details.mais{background:#fff;border:1px solid #e3e8f0;border-radius:16px;overflow:hidden}
+details.mais>summary{cursor:pointer;list-style:none;padding:14px 16px;font-weight:700;color:#1d4596;display:flex;justify-content:space-between}
+details.mais>summary::-webkit-details-marker{display:none}
+details.mais>summary::after{content:"+";font-weight:800}
+details.mais[open]>summary::after{content:"–"}
+details.mais .lista{border:0;border-top:1px solid #e3e8f0;border-radius:0}
+details.temas{margin:0 0 14px;font-size:14px}
+details.temas summary{cursor:pointer;font-weight:700;color:#1d4596}
 </style>
 </head>
 <body>
@@ -292,12 +313,31 @@ footer .btn{margin-top:14px}
     <p class="sub">Cada material segue a divisão de matérias da prova do seu cargo.</p>
     <div id="destaque"></div>
     <div class="grupo-tit">Material pronto · veja a amostra</div>
+    <div class="faixa-conf"><span>💰 R$ 39,99 cada</span><span>🔒 Compra segura pela Eduzz</span><span>🛡️ 7 dias de garantia</span><span>📩 Envio por e-mail</span></div>
     <div class="grade" id="prontos"></div>
     <div class="grupo-tit">Outros cargos da Prefeitura</div>
-    <div class="lista" id="listaPref"></div>
+    <details class="mais"><summary id="sumPref">Ver os outros cargos da Prefeitura</summary><div class="lista" id="listaPref"></div></details>
     <div class="grupo-tit">Cargos da Câmara Municipal</div>
     <div class="lista" id="listaCam"></div>
     <p class="nota-lista">Não achou o material do seu cargo pronto? Toque em "Pedir" e fale comigo no WhatsApp.</p>
+  </section>
+
+  <section id="aprovados">
+    <style>
+    .dep-grade{display:flex;flex-wrap:wrap;gap:18px;justify-content:center}
+    .dep{margin:0;flex:0 1 330px;background:#fff;border:1px solid #e3e8f0;border-radius:16px;overflow:hidden;box-shadow:0 8px 22px rgba(15,42,95,.08)}
+    .dep img{display:block;width:100%;height:auto}
+    .dep figcaption{padding:12px 14px;font-size:14px;color:#5b6680;line-height:1.4}
+    .dep figcaption b{color:#172033}
+    </style>
+    <h2>Alunos aprovados com material Haroldo Concurso</h2>
+    <p class="sub">Mensagens reais que recebi no WhatsApp, publicadas com autorização das alunas. São resultados de outros concursos.</p>
+    <div class="dep-grade">
+      <figure class="dep"><img src="../depoimentos/marielle.jpg" alt="Mensagem da aluna Marielle: classificada para Fonoaudiólogo, Governo do Tocantins" loading="lazy">
+        <figcaption><b>Marielle</b> · classificada para Fonoaudiólogo (Alvorada) · Governo do Tocantins</figcaption></figure>
+      <figure class="dep"><img src="../depoimentos/aluna-palmas.jpg" alt="Mensagem de aluna aprovada em Palmas/TO, banca FGV" loading="lazy">
+        <figcaption><b>Aluna aprovada</b> · Assistente de Serviços de Saúde · Palmas/TO · banca FGV</figcaption></figure>
+    </div>
   </section>
 
   <section>
@@ -320,24 +360,7 @@ footer .btn{margin-top:14px}
     <div class="destaque-nota">📌 <b>Os Específicos decidem: são 36 dos 60 pontos da objetiva.</b> Para não ser eliminado, você precisa de pelo menos 20 pontos no total e acertar no mínimo 15 das 30 questões específicas. A redação só é corrigida de quem passa nesses mínimos, e é preciso tirar pelo menos 10 dos 20 pontos.</div>
   </section>
 
-    <section id="aprovados">
-    <style>
-    .dep-grade{display:flex;flex-wrap:wrap;gap:18px;justify-content:center}
-    .dep{margin:0;flex:0 1 330px;background:#fff;border:1px solid #e3e8f0;border-radius:16px;overflow:hidden;box-shadow:0 8px 22px rgba(15,42,95,.08)}
-    .dep img{display:block;width:100%;height:auto}
-    .dep figcaption{padding:12px 14px;font-size:14px;color:#5b6680;line-height:1.4}
-    .dep figcaption b{color:#172033}
-    </style>
-    <h2>Alunos aprovados com material Haroldo Concurso</h2>
-    <p class="sub">Mensagens reais que recebi no WhatsApp, publicadas com autorização das alunas. São resultados de outros concursos.</p>
-    <div class="dep-grade">
-      <figure class="dep"><img src="../depoimentos/marielle.jpg" alt="Mensagem da aluna Marielle: classificada para Fonoaudiólogo, Governo do Tocantins" loading="lazy">
-        <figcaption><b>Marielle</b> · classificada para Fonoaudiólogo (Alvorada) · Governo do Tocantins</figcaption></figure>
-      <figure class="dep"><img src="../depoimentos/aluna-palmas.jpg" alt="Mensagem de aluna aprovada em Palmas/TO, banca FGV" loading="lazy">
-        <figcaption><b>Aluna aprovada</b> · Assistente de Serviços de Saúde · Palmas/TO · banca FGV</figcaption></figure>
-    </div>
-  </section>
-
+  
 <section>
     <div class="dentro">
       <div class="dentro-img" data-am="0">
@@ -433,31 +456,31 @@ const PRONTOS = [
     cai:[["Conhecimentos Específicos","30 questões · 36 pts"],["Língua Portuguesa","10 questões · 12 pts"],["Conhecimentos Gerais","10 questões · 12 pts"],["Redação (eliminatória)","20 pts · mínimo 10"],["Títulos","até 10 pts"]],
     temas:["CF/88 (direito à educação)","LDB","ECA","PNE","BNCC e diretrizes curriculares","Legislação de inclusão","Teorias da aprendizagem","Didática, planejamento e avaliação","Educação Infantil e anos iniciais","Alfabetização e letramento","Educação especial inclusiva","Gestão democrática e PPP","Tecnologias educacionais","Lei Municipal nº 666/2015"] },
   { nome:"Agente Administrativo", codigo:"M203", vagas:"5 (1 PcD)", salario:"R$ 1.621,00", carga:"", eduzz:"https://chk.eduzz.com/E05NAJK79X", icone:"🗂️",
-    obs:"Inclui a legislação de Rio Branco: Lei Orgânica, Estatuto dos Servidores (Lei 668/2015) e Plano de Cargos (LC 07/2012).",
-    material:["Teoria completa: 161 páginas, 12 tópicos do edital","Mapas mentais: 47 páginas (15 radiais + 14 fluxogramas, linhas do tempo e quadros)","Questões comentadas: 300 (100 reais com gabarito definitivo + 200 inéditas) em formato de mini aula"],
+    obs:"com Lei Orgânica, Estatuto (Lei 668/2015) e Plano de Cargos",
+    material:["Teoria: 161 páginas, 12 tópicos","Mapas mentais: 47 páginas","300 questões comentadas (100 reais + 200 inéditas)"],
     amostra:{ pdf:"amostras/amostra-agente-administrativo.pdf", imgs:["amostras/adm-01.jpg","amostras/adm-03.jpg","amostras/adm-08.jpg","amostras/adm-11.jpg","amostras/adm-13.jpg","amostras/adm-21.jpg","amostras/adm-22.jpg"] } },
   { nome:"Técnico Adm. Educacional · Desenvolvimento Infantil", codigo:"M204", vagas:"8 (1 PcD)", salario:"R$ 1.948,27", carga:"", eduzz:"https://chk.eduzz.com/E05NADKD9X", icone:"🧸",
-    material:["Teoria completa: 23 capítulos pelos 12 itens do edital","Mapas mentais: 24 mapas","Questões comentadas: 302 (111 reais + 191 inéditas)"],
+    material:["Teoria: 23 capítulos","Mapas mentais: 24 mapas","302 questões comentadas (111 reais + 191 inéditas)"],
     amostra:{ pdf:"amostras/amostra-tec-adm-desenvolvimento-infantil.pdf", imgs:["amostras/di-1.jpg","amostras/di-3.jpg","amostras/di-8.jpg","amostras/di-15.jpg"] } },
   { nome:"Técnico Adm. Educacional · Multimeios Didáticos", codigo:"M205", vagas:"1", salario:"R$ 1.948,27", carga:"", eduzz:"https://chk.eduzz.com/39VK1D7KWR", icone:"🎬",
-    material:["Teoria completa: 24 capítulos pelos itens do edital","Mapas mentais: 34 mapas","Questões comentadas: 328 (8 reais + 320 inéditas)"],
+    material:["Teoria: 24 capítulos","Mapas mentais: 34 mapas","328 questões comentadas (8 reais + 320 inéditas)"],
     amostra:{ pdf:"amostras/amostra-tec-adm-multimeios.pdf", imgs:["amostras/mm-1.jpg","amostras/mm-3.jpg","amostras/mm-6.jpg","amostras/mm-9.jpg"] } },
   { nome:"Técnico Adm. Educacional · Administração Escolar", codigo:"M206", vagas:"1", salario:"R$ 1.948,27", carga:"", eduzz:"https://chk.eduzz.com/39ZRGAN7WE", icone:"🏫",
-    material:["Teoria completa: 23 capítulos pelos 12 itens do edital","Mapas mentais: 24 mapas","Questões comentadas: 302 (83 reais + 219 inéditas)"],
+    material:["Teoria: 23 capítulos","Mapas mentais: 24 mapas","302 questões comentadas (83 reais + 219 inéditas)"],
     amostra:{ pdf:"amostras/amostra-tec-adm-administracao-escolar.pdf", imgs:["amostras/ae-1.jpg","amostras/ae-3.jpg","amostras/ae-8.jpg","amostras/ae-12.jpg"] } },
   { nome:"Apoio Adm. Educacional · Transporte Escolar", codigo:"F102", vagas:"3", salario:"R$ 1.670,89", carga:"", eduzz:"https://chk.eduzz.com/8017NO8K07", icone:"🚸",
-    material:["Teoria completa: 122 páginas, 15 capítulos (CTB, transporte escolar, ECA, Lei 666/2015)","Mapas mentais: 15 radiais + 33 complementares","Caderno de treinamento: 358 questões (103 reais + 255 inéditas) com gabarito"],
+    material:["Teoria: 122 páginas, 15 capítulos","Mapas mentais: 48 mapas","Caderno de treino: 358 questões com gabarito (103 reais + 255 inéditas)"],
     amostra:{ pdf:"amostras/amostra-transporte-escolar.pdf", imgs:["amostras/te-1.jpg","amostras/te-3.jpg","amostras/te-7.jpg","amostras/te-10.jpg"] } },
   { nome:"Motorista Categoria D", codigo:"F101", vagas:"2", salario:"R$ 1.881,54", carga:"", eduzz:"", icone:"🚌",
-    material:["Teoria esquematizada: 13 capítulos (~100 páginas)","Mapas mentais: 13 radiais + 27 complementares","Questões comentadas: 308 (112 reais + 196 inéditas)","Caderno de treinamento e flashcards"],
+    material:["Teoria: 13 capítulos (~100 páginas)","Mapas mentais: 40 mapas","308 questões comentadas (112 reais + 196 inéditas)","Caderno de treinamento e flashcards"],
     amostra:{ pdf:"amostras/amostra-motorista-categoria-d.pdf", imgs:["amostras/mot-3.jpg","amostras/mot-8.jpg","amostras/mot-13.jpg","amostras/mot-14.jpg"] } },
   { nome:"Agente Administrativo (Câmara)", codigo:"C401", vagas:"1", salario:"R$ 1.650,00", carga:"", eduzz:"https://chk.eduzz.com/39YN25GDWO", icone:"🏛️",
-    obs:"Cargo da Câmara Municipal: inclui o Regimento Interno completo e as leis da Câmara.",
-    material:["Teoria completa: 182 páginas, 13 tópicos, com Regimento Interno (arts. 1º a 206) e Leis 935/2025, 965/2026, 947 e 948/2026","Mapas mentais: 16 radiais + 18 complementares","Questões comentadas: 300 (115 reais + 185 inéditas) em formato de mini aula"],
+    obs:"com Regimento Interno completo e leis da Câmara",
+    material:["Teoria: 182 páginas, 13 tópicos","Mapas mentais: 34 mapas","300 questões comentadas (115 reais + 185 inéditas)"],
     amostra:{ pdf:"amostras/amostra-agente-administrativo-camara.pdf", imgs:["amostras/cam-01.jpg","amostras/cam-02.jpg","amostras/cam-05.jpg","amostras/cam-08.jpg","amostras/cam-12.jpg","amostras/cam-14.jpg","amostras/cam-23.jpg","amostras/cam-24.jpg"] } },
   { nome:"Língua Portuguesa", codigo:"Médio e superior", vagas:"", salario:"", carga:"", eduzz:"", icone:"✍️", materia:true,
-    obs:"Matéria cobrada nos cargos de nível médio e superior.",
-    material:["Teoria completa: 27 capítulos","Mapas mentais: 98 mapas","Questões comentadas: 314 (114 reais + 200 inéditas)"],
+    obs:"Matéria cobrada em todos os cargos de nível médio e superior.",
+    material:["Teoria: 27 capítulos","Mapas mentais: 98 mapas","314 questões comentadas (114 reais + 200 inéditas)"],
     amostra:{ pdf:"amostras/amostra-lingua-portuguesa.pdf", imgs:["amostras/lp-1.jpg","amostras/lp-3.jpg","amostras/lp-7.jpg","amostras/lp-13.jpg"] } },
 ];
 const PREFEITURA = [
@@ -520,8 +543,7 @@ const WA=n=>"https://wa.me/5565996818656?text="+encodeURIComponent("Olá, Harold
         <ul class="cai">${c.cai.map((x,i)=>`<li class="${i===0?"top":""}"><span>${esc(x[0])}</span><span>${esc(x[1])}</span></li>`).join("")}</ul>
       </div>
       <div>
-        <div class="cai-tit">Temas dos Específicos (edital)</div>
-        <div class="vale-lista" style="margin:0 0 16px">${c.temas.map(t=>`<span>${esc(t)}</span>`).join("")}</div>
+        <details class="temas"><summary>Ver os temas dos Específicos (edital)</summary><div class="vale-lista">${c.temas.map(t=>`<span>${esc(t)}</span>`).join("")}</div></details>
         <div class="preco-linha"><b>${PRECO}</b><span>material completo do Professor Pedagogo</span></div><div class="acoes">${acao}${am}<div class="seguro">${pronto?"🔒 Compra segura pela Eduzz · 7 dias de garantia · envio por e-mail":"Fale comigo no WhatsApp para garantir o seu material"}</div></div>
       </div>
     </div>
@@ -530,15 +552,17 @@ const WA=n=>"https://wa.me/5565996818656?text="+encodeURIComponent("Olá, Harold
 // cartões dos outros materiais prontos
 function cartao(c,k){
   const pronto=!!c.eduzz;
-  const dados=c.materia?"":`<div class="dados"><div class="dado"><span>Salário inicial</span><b>${esc(c.salario)}</b></div><div class="dado"><span>Vagas</span><b>${esc(c.vagas)}</b></div></div>`;
-  const acao=pronto?`<a class="btn btn-comprar" href="${esc(c.eduzz)}">🛒 Comprar</a>`:`<a class="btn btn-wa" href="${WA(c.nome)}">💬 Quero este material</a>`;
+  const meta=c.materia?`<p class="meta">${esc(c.obs||"")}</p>`:`<p class="meta"><b>${esc(c.salario)}</b> · ${esc(c.vagas)} vaga${c.vagas==="1"?"":"s"}${c.obs?" · "+esc(c.obs):""}</p>`;
+  const acao=pronto?`<a class="btn btn-comprar" href="${esc(c.eduzz)}">🛒 Comprar</a>`:`<a class="btn btn-wa" href="${WA(c.nome)}">💬 Quero este</a>`;
   return `<div class="card" id="${slug(c.nome)}">
     <div class="card-top"><div class="ico">${c.icone||"📘"}</div><div><h4>${esc(c.nome)}</h4>
-      <div class="tags"><span class="tag ok">${pronto?"✓ Disponível para compra":"✓ Material pronto"}</span><span class="tag">${esc(c.codigo)}</span></div></div></div>
-    ${dados}${c.obs?`<p class="obs">${esc(c.obs)}</p>`:""}
-    <div class="cai-tit">O que vem no material</div><ul class="inclui">${c.material.map(i=>`<li>${esc(i)}</li>`).join("")}</ul>
-    <div class="preco-linha"><b>${PRECO}</b><span>${c.materia?"material completo da matéria":"material completo do cargo"}</span></div>
-    <div class="acoes">${acao}${pronto?'<div class="confianca">🔒 Compra segura pela Eduzz · 7 dias de garantia · envio por e-mail</div>':''}<div class="dupla"><button class="btn btn-leve" data-am="${k}">👀 Ver amostra</button><a class="btn btn-leve" href="${esc(c.amostra.pdf)}" download>⬇ PDF</a></div></div></div>`;
+      <div class="tags"><span class="tag ok">${pronto?"✓ À venda":"✓ Pronto"}</span><span class="tag">${esc(c.codigo)}</span></div></div></div>
+    ${meta}
+    <ul class="inclui">${c.material.map(i=>`<li>${esc(i)}</li>`).join("")}</ul>
+    <div class="acoes" style="margin-top:auto">
+      <div class="compra"><div class="pv"><b>${PRECO}</b><span>${c.materia?"material completo":"material completo"}</span></div>${acao}</div>
+      <div class="links-am"><button data-am="${k}">👀 Ver amostra</button><a href="${esc(c.amostra.pdf)}" download>⬇ Baixar PDF</a></div>
+    </div></div>`;
 }
 // ordem: à venda primeiro, depois os outros cargos prontos; Língua Portuguesa por último
 const ordem=PRONTOS.map((c,k)=>[c,k]).filter(([c,k])=>k).sort((a,b)=>((a[0].materia?2:a[0].eduzz?0:1)-(b[0].materia?2:b[0].eduzz?0:1))||a[1]-b[1]);
@@ -548,6 +572,7 @@ document.getElementById("prontos").innerHTML=ordem.map(([c,k])=>cartao(c,k)).joi
 const linha=([cod,nome,vagas,sal,link])=>`<div class="linha" id="${slug(nome)}"><div class="nome"><b>${esc(nome)}</b><span>${esc(cod)} · ${esc(vagas)} vaga${vagas==="1"?"":"s"} · ${esc(sal)}</span></div>
   ${link?`<span class="pr">${PRECO}</span><a class="btn btn-comprar" href="${esc(link)}">🛒 Comprar</a>`:`<a class="btn btn-wa" href="${WA(nome)}">💬 Pedir</a>`}</div>`;
 document.getElementById("listaPref").innerHTML=PREFEITURA.map(linha).join("");
+document.getElementById("sumPref").textContent="Ver os outros "+PREFEITURA.length+" cargos da Prefeitura";
 document.getElementById("listaCam").innerHTML=CAMARA.map(linha).join("");
 
 // seletor
@@ -556,7 +581,7 @@ document.getElementById("listaCam").innerHTML=CAMARA.map(linha).join("");
   sel.innerHTML+=`<optgroup label="Material pronto">${PRONTOS.filter(c=>!c.materia).map(c=>op(c.nome," ✓")).join("")}</optgroup><optgroup label="Outros cargos da Prefeitura">${PREFEITURA.map(c=>op(c[1],c[4]?" ✓":"")).join("")}</optgroup><optgroup label="Câmara Municipal">${CAMARA.map(c=>op(c[1],c[4]?" ✓":"")).join("")}</optgroup>`;
   const ir=()=>{if(!sel.value)return;if(location.hash==="#"+sel.value)alvo();else location.hash=sel.value;};
   document.getElementById("irCargo").onclick=ir;sel.onchange=ir;})();
-function alvo(){const h=location.hash.slice(1);if(!h.startsWith("cargo-"))return;const el=document.getElementById(h);if(!el)return;
+function alvo(){const h=location.hash.slice(1);if(!h.startsWith("cargo-"))return;const el=document.getElementById(h);if(!el)return;const d=el.closest("details");if(d)d.open=true;
   document.querySelectorAll(".alvo").forEach(x=>x.classList.remove("alvo"));el.classList.add("alvo");el.scrollIntoView({behavior:"smooth",block:"center"});}
 window.addEventListener("hashchange",alvo);setTimeout(alvo,300);
 
