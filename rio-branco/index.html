@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Concurso Prefeitura e Câmara de Rio Branco/MT 2026 · Material de estudo · Haroldo Concurso</title>
 <meta name="description" content="Material de estudo para o Concurso Público nº 001/2026 da Prefeitura e da Câmara de Rio Branco/MT (banca CEIBTEC): questões comentadas em mini aula, por cargo.">
+<meta property="og:image" content="https://haroldoxalmeida-sudo.github.io/Turma_haroldo/rio-branco/amostras/ped-6.jpg">
+<meta property="og:url" content="https://haroldoxalmeida-sudo.github.io/Turma_haroldo/rio-branco/">
+<meta property="og:type" content="website">
 <meta property="og:title" content="Concurso Rio Branco/MT 2026 · Haroldo Concurso">
 <meta property="og:description" content="Questões comentadas em mini aula, feitas em cima do edital do seu cargo. Veja a amostra grátis.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -231,6 +234,10 @@ footer .btn{margin-top:14px}
 .tag.ouro{background:#fff1c7;color:#7a5600}
 .aviso-ex{font-size:13px;background:#fff8e1;color:#6b5200;padding:10px 14px;border-bottom:1px solid #f1d27a}
 @media(max-width:780px){.nota-bar{font-size:11px}.hero-ex img{max-height:340px}}
+.prova-hero{display:flex;gap:10px;align-items:center;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);border-radius:12px;padding:10px 12px;margin:0 0 14px;color:#fff;text-decoration:none;font-size:14px;line-height:1.35}
+.prova-hero .estrelas{color:#f2b200;font-size:15px;letter-spacing:1px;white-space:nowrap}
+.prova-hero b{font-weight:600;opacity:.85}
+.confianca{font-size:12.5px;color:#5b6680;text-align:center;line-height:1.4}
 </style>
 </head>
 <body>
@@ -244,11 +251,12 @@ footer .btn{margin-top:14px}
   <div>
     <span class="selo">Concurso Público nº 001/2026 · Prefeitura e Câmara · CEIBTEC</span>
     <h1>Concurso de <span>Rio Branco/MT</span>: estude pelo que a CEIBTEC vai cobrar no seu cargo</h1>
-    <p class="lead">Questões comentadas em formato de mini aula, com mapa mental, lei seca e explicação de cada alternativa, no formato da CEIBTEC (5 alternativas).</p>
+    <p class="lead">Teoria completa, mapas mentais e questões comentadas em formato de mini aula, montados em cima do edital do seu cargo, no formato da CEIBTEC (5 alternativas).</p>
     <ul class="fatos">
       <li><b>58</b> vagas imediatas</li>
       <li>Professor Pedagogo: <b>10 vagas · R$ 4.887,50</b></li>
     </ul>
+    <a class="prova-hero" href="#aprovados"><span class="estrelas">🏆</span><span>“Fui classificada. Gratidão pelo material.” <b>— Marielle, classificada para Fonoaudiólogo (TO)</b></span></a>
     <div class="seletor">
       <label for="selCargo">Qual é o seu cargo?</label>
       <div class="seletor-linha"><select id="selCargo"><option value="">Escolha o seu cargo…</option></select><a class="btn btn-comprar" id="irCargo">Ver material</a></div>
@@ -259,7 +267,7 @@ footer .btn{margin-top:14px}
     </div>
   </div>
   <div class="hero-ex" data-am="0">
-    <img src="amostras/ped-6.jpg" alt="Página real do material de Professor Pedagogo: mapa mental">
+    <img src="amostras/ped-6.jpg" width="1000" height="753" fetchpriority="high" alt="Página real do material de Professor Pedagogo: mapa mental">
     <span class="rot">Página real · Professor Pedagogo</span>
     <span class="ver">👀 Ver a amostra completa</span>
   </div>
@@ -507,7 +515,7 @@ const WA=n=>"https://wa.me/5565996818656?text="+encodeURIComponent("Olá, Harold
       <div>
         <div class="cai-tit">Temas dos Específicos (edital)</div>
         <div class="vale-lista" style="margin:0 0 16px">${c.temas.map(t=>`<span>${esc(t)}</span>`).join("")}</div>
-        <div class="acoes">${acao}${am}<div class="seguro">${pronto?"🔒 Pagamento pela Eduzz · material enviado por e-mail":"Fale comigo no WhatsApp para garantir o seu material"}</div></div>
+        <div class="acoes">${acao}${am}<div class="seguro">${pronto?"🔒 Compra segura pela Eduzz · 7 dias de garantia · envio por e-mail":"Fale comigo no WhatsApp para garantir o seu material"}</div></div>
       </div>
     </div>
   </div>`;})();
@@ -522,7 +530,7 @@ function cartao(c,k){
       <div class="tags"><span class="tag ok">${pronto?"✓ Disponível para compra":"✓ Material pronto"}</span><span class="tag">${esc(c.codigo)}</span></div></div></div>
     ${dados}${c.obs?`<p class="obs">${esc(c.obs)}</p>`:""}
     <div class="cai-tit">O que vem no material</div><ul class="inclui">${c.material.map(i=>`<li>${esc(i)}</li>`).join("")}</ul>
-    <div class="acoes">${acao}<div class="dupla"><button class="btn btn-leve" data-am="${k}">👀 Ver amostra</button><a class="btn btn-leve" href="${esc(c.amostra.pdf)}" download>⬇ PDF</a></div></div></div>`;
+    <div class="acoes">${acao}${pronto?'<div class="confianca">🔒 Compra segura pela Eduzz · 7 dias de garantia · envio por e-mail</div>':''}<div class="dupla"><button class="btn btn-leve" data-am="${k}">👀 Ver amostra</button><a class="btn btn-leve" href="${esc(c.amostra.pdf)}" download>⬇ PDF</a></div></div></div>`;
 }
 // ordem: à venda primeiro, depois os outros cargos prontos; Língua Portuguesa por último
 const ordem=PRONTOS.map((c,k)=>[c,k]).filter(([c,k])=>k).sort((a,b)=>((a[0].materia?2:a[0].eduzz?0:1)-(b[0].materia?2:b[0].eduzz?0:1))||a[1]-b[1]);
