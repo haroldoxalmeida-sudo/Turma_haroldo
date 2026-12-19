@@ -416,7 +416,6 @@ const PRONTOS = [
     material:["Teoria completa: 122 páginas, 15 capítulos (CTB, transporte escolar, ECA, Lei 666/2015)","Mapas mentais: 15 radiais + 33 complementares","Caderno de treinamento: 358 questões (103 reais + 255 inéditas) com gabarito"],
     amostra:{ pdf:"amostras/amostra-transporte-escolar.pdf", imgs:["amostras/te-1.jpg","amostras/te-3.jpg","amostras/te-7.jpg","amostras/te-10.jpg"] } },
   { nome:"Motorista Categoria D", codigo:"F101", vagas:"2", salario:"R$ 1.881,54", carga:"", eduzz:"", icone:"🚌",
-    obs:"Serve também de apoio para o F102 (Transporte Escolar).",
     material:["Teoria esquematizada: 13 capítulos (~100 páginas)","Mapas mentais: 13 radiais + 27 complementares","Questões comentadas: 308 (112 reais + 196 inéditas)","Caderno de treinamento e flashcards"],
     amostra:{ pdf:"amostras/amostra-motorista-categoria-d.pdf", imgs:["amostras/mot-3.jpg","amostras/mot-8.jpg","amostras/mot-13.jpg","amostras/mot-14.jpg"] } },
   { nome:"Agente Administrativo (Câmara)", codigo:"C401", vagas:"1", salario:"R$ 1.650,00", carga:"", eduzz:"", icone:"🏛️",
@@ -506,7 +505,9 @@ function cartao(c,k){
     <div class="cai-tit">O que vem no material</div><ul class="inclui">${c.material.map(i=>`<li>${esc(i)}</li>`).join("")}</ul>
     <div class="acoes">${acao}<div class="dupla"><button class="btn btn-leve" data-am="${k}">👀 Ver amostra</button><a class="btn btn-leve" href="${esc(c.amostra.pdf)}" download>⬇ PDF</a></div></div></div>`;
 }
-document.getElementById("prontos").innerHTML=PRONTOS.map((c,k)=>k?cartao(c,k):"").join("");
+// ordem: à venda primeiro, depois os outros cargos prontos; Língua Portuguesa por último
+const ordem=PRONTOS.map((c,k)=>[c,k]).filter(([c,k])=>k).sort((a,b)=>((a[0].materia?2:a[0].eduzz?0:1)-(b[0].materia?2:b[0].eduzz?0:1))||a[1]-b[1]);
+document.getElementById("prontos").innerHTML=ordem.map(([c,k])=>cartao(c,k)).join("");
 
 // listas
 const linha=([cod,nome,vagas,sal,link])=>`<div class="linha" id="${slug(nome)}"><div class="nome"><b>${esc(nome)}</b><span>${esc(cod)} · ${esc(vagas)} vaga${vagas==="1"?"":"s"} · ${esc(sal)}</span></div>
