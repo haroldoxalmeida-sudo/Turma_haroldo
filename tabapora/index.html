@@ -1,6 +1,14 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-5QQMF6V7');</script>
+<!-- End Google Tag Manager -->
+
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Seletivo Tabaporã/MT 2026 · Material de estudo · Haroldo Concurso</title>
@@ -199,6 +207,11 @@ footer .btn{margin-top:14px}
 </style>
 </head>
 <body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-5QQMF6V7"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+
 
 <div class="barra"><div class="wrap">
   <div class="marca">Haroldo <span>Concurso</span></div>
@@ -537,5 +550,18 @@ document.querySelectorAll("[data-am]").forEach(b=>b.addEventListener("click",e=>
 document.querySelectorAll("[data-fechar]").forEach(b=>b.onclick=()=>fundo.classList.remove("on"));
 fundo.addEventListener("click",e=>{if(e.target===fundo)fundo.classList.remove("on");});
 document.addEventListener("keydown",e=>{if(e.key==="Escape")fundo.classList.remove("on");});
+</script>
+<script>
+/* Eventos para o GTM / Pixel: clique em Comprar (checkout Eduzz), amostra e WhatsApp */
+(function(){window.dataLayer=window.dataLayer||[];
+  const pagina=location.pathname.split("/").filter(Boolean).pop()||"";
+  document.addEventListener("click",function(e){
+    const a=e.target.closest("a,button,[data-am],[data-ex]"); if(!a) return;
+    const card=a.closest("[id^='cargo-']"); const cargo=card?(card.querySelector("h3,h4")||{}).textContent||card.id:"";
+    const href=a.getAttribute("href")||"";
+    if(href.indexOf("chk.eduzz.com")>-1) window.dataLayer.push({event:"clique_comprar",pagina:pagina,cargo:cargo.trim(),link:href,valor:39.99,moeda:"BRL"});
+    else if(a.hasAttribute("data-am")||a.hasAttribute("data-ex")) window.dataLayer.push({event:"ver_amostra",pagina:pagina,cargo:cargo.trim()});
+    else if(href.indexOf("wa.me")>-1) window.dataLayer.push({event:"clique_whatsapp",pagina:pagina,cargo:cargo.trim()});
+  },true);})();
 </script>
 </body>
