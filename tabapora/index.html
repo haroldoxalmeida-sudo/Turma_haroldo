@@ -559,8 +559,8 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape")fundo.classList.remo
     const a=e.target.closest("a,button,[data-am],[data-ex]"); if(!a) return;
     const card=a.closest("[id^='cargo-']"); const cargo=card?(card.querySelector("h3,h4")||{}).textContent||card.id:"";
     const href=a.getAttribute("href")||"";
-    if(href.indexOf("chk.eduzz.com")>-1) window.dataLayer.push({event:"clique_comprar",pagina:pagina,cargo:cargo.trim(),link:href,valor:39.99,moeda:"BRL"});
-    else if(a.hasAttribute("data-am")||a.hasAttribute("data-ex")) window.dataLayer.push({event:"ver_amostra",pagina:pagina,cargo:cargo.trim()});
+    if(href.indexOf("chk.eduzz.com")>-1){ window.dataLayer.push({event:"clique_comprar",pagina:pagina,cargo:cargo.trim(),link:href,valor:39.99,moeda:"BRL"}); window.dataLayer.push({ecommerce:null}); window.dataLayer.push({event:"begin_checkout",ecommerce:{currency:"BRL",value:39.99,items:[{item_id:href.split("/").pop(),item_name:(pagina+" - "+cargo.trim()).replace(/^[^A-Za-zÀ-ú]+/,""),price:39.99,quantity:1}]}}); }
+    else if(a.hasAttribute("data-am")||a.hasAttribute("data-ex")){ window.dataLayer.push({event:"ver_amostra",pagina:pagina,cargo:cargo.trim()}); window.dataLayer.push({ecommerce:null}); window.dataLayer.push({event:"view_item",ecommerce:{currency:"BRL",value:39.99,items:[{item_name:(pagina+" - "+cargo.trim()),price:39.99,quantity:1}]}}); }
     else if(href.indexOf("wa.me")>-1) window.dataLayer.push({event:"clique_whatsapp",pagina:pagina,cargo:cargo.trim()});
   },true);})();
 </script>
