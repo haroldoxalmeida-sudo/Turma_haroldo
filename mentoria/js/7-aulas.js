@@ -109,6 +109,7 @@ function aulaCard(a, au) {
     const m = au.partes[tipo]; if (!m) return '';
     if (tipo === 'flashcards') return cartoesLiberados(a, au) ? `<div class="aul"><span class="aul-i">${ic}</span><div class="grow"><b>${nome}</b><div class="small">${rv.total} cartões · ${rv.dominados} firmes</div></div>${btn('Revisar', 'flashIni', { aula: au.id, modo: rv.hoje.length || rv.novos.length ? 'hoje' : 'todos' }, 'sm')}</div>`
       : `<div class="aul"><span class="aul-i">${ic}</span><div class="grow"><b>${nome}</b><div class="small">${plural((m.cards || []).length, 'cartão', 'cartões')} para revisar depois que você estudar a teoria desta aula</div></div></div>`;
+    if (tipo === 'questoes') return linhaQuestoes(a, au, m);
     const ok = m.arqId || m.url;
     return `<div class="aul"><span class="aul-i">${ic}</span><div class="grow"><b>${nome}</b>${m.versao ? `<div class="small">versão ${esc(m.versao)}</div>` : ''}</div>${ok ? btn('Ler', 'abrirMat', { id: m.id }, 'sm navy') + (m.arqId ? btn('⬇', 'baixarMat', { id: m.id }, 'sm alt') : '') : '<em class="small">em breve</em>'}</div>`;
   };
@@ -142,11 +143,11 @@ function lerCartoes(txt) {
 function aulaForm(ds) {
   const au = ds.id ? aulasTodas().find(x => x.id === ds.id) : null, p = au ? au.partes : {};
   const arq = (n, tipo, rot, acc) => fld(rot, `<input type="file" name="${n}" accept="${acc}">`, p[tipo] ? (tipo === 'flashcards' ? `Já tem ${plural((p[tipo].cards || []).length, 'cartão', 'cartões')}: enviar outro substitui.` : 'Já tem arquivo: enviar outro substitui.') : '');
-  sheet(`<h2>${au ? 'Editar aula' : 'Nova aula'}</h2><div class="small">Uma aula junta a teoria, as questões comentadas e os mapas mentais (PDF) e os flashcards (arquivo .json). O aluno vê a aula quando uma tarefa do plano liberado usa alguma parte dela.</div>
+  sheet(`<h2>${au ? 'Editar aula' : 'Nova aula'}</h2><div class="small">Uma aula junta a teoria, as questões comentadas e os mapas mentais (PDF), os flashcards e as questões interativas (arquivos .json). O aluno vê a aula quando uma tarefa do plano liberado usa alguma parte dela.</div>
     <form class="f" data-f="aula" data-id="${au ? au.id : ''}">${fld('Título *', inp('titulo', au ? au.titulo : '', 'required placeholder="Ex.: Aula 00 · Língua Portuguesa"'))}
       <div class="g2">${fld('Disciplina *', inp('disc', au ? au.disc : '', 'required'))}${fld('Ordem', `<input name="ordem" type="number" min="0" value="${au ? +au.ordem || 0 : 0}">`)}</div>
       <div class="g2">${fld('Concurso', inp('concurso', au ? au.concurso : ''))}${fld('Banca', inp('banca', au ? au.banca : ''))}</div>
-      ${arq('teoria', 'aula', '📖 Teoria (PDF)', 'application/pdf,.pdf')}${arq('questoes', 'questoes', '✍️ Questões comentadas (PDF)', 'application/pdf,.pdf')}${arq('mapa', 'mapa', '🧠 Mapas mentais (PDF)', 'application/pdf,.pdf')}${arq('flash', 'flashcards', '🃏 Flashcards (.json)', 'application/json,.json')}
+      ${arq('teoria', 'aula', '📖 Teoria (PDF)', 'application/pdf,.pdf')}${arq('questoes', 'questoes', '✍️ Questões comentadas (PDF)', 'application/pdf,.pdf')}${arq('mapa', 'mapa', '🧠 Mapas mentais (PDF)', 'application/pdf,.pdf')}${arq('flash', 'flashcards', '🃏 Flashcards (.json)', 'application/json,.json')}${camposQuiz(au)}
       <div class="row end"><button class="btn">Salvar aula</button></div></form>`);
 }
 async function salvarAula(f, v) {
@@ -157,21 +158,24 @@ async function salvarAula(f, v) {
   const info = { id: f.dataset.id || uid('aula'), titulo: v.titulo.trim(), disc: v.disc.trim(), ordem: +v.ordem || 0 };
   const file = n => f.querySelector(`[name=${n}]`).files[0];
   let cards = null; const fj = file('flash');
-  try { if (fj) cards = lerCartoes(await fj.text()) } catch (e) { return falha(e.message) }
+  let quiz = null;
+  try { if (fj) cards = lerCartoes(await fj.text()); quiz = await pacoteQuestoes(f) } catch (e) { return falha(e.message) }
   const novos = [];
   try {
     for (const [n, tipo] of [['teoria', 'aula'], ['questoes', 'questoes'], ['mapa', 'mapa']]) { const fl = file(n); if (fl) novos.push([tipo, await guardarPdf(fl, 'materiais')]) }
   } catch (e) { novos.forEach(([, x]) => Arq.del(x.id)); return falha(e.message || 'Não foi possível enviar o PDF.') }
-  const ant = clone(DB.materiais), trocados = [];
+  if (quiz) { try { await Quiz.put(info.id, quiz) } catch (e) { novos.forEach(([, x]) => Arq.del(x.id)); return falha(e.message) } }
+  const ant = clone(DB.materiais), trocados = [], criados = {};
   const parte = (tipo, nome) => {
-    let m = antigos.find(x => x.tipo === tipo);
-    if (!m) { m = { id: uid('m'), tipo, arqId: '', arqNome: '', url: '', assunto: '', cargo: '', obs: '' }; DB.materiais.push(m) }
+    let m = antigos.find(x => x.tipo === tipo) || criados[tipo];
+    if (!m) { m = criados[tipo] = { id: uid('m'), tipo, arqId: '', arqNome: '', url: '', assunto: '', cargo: '', obs: '' }; DB.materiais.push(m) }
     Object.assign(m, { titulo: `${info.titulo} · ${nome}`, disc: info.disc, concurso: v.concurso.trim(), banca: v.banca.trim(), aula: { ...info }, atualizadoEm: hoje() });
     return m;
   };
   novos.forEach(([tipo, arq]) => { const m = parte(tipo, PARTES.find(x => x[0] === tipo)[2]); if (m.arqId) trocados.push(m.arqId); m.arqId = arq.id; m.arqNome = arq.nome; m.versao = hoje() });
   if (cards) { const m = parte('flashcards', 'Flashcards'); m.cards = cards; m.versao = hoje() }
-  antigos.forEach(m => { if (!novos.some(([t]) => t === m.tipo) && !(cards && m.tipo === 'flashcards')) parte(m.tipo, PARTES.find(x => x[0] === m.tipo)[2]) });
+  if (quiz) { const m = parte('questoes', 'Questões comentadas'); m.quiz = { n: quiz.questoes.length, versao: agora(), textos: Object.keys(quiz.textos).length, imagens: Object.keys(quiz.imagens).length } }
+  antigos.forEach(m => { if (!novos.some(([t]) => t === m.tipo) && !(cards && m.tipo === 'flashcards') && !(quiz && m.tipo === 'questoes')) parte(m.tipo, PARTES.find(x => x[0] === m.tipo)[2]) });
   if (!DB.materiais.some(m => m.aula && m.aula.id === info.id)) { bt.disabled = false; bt.textContent = 'Salvar aula'; return erroForm(f, 'Envie pelo menos um arquivo.') }
   if (salvar()) { trocados.forEach(id => Arq.del(id)); fechar(); toast('Aula salva.'); render() }
   else { DB.materiais = ant; novos.forEach(([, x]) => Arq.del(x.id)); falha('Não foi possível gravar.') }
@@ -180,7 +184,7 @@ function aulasMentorHtml() {
   const aulas = aulasTodas();
   return `<div class="row" style="margin:0 0 10px">${btn('+ Nova aula', 'aulaForm')}${btn('+ Material avulso', 'matForm', {}, 'alt')}</div>
     ${aulas.length ? `<div class="sec">Aulas</div>${aulas.map(au => { const usos = DB.planos.flatMap(p => p.dias.flatMap(d => d.tarefas)).filter(t => Object.values(au.partes).some(m => m.id === t.matId)).length; return `<div class="card"><div class="small">${esc(au.disc)}${au.banca ? ' · ' + esc(au.banca) : ''}${au.concurso ? ' · ' + esc(au.concurso) : ''}</div><div class="wt">${esc(au.titulo)}</div>
-      <div class="small" style="margin-top:4px">${PARTES.map(([t, ic, nome]) => au.partes[t] ? `${ic} ${nome}${t === 'flashcards' ? ` (${(au.partes[t].cards || []).length})` : au.partes[t].arqId ? '' : ' (sem arquivo)'}` : '').filter(Boolean).join(' · ')}</div>
+      <div class="small" style="margin-top:4px">${PARTES.map(([t, ic, nome]) => au.partes[t] ? `${ic} ${nome}${t === 'flashcards' ? ` (${(au.partes[t].cards || []).length})` : (au.partes[t].arqId ? '' : ' (sem PDF)') + (au.partes[t].quiz ? ` (${au.partes[t].quiz.n} interativas)` : '')}` : '').filter(Boolean).join(' · ')}</div>
       <div class="small">${usos ? `Usada em ${plural(usos, 'tarefa', 'tarefas')}` : 'Ainda não usada em nenhuma tarefa: nenhum aluno vê'}</div>
       <div class="row">${au.partes.flashcards ? btn('Ver cartões', 'verCartoes', { id: au.id }, 'sm navy') : ''}${btn('Editar', 'aulaForm', { id: au.id }, 'sm alt')}${btn('Excluir', 'aulaDel', { id: au.id }, 'sm alt')}</div></div>` }).join('')}` : ''}`;
 }
@@ -210,7 +214,7 @@ Object.assign(A, {
     const ms = Object.values(au.partes), usos = DB.planos.flatMap(p => p.dias.flatMap(d => d.tarefas)).filter(t => ms.some(m => m.id === t.matId)).length;
     if (!(await confirmar(`Excluir a aula “${au.titulo}” e os arquivos dela?${usos ? ` Ela está ligada a ${plural(usos, 'tarefa', 'tarefas')}: elas vão mostrar “Material ainda não disponibilizado”.` : ''}`, 'Excluir'))) return;
     const ant = clone(DB.materiais); DB.materiais = DB.materiais.filter(m => !ms.includes(m));
-    if (gravar('Aula excluída.')) ms.forEach(m => m.arqId && Arq.del(m.arqId)); else DB.materiais = ant;
+    if (gravar('Aula excluída.')) { ms.forEach(m => m.arqId && Arq.del(m.arqId)); if (au.partes.questoes && au.partes.questoes.quiz) Quiz.del(au.id) } else DB.materiais = ant;
   }
 });
 Object.assign(FS, { aula: (f, v) => salvarAula(f, v) });

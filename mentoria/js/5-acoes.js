@@ -425,12 +425,12 @@ function verAluno(ds) {
     rasc.pub = clone({ objetivo: rasc.objetivo, dias: rasc.dias, versao: 1, liberadoEm: rasc.liberadoEm });
   }
   PREVIA = { alunoId: id, rasc: !!rasc, real: DB, volta: { mAluno: R.mAluno, mSub: R.mSub } };
-  DB = copia; R.papel = 'aluno'; R.alunoId = id; R.aba = 'hoje'; R.estudo = null; R.flash = null; R.planoEd = null; R.verPlano = null; R.timer = null;
+  DB = copia; R.papel = 'aluno'; R.alunoId = id; R.aba = 'hoje'; R.estudo = null; R.flash = null; R.quiz = null; R.planoEd = null; R.verPlano = null; R.timer = null;
   render(); scrollTo(0, 0);
 }
 function sairPrevia(semRender) {
   if (!PREVIA) return;
-  const v = PREVIA; DB = v.real; PREVIA = null; R.estudo = null; R.flash = null; R.timer = null; R.verPlano = null;
+  const v = PREVIA; DB = v.real; PREVIA = null; R.estudo = null; R.flash = null; R.quiz = null; R.timer = null; R.verPlano = null;
   R.papel = 'mentor'; R.mAluno = v.alunoId; R.mSub = v.volta.mAluno === v.alunoId ? v.volta.mSub : 'resumo';
   if (!semRender) { fechar(); render(); scrollTo(0, 0) }
 }
@@ -446,7 +446,7 @@ function recalcDatas() { /* plano sem datas: nada a recalcular */ }
 
 // ---------- ações de clique
 const A = {
-  fechar, aba: ds => { R.aba = ds.k; R.verPlano = null; R.estudo = null; R.flash = null; render(); scrollTo(0, 0) },
+  fechar, aba: ds => { R.aba = ds.k; R.verPlano = null; R.estudo = null; R.flash = null; R.quiz = null; render(); scrollTo(0, 0) },
   estudar: ds => { const p = plano(ds.p), di = p.pub.dias.find(x => x.id === ds.d); R.estudo = { p: p.id, d: di.id, i: passoAtual(di) }; render(); scrollTo(0, 0) },
   sairEstudo: () => { R.estudo = null; fechar(); render(); scrollTo(0, 0) },
   estPasso: ds => { if (!R.estudo) return; R.estudo.i = Math.max(0, Number(ds.i)); render(); scrollTo(0, 0) },

@@ -36,8 +36,8 @@ function matLinha(id, podeAbrir = true) {
   if (!id) return '';
   const m = material(id);
   if (!m) return `<div class="mat"><span>Material ainda não disponibilizado</span></div>`;
-  const ok = m.url || m.arqId || m.cards;
-  return `<div class="mat ${ok ? '' : 'off'}"><span>${m.cards ? '🃏' : '📄'} ${esc(m.titulo)}</span>${ok && podeAbrir ? `<button type="button" class="btn sm navy" data-a="abrirMat" data-id="${m.id}">${m.cards ? 'Revisar' : 'Abrir'}</button>${m.arqId && R.papel !== 'mentor' ? `<button type="button" class="btn sm alt" data-a="baixarMat" data-id="${m.id}" aria-label="Baixar">⬇</button>` : ''}` : `<em>Material ainda não disponibilizado</em>`}</div>`;
+  const ok = m.url || m.arqId || m.cards || m.quiz;
+  return `<div class="mat ${ok ? '' : 'off'}"><span>${m.cards ? '🃏' : '📄'} ${esc(m.titulo)}</span>${ok && podeAbrir ? `${m.quiz && m.aula && R.papel !== 'mentor' ? `<button type="button" class="btn sm" data-a="quizIni" data-aula="${esc(m.aula.id)}">Resolver</button>` : ''}${m.url || m.arqId || m.cards ? `<button type="button" class="btn sm navy" data-a="abrirMat" data-id="${m.id}">${m.cards ? 'Revisar' : m.quiz ? 'PDF' : 'Abrir'}</button>` : ''}${m.arqId && R.papel !== 'mentor' ? `<button type="button" class="btn sm alt" data-a="baixarMat" data-id="${m.id}" aria-label="Baixar">⬇</button>` : ''}` : `<em>Material ainda não disponibilizado</em>`}</div>`;
 }
 
 // ---------- janela
@@ -138,11 +138,11 @@ function renderAluno() {
   const e = edital(a), p = planoVigente(a.id);
   const conc = ((e && e.concurso) || a.diag.concurso || 'Concurso a definir').replace(/\s*\(.*$/, '');
   const ctx = `<div class="ctx">${esc(conc)} · cargo ${esc((e && e.cargoAluno) || (a.diag.cargo && !/defini/i.test(a.diag.cargo) ? a.diag.cargo : '') || 'a definir')}${p ? ` · semana ${p.semana}` : ''}</div>`;
-  topo('Olá, ' + a.nome, { hoje: R.estudo ? 'Estudando agora' : 'Seu dia de estudos', semana: 'Seu plano da semana', aulas: R.flash ? 'Revisão com flashcards' : 'Suas aulas', edital: 'Seu edital', mentor: 'Fale com o mentor', mais: 'Sua conta' }[R.aba], '', ctx);
+  topo('Olá, ' + a.nome, { hoje: R.estudo ? (R.quiz ? 'Questões da tarefa' : 'Estudando agora') : 'Seu dia de estudos', semana: 'Seu plano da semana', aulas: R.quiz ? 'Questões comentadas' : R.flash ? 'Revisão com flashcards' : 'Suas aulas', edital: 'Seu edital', mentor: 'Fale com o mentor', mais: 'Sua conta' }[R.aba], '', ctx);
   $('nav').classList.remove('hidden');
   $('nav').style.gridTemplateColumns = `repeat(${ABAS_AL.length},1fr)`;
   $('nav').innerHTML = ABAS_AL.map(([k, i, l]) => `<button type="button" class="navb ${R.aba === k ? 'on' : ''}" data-a="aba" data-k="${k}"><span>${i}</span>${l}</button>`).join('');
-  $('conteudo').innerHTML = faixaPrevia(a) + (R.flash ? telaFlash(a) : R.aba === 'hoje' && R.estudo ? telaEstudo(a) : TA[R.aba](a));
+  $('conteudo').innerHTML = faixaPrevia(a) + (R.quiz ? telaQuiz(a) : R.flash ? telaFlash(a) : R.aba === 'hoje' && R.estudo ? telaEstudo(a) : TA[R.aba](a));
 }
 
 function proximaTarefa(p) {
