@@ -406,8 +406,41 @@ const FS = {
     render(); A.verRel({ id: r.id }); toast(r0 ? `Relatório atualizado: revisão ${r.revisao}. A anterior fica guardada.` : 'Relatório gerado.');
   },
   analise(f, v, acao) { const r = DB.relatorios.find(x => x.id === f.dataset.id), ant = clone(r.analise); r.analise = { texto: v.texto.trim(), publicada: acao === 'publicar' ? true : !!(r.analise && r.analise.publicada && acao !== 'despublicar'), em: agora() }; if (acao === 'despublicar') r.analise.publicada = false; if (acao === 'publicar' && !r.analise.texto) { r.analise = ant; return erroForm(f, 'Escreva a análise antes de publicar.') } if (salvar()) { toast(acao === 'publicar' ? 'Análise publicada para o aluno.' : 'Análise salva.'); A.verRel({ id: r.id }); render() } else { r.analise = ant; erroForm(f, 'Não foi possível gravar.') } },
-  async senha(f, v) { if (String(v.senha || '').length < 6) return erroForm(f, 'A senha precisa ter pelo menos 6 caracteres.'); const { error } = await sb.auth.updateUser({ password: v.senha }); if (error) return erroForm(f, 'Erro: ' + error.message); f.reset(); toast('Senha alterada!') }
+  async senha(f, v) { if (PREVIA) return erroForm(f, 'Modo visualização: a senha do aluno não pode ser trocada aqui.'); if (String(v.senha || '').length < 6) return erroForm(f, 'A senha precisa ter pelo menos 6 caracteres.'); const { error } = await sb.auth.updateUser({ password: v.senha }); if (error) return erroForm(f, 'Erro: ' + error.message); f.reset(); toast('Senha alterada!') }
 };
+// ---------- visualizar como o aluno (só leitura)
+// O mentor já pode ler os dados do aluno (regras no servidor). Aqui só mostramos a área do aluno
+// a partir de uma CÓPIA local: nada é gravado e ninguém entra na conta do aluno.
+let PREVIA = null, avisoPreviaEm = 0;
+function avisoPrevia() { if (Date.now() - avisoPreviaEm > 4000) { avisoPreviaEm = Date.now(); toast('Visualização: nada é gravado.') } }
+function rascunhoDe(id) { return planosDe(id).filter(p => p.status === 'rascunho').pop() || null }
+function verAluno(ds) {
+  if (!Nuvem.mentor || PREVIA) return;
+  const id = ds.id || R.mAluno; if (!aluno(id)) return toast('Abra um aluno primeiro.', true);
+  const copia = clone(DB), rasc = ds.r === '1' && copia.planos.filter(p => p.alunoId === id && p.status === 'rascunho').pop();
+  if (rasc) {  // mostra o rascunho como se estivesse liberado, só nesta cópia
+    // igual ao que "Liberar" faz (FS.liberar), mas só na cópia
+    rasc.versao = 1; rasc.status = 'liberado'; rasc.liberadoEm = agora();
+    rasc.versoesPub = [{ versao: 1, em: rasc.liberadoEm, dias: clone(rasc.dias) }];
+    rasc.pub = clone({ objetivo: rasc.objetivo, dias: rasc.dias, versao: 1, liberadoEm: rasc.liberadoEm });
+  }
+  PREVIA = { alunoId: id, rasc: !!rasc, real: DB, volta: { mAluno: R.mAluno, mSub: R.mSub } };
+  DB = copia; R.papel = 'aluno'; R.alunoId = id; R.aba = 'hoje'; R.estudo = null; R.planoEd = null; R.verPlano = null; R.timer = null;
+  render(); scrollTo(0, 0);
+}
+function sairPrevia(semRender) {
+  if (!PREVIA) return;
+  const v = PREVIA; DB = v.real; PREVIA = null; R.estudo = null; R.timer = null; R.verPlano = null;
+  R.papel = 'mentor'; R.mAluno = v.alunoId; R.mSub = v.volta.mAluno === v.alunoId ? v.volta.mSub : 'resumo';
+  if (!semRender) { fechar(); render(); scrollTo(0, 0) }
+}
+function faixaPrevia(a) {
+  if (!PREVIA) return '';
+  const temRasc = rascunhoDe(a.id);
+  return `<div class="previa"><b>👁 Visualizando como ${esc(a.nome)}</b> · só leitura: nada é gravado.${PREVIA.rasc ? '<div class="small">Mostrando o plano em <b>rascunho</b> como se já estivesse liberado.</div>' : ''}
+    <div class="row">${btn('‹ Voltar ao painel', 'sairPrevia', {}, 'sm navy')}${PREVIA.rasc ? btn('Ver só o que está liberado', 'previaRasc', { on: '0' }, 'sm alt') : temRasc ? btn('Ver com o plano em rascunho', 'previaRasc', { on: '1' }, 'sm alt') : ''}</div></div>`;
+}
+
 function seedVazio() { return { v: 2, vistos: {}, alunos: [], editais: [], materiais: [], planos: [], registros: [], semanais: [], devolutivas: [], duvidas: [], mudancas: [], relatorios: [], log: [] } }
 function recalcDatas() { /* plano sem datas: nada a recalcular */ }
 
@@ -478,8 +511,11 @@ const A = {
   matDel: async ds => { const m = material(ds.id), usos = DB.planos.flatMap(p => p.dias.flatMap(d => d.tarefas)).filter(t => t.matId === m.id).length; if (!(await confirmar(`Excluir “${m.titulo}”?${usos ? ` Está ligado a ${plural(usos, 'tarefa', 'tarefas')}: elas vão mostrar “Material ainda não disponibilizado”.` : ''}`, 'Excluir'))) return; const i = DB.materiais.indexOf(m); DB.materiais.splice(i, 1); if (gravar('Material excluído.')) { if (m.arqId) Arq.del(m.arqId) } else DB.materiais.splice(i, 0, m) },
   exportar: () => { const txt = JSON.stringify(DB, null, 1); let url = ''; try { url = URL.createObjectURL(new Blob([txt], { type: 'application/json' })) } catch { } sheet(`<h2>Exportar dados</h2><div class="small">${(txt.length / 1024).toFixed(0)} KB. Os PDFs anexados não entram. Guarde este conteúdo para importar depois.</div><div class="row">${btn('Copiar', 'copiarJson', {}, 'sm')}${url ? `<a class="btn sm alt" href="${url}" download="mentoria-demo-${hoje()}.json">Baixar arquivo .json</a>` : ''}</div><div class="small">Se o download não começar, use Copiar (alguns visualizadores bloqueiam downloads).</div><textarea id="jsonOut" readonly style="width:100%;min-height:200px;font-size:11px;margin-top:8px">${esc(txt)}</textarea>`) },
   copiarJson: async () => { try { await navigator.clipboard.writeText($('jsonOut').value); toast('Copiado.') } catch { $('jsonOut').select(); toast('Não consegui copiar sozinho: o texto está selecionado, copie manualmente.', true) } },
-  troca: () => { if (!Nuvem.mentor) return; if (R.papel === 'mentor') { if (!R.mAluno) return toast('Abra um aluno primeiro.', true); R.papel = 'aluno'; R.alunoId = R.mAluno; R.aba = 'hoje'; R.estudo = null } else { R.papel = 'mentor'; R.mAluno = R.alunoId; R.mSub = 'resumo' } R.planoEd = null; render(); scrollTo(0, 0) },
-  sair: () => { if (Nuvem.pendentes) return toast('Aguarde terminar de salvar.', true); sairConta(); scrollTo(0, 0) },
+  troca: () => PREVIA ? sairPrevia() : verAluno({}),
+  verAluno: ds => verAluno(ds),
+  sairPrevia: () => sairPrevia(),
+  previaRasc: ds => { const id = PREVIA && PREVIA.alunoId; if (!id) return; sairPrevia(true); verAluno({ id, r: ds.on }) },
+  sair: () => { if (PREVIA) return sairPrevia(); if (Nuvem.pendentes) return toast('Aguarde terminar de salvar.', true); sairConta(); scrollTo(0, 0) },
   modoAuth: ds => { modoAuth = ds.k; telaAuth() },
   esqueci: () => esqueci(),
   linkSenha: ds => { fechar(); gerarLinkSenha(ds.id) },

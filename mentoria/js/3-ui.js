@@ -62,9 +62,10 @@ function render() {
 function topo(hello, titulo, chips = '', extra = '') {
   $('hello').textContent = hello; $('ttl').textContent = titulo;
   $('tExtra').innerHTML = extra + (chips ? `<div class="tchips">${chips}</div>` : '');
-  $('bTroca').textContent = R.papel === 'mentor' ? 'Ver como aluno' : 'Modo mentor';
+  $('bTroca').textContent = PREVIA ? 'Voltar ao painel' : 'Ver como o aluno';
   $('bTroca').classList.toggle('hidden', !Nuvem.mentor || (R.papel === 'mentor' && !R.mAluno));
-  $('quem').textContent = Nuvem.mentor ? (R.papel === 'mentor' ? 'Mentor' : 'Mentor vendo como aluno') : 'Aluno';
+  $('quem').textContent = Nuvem.mentor ? (PREVIA ? 'Visualização' : 'Mentor') : 'Aluno';
+  document.querySelectorAll('.demo-bar [data-a=sair]').forEach(b => b.classList.toggle('hidden', !!PREVIA));
 }
 
 // ---------- estudo guiado: o dia em passos, na ordem
@@ -139,7 +140,7 @@ function renderAluno() {
   topo('Olá, ' + a.nome, { hoje: R.estudo ? 'Estudando agora' : 'Seu dia de estudos', semana: 'Seu plano da semana', edital: 'Seu edital', mentor: 'Fale com o mentor', mais: 'Sua conta' }[R.aba], '', ctx);
   $('nav').classList.remove('hidden');
   $('nav').innerHTML = ABAS_AL.map(([k, i, l]) => `<button type="button" class="navb ${R.aba === k ? 'on' : ''}" data-a="aba" data-k="${k}"><span>${i}</span>${l}</button>`).join('');
-  $('conteudo').innerHTML = R.aba === 'hoje' && R.estudo ? telaEstudo(a) : TA[R.aba](a);
+  $('conteudo').innerHTML = faixaPrevia(a) + (R.aba === 'hoje' && R.estudo ? telaEstudo(a) : TA[R.aba](a));
 }
 
 function proximaTarefa(p) {
@@ -263,33 +264,38 @@ function editalHtml(a, mentor) {
   if (!e) return `<div class="card"><h3>Nenhum edital cadastrado</h3><div class="wd">${a.diag.situacao === 'antes' ? 'Você informou que estuda antes do edital. ' : ''}${mentor ? 'Cadastre o edital e anexe o PDF quando houver. Depois, confira e transforme o conteúdo numa lista acompanhável.</div><div class="row">' + btn('Cadastrar e anexar edital', 'editalForm') + '</div></div>' : 'O mentor cadastra o seu edital e transforma o conteúdo numa lista acompanhável. Se saiu edital novo, mande o link em “Fale com o mentor”.</div></div>'}`;
   const pg = progressoTopicos(a);
   const discs = [...new Set(pg.lista.map(x => x.t.disc))];
-  return `<div class="card"><div class="tags" style="margin:0 0 6px">${e.conteudo.conferido ? tag('conteúdo conferido em ' + fmtDH(e.conteudo.conferidoEm), 'ok') : tag('conteúdo não conferido: provisório', 'bad')}${tag('versão ' + e.versao, 'blue')}</div>
-    <h3>${esc(e.concurso)}</h3><div class="wd">${esc(e.orgao)}</div>
-    <div style="margin-top:8px"><table class="t kv">
-      <tr><td>Edital de referência</td><td>${esc(e.ref || '—')}</td></tr>
-      <tr><td>Cargos do edital</td><td>${esc(e.cargos.join(', ') || '—')}</td></tr>
-      <tr><td>Cargo do aluno</td><td>${esc(e.cargoAluno || 'Não definido: plano provisório')}</td></tr>
-      <tr><td>Banca</td><td>${esc(e.banca || 'Não informada')}</td></tr>
-      <tr><td>Data da prova</td><td>${e.dataProva ? fmtD(e.dataProva) : 'Não confirmada'}</td></tr>
-      <tr><td>Situação</td><td>${esc(e.situacao || '—')}${e.conferidoSituacaoEm ? `<div class="small">Última conferência: ${fmtD(e.conferidoSituacaoEm)}</div>` : ''}</td></tr>
-      <tr><td>Link oficial</td><td>${e.link ? `<a href="${esc(e.link)}" target="_blank" rel="noopener">${esc(e.linkDesc || e.link)}</a>` : 'Não cadastrado'}</td></tr>
-      <tr><td>Arquivo</td><td>${e.arq ? `${esc(e.arq.nome)} · incluído em ${fmtDH(e.arq.em)} ${btn('Abrir PDF', 'abrirArq', { id: e.arq.id, n: e.arq.nome }, 'sm navy')}` : 'Edital não anexado'}</td></tr>
-      ${e.retificacoes.length ? `<tr><td>Retificações</td><td>${e.retificacoes.map(r => `<div>${esc(r.desc)} · ${fmtDH(r.em)}${r.arq ? ' ' + btn('Abrir', 'abrirArq', { id: r.arq.id, n: r.arq.nome }, 'sm alt') : ''}</div>`).join('')}</td></tr>` : ''}
-    </table></div>
-    ${mentor ? `<div class="row">${btn(e.arq ? 'Substituir PDF' : 'Anexar PDF do edital', 'anexarEdital', {}, 'sm')}${btn('Editar dados', 'editalForm', {}, 'sm alt') + btn('Incluir retificação', 'retificacao', {}, 'sm alt')}</div>` : ''}
-    <div class="small" style="margin-top:6px">${mentor ? 'Os PDFs ficam no armazenamento protegido da mentoria: só o aluno e o mentor abrem.' : 'Se saiu edital novo ou retificação, mande o link em “Fale com o mentor”.'}</div></div>
-    ${!e.conteudo.conferido ? `<div class="alerta">${esc(e.conteudo.origem)} A cobertura abaixo é provisória.</div>` : `<div class="small" style="margin:0 4px 8px">${esc(e.conteudo.origem)}</div>`}
-    <div class="sec">Avanço no edital</div>
-    <div class="stats">${stat(pg.n, 'tópicos cadastrados')}${stat(pg.iniciados, 'iniciados')}${stat(pg.teoriaOk, 'com teoria concluída')}${pg.aguardaConf ? stat(pg.aguardaConf, 'aguardam confirmação') : ''}${stat(pg.comQ, 'com questões')}${stat(pg.nunca, 'não trabalhados')}${stat(pg.revisar, 'precisam de revisão')}</div>
-    <div class="card"><div class="wt" style="font-size:14px">${coberturaTxt(pg)}${pg.provisorio ? ' ' + tag('provisória', 'gold') : ''}</div>${barra(pg.teoriaOk, pg.n, 'green')}<details class="nota"><summary class="small">Como é calculado</summary><div class="small" style="margin-top:4px">Cobertura = tópicos com teoria concluída ÷ tópicos cadastrados. Teoria concluída = o mentor confirmou, de preferência depois de todas as aulas de teoria planejadas para o tópico (“x de y aulas”). Uma aula feita sozinha não conclui o tópico. Mede o quanto da lista foi estudado, não aprendizagem nem chance de aprovação. “Precisa de revisão” (regra fixa): houve resposta chutada, ou menos de 60% de acertos com 5 ou mais questões, ou dúvida aberta.</div></details></div>
-    <div class="sec">Tópicos por disciplina</div>
-    ${discs.map(dc => { const it = pg.lista.filter(x => x.t.disc === dc), ok = it.filter(x => x.teoria === 'concluida').length, rv = it.filter(x => x.precisaRev).length; const k = 'disc' + dc; return `<details class="card dt" data-k="${esc(k)}" ${R.abertos[k] ? 'open' : ''}><summary><span>${esc(dc)}</span><span class="small">${ok} de ${it.length} com teoria${rv ? ` · <b class="txt-bad">${rv} a revisar</b>` : ''}</span></summary>${barra(ok, it.length, 'green')}${it.map(x => `<div class="li"><div class="grow"><div class="wt" style="font-size:13.5px">${esc(nomeTop(x.t))}</div>
-      <div class="tags">${tag(teoriaTag(x), x.teoria === 'concluida' ? 'ok' : x.teoria === 'aulasFeitas' ? 'gold' : x.teoria === 'andamento' ? 'blue' : '')}${x.q.tot ? tag(`${x.q.tot} questões · ${pctTxt(x.q.ac, x.q.tot)} (todas as condições)`, 'purple') : tag('sem questões')}${x.qSemNovas.tot ? tag(`sem consulta, novas: ${pctTxt(x.qSemNovas.ac, x.qSemNovas.tot)}`, 'navy') : ''}${x.revFeitas || x.revPrev ? tag(`revisões: ${x.revFeitas} feitas, ${x.revPrev} previstas`, 'blue') : ''}${x.duv.length ? tag(plural(x.duv.length, 'dúvida', 'dúvidas'), 'gold') : ''}${x.precisaRev ? tag('precisa de revisão', 'bad') : ''}</div>${mentor ? `<div class="row" style="margin-top:4px">${x.t.teoriaConfirmada ? lnk('Desfazer confirmação da teoria', 'confTeoria', { id: x.t.id }) : lnk(x.teoria === 'aulasFeitas' ? '✓ Confirmar teoria concluída' : 'Confirmar teoria concluída mesmo assim', 'confTeoria', { id: x.t.id })}</div>` : ''}</div></div>`).join('')}</details>` }).join('')}
-    ${mentor ? `<div class="row">${btn('Conferir e editar a lista de tópicos', 'topicos')}</div>` : ''}
-    ${e.historico.length ? `<details class="card"><summary class="wt" style="font-size:14px">Histórico do edital</summary>${e.historico.map(h => `<div class="small" style="margin-top:6px">${fmtDH(h.em)} · ${esc(h.txt)}</div>`).join('')}</details>` : ''}`;
+  // marcação discreta de andamento em cada tópico
+  const ic = x => x.teoria === 'concluida' ? '<b class="tpi ok" title="Teoria concluída">✓</b>' : x.teoria === 'nao' ? '<b class="tpi" title="Teoria não iniciada">○</b>' : '<b class="tpi and" title="Teoria em andamento">◐</b>';
+  const marca = x => `${x.q.tot ? `<span class="tpq">${x.q.tot} q · ${pctTxt(x.q.ac, x.q.tot)}</span>` : ''}${x.precisaRev ? '<span class="tpr" title="Precisa de revisão">revisar</span>' : ''}${x.duv.length ? `<span class="tpq" title="Dúvidas">💬${x.duv.length}</span>` : ''}`;
+  const conf = x => mentor ? `<div>${lnk(x.t.teoriaConfirmada ? 'desfazer confirmação' : x.teoria === 'aulasFeitas' ? '✓ confirmar teoria' : 'confirmar teoria', 'confTeoria', { id: x.t.id })}</div>` : '';
+  const linha = (x, txt, sub) => `<div class="tpl${sub ? ' sub' : ''}">${ic(x)}<div class="grow"><div>${esc(txt)}</div>${conf(x)}</div><div class="tpm">${marca(x)}</div></div>`;
+  const lista = it => { let ult = null; return it.map(x => { let h = ''; if (x.t.sub) { if (x.t.top !== ult) h = `<div class="tpg">${esc(x.t.top)}</div>`; ult = x.t.top; return h + linha(x, x.t.sub, true) } ult = null; return linha(x, x.t.top, false) }).join('') };
+  const kv = (k, v) => `<tr><td>${k}</td><td>${v}</td></tr>`;
+  const sobre = `<details class="card dt" data-k="sobreEd" ${R.abertos.sobreEd ? 'open' : ''}><summary><span>Sobre este edital</span><span class="small">fonte, versão e avisos</span></summary>
+    <div class="small" style="margin-top:8px">${e.conteudo.conferido ? `Lista conferida pelo mentor em ${fmtDH(e.conteudo.conferidoEm)}.` : '<b class="txt-bad">Lista ainda não conferida pelo mentor: provisória.</b>'} ${esc(e.conteudo.origem || '')}</div>
+    <table class="t kv" style="margin-top:8px">
+      ${kv('Concurso', esc(e.concurso))}${kv('Órgão', esc(e.orgao || '—'))}${kv('Edital de referência', esc(e.ref || '—'))}${kv('Cargo', esc(e.cargoAluno || 'Não definido: plano provisório'))}${kv('Banca', esc(e.banca || 'Não informada'))}${kv('Data da prova', e.dataProva ? fmtD(e.dataProva) : 'Não confirmada')}
+      ${kv('Situação', esc(e.situacao || '—') + (e.conferidoSituacaoEm ? `<div class="small">Última conferência: ${fmtD(e.conferidoSituacaoEm)}</div>` : ''))}
+      ${e.link ? kv('Link oficial', `<a href="${esc(e.link)}" target="_blank" rel="noopener">${esc(e.linkDesc || e.link)}</a>`) : ''}
+      ${kv('Arquivo', e.arq ? `${btn('Abrir PDF do edital', 'abrirArq', { id: e.arq.id, n: e.arq.nome }, 'sm navy')}` : 'Edital não anexado')}
+      ${e.retificacoes.length ? kv('Retificações', e.retificacoes.map(r => `<div style="margin-bottom:4px">${esc(r.desc)}${r.arq ? ' ' + btn('Abrir', 'abrirArq', { id: r.arq.id, n: r.arq.nome }, 'sm alt') : ''}</div>`).join('')) : ''}
+      ${kv('Versão', 'versão ' + e.versao)}
+    </table>
+    <div class="small" style="margin-top:6px">A barra mede quanto da lista já foi estudada (teoria confirmada pelo mentor), não aprendizagem nem chance de aprovação. “Revisar” aparece quando houve chute, menos de 60% de acertos com 5 ou mais questões, ou dúvida aberta.</div>
+    ${mentor ? `<div class="row">${btn(e.arq ? 'Substituir PDF' : 'Anexar PDF do edital', 'anexarEdital', {}, 'sm')}${btn('Editar dados', 'editalForm', {}, 'sm alt')}${btn('Incluir retificação', 'retificacao', {}, 'sm alt')}</div>
+      ${e.historico.length ? `<details style="margin-top:8px"><summary class="small">Histórico do edital</summary>${e.historico.map(h => `<div class="small" style="margin-top:6px">${fmtDH(h.em)} · ${esc(h.txt)}</div>`).join('')}</details>` : ''}` : '<div class="small" style="margin-top:6px">Se saiu edital novo ou retificação, mande o link em “Fale com o mentor”.</div>'}
+  </details>`;
+  return `${mentor && !e.conteudo.conferido ? `<div class="alerta">Lista de tópicos ainda não conferida: o aluno vê como provisória.<div class="row">${btn('Conferir a lista', 'topicos', {}, 'sm')}${e.arq ? '' : btn('Anexar PDF', 'anexarEdital', {}, 'sm alt')}</div></div>` : ''}
+    <div class="card"><div class="wt" style="font-size:15px">${pg.teoriaOk} de ${pg.n} tópicos estudados</div>${barra(pg.teoriaOk, pg.n, 'green')}
+      <div class="small" style="margin-top:6px">${pg.comQ} com questões${pg.revisar ? ` · <b class="txt-bad">${pg.revisar} para revisar</b>` : ''}${e.conteudo.conferido ? '' : ' · lista provisória'}</div>
+      <div class="small tpleg">✓ teoria concluída · ◐ em andamento · ○ não iniciada</div></div>
+    ${discs.map(dc => { const it = pg.lista.filter(x => x.t.disc === dc), ok = it.filter(x => x.teoria === 'concluida').length, rv = it.filter(x => x.precisaRev).length; const k = 'disc' + dc; return `<details class="card dt" data-k="${esc(k)}" ${R.abertos[k] ? 'open' : ''}><summary><span>${esc(dc)}</span><span class="small">${ok}/${it.length}${rv ? ` · <b class="txt-bad">${rv} revisar</b>` : ''}</span></summary><div class="tplist">${lista(it)}</div></details>` }).join('')}
+    ${sobre}
+    ${mentor && e.conteudo.conferido ? `<div class="row">${btn('Editar a lista de tópicos', 'topicos', {}, 'sm alt')}</div>` : ''}`;
 }
 
 function contaHtml() {
+  if (PREVIA) return `<div class="sec">Conta do aluno</div><div class="card"><div class="wd">Aqui o aluno troca a senha e sai da conta. Na visualização essas opções ficam desligadas.</div></div>`;
   return `<div class="sec">Sua conta</div><div class="card"><div class="wd">Conectado como <b>${esc(Nuvem.eu ? Nuvem.eu.email : '')}</b>. Os seus dados ficam guardados no servidor da mentoria e aparecem em qualquer aparelho em que você entrar. Só você e o mentor veem.</div>
     <form class="f" data-f="senha" style="margin-top:8px">${fld('Nova senha', '<input type="password" name="senha" minlength="6" autocomplete="new-password" required>')}<div class="row end"><button class="btn alt sm">Trocar senha</button></div></form>
     <div class="row">${btn('Sair', 'sair', {}, 'sm red')}</div></div>`;

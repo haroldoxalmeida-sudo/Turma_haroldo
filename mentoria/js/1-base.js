@@ -25,7 +25,7 @@ const pct = (a, t) => t > 0 ? Math.round(a / t * 1000) / 10 : null;          // 
 const pctTxt = (a, t) => t > 0 ? `${String(pct(a, t)).replace('.', ',')}% (${a} de ${t})` : 'sem questões';
 const plural = (n, s, p) => `${n} ${n === 1 ? s : (p || s + 's')}`;
 const segunda = s => { const d = parseD(s), k = (d.getDay() + 6) % 7; d.setDate(d.getDate() - k); return iso(d) };
-function toast(t, erro) { document.querySelectorAll('.toast').forEach(e => e.remove()); const e = document.createElement('div'); e.className = 'toast' + (erro ? ' erro' : ''); e.setAttribute('role', 'status'); e.textContent = t; document.body.appendChild(e); setTimeout(() => e.remove(), erro ? 5000 : 2800) }
+function toast(t, erro) { if (typeof PREVIA !== 'undefined' && PREVIA && !/^Visualização/.test(t)) t = 'Visualização (nada foi gravado): ' + t; document.querySelectorAll('.toast').forEach(e => e.remove()); const e = document.createElement('div'); e.className = 'toast' + (erro ? ' erro' : ''); e.setAttribute('role', 'status'); e.textContent = t; document.body.appendChild(e); setTimeout(() => e.remove(), erro ? 5000 : 2800) }
 
 // ---------- catálogos
 const TIPOS = {

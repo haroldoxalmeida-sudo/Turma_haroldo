@@ -109,6 +109,7 @@ async function recarregar() {
 // Grava no servidor só o que mudou. Devolve true na hora; se o servidor
 // recusar, avisa e recarrega os dados do servidor (nada fica pela metade).
 function salvar() {
+  if (PREVIA) { avisoPrevia(); return true }   // visualização: muda só a cópia local, nada vai ao servidor
   if (!DB || !Nuvem.eu) return false;
   let rows;
   try { rows = linhas().filter(podeGravar) } catch (e) { console.error(e); toast('Erro ao preparar os dados para salvar.', true); return false }
@@ -142,7 +143,7 @@ window.addEventListener('beforeunload', e => { if (Nuvem.pendentes) { e.preventD
 // Ao voltar para a aba, busca as novidades (respostas do mentor, registros do aluno)
 let ultimaBusca = 0;
 document.addEventListener('visibilitychange', async () => {
-  if (document.hidden || !Nuvem.eu || !R.papel || Nuvem.pendentes || Date.now() - ultimaBusca < 30000) return;
+  if (document.hidden || PREVIA || !Nuvem.eu || !R.papel || Nuvem.pendentes || Date.now() - ultimaBusca < 30000) return;
   if (!$('modal').classList.contains('hidden')) return;          // não atrapalha um formulário aberto
   ultimaBusca = Date.now();
   try { await recarregar(); if ($('modal').classList.contains('hidden')) render() } catch (e) { console.error(e) }
@@ -155,6 +156,7 @@ const Arq = {
 };
 // pasta: 'materiais' ou o id do aluno (edital dele)
 async function guardarPdf(file, pasta) {
+  if (PREVIA) throw new Error('Modo visualização: nada é enviado.');
   if (!file || !file.size) return null;
   if (!/\.pdf$/i.test(file.name) && file.type !== 'application/pdf') throw new Error('Envie um arquivo PDF.');
   if (file.size > 25 * 1048576) throw new Error('O PDF passa de 25 MB.');
@@ -315,7 +317,7 @@ async function entrar(user) {
   render(); scrollTo(0, 0);
   if (!Nuvem.mentor) { const a = aluno(R.alunoId); if (a && !a.guiaVisto && planoVigente(a.id)) sheet(guiaHtml(true)) }
 }
-function sairConta() { DB = seedVazio(); Nuvem.eu = null; Nuvem.mentor = false; Nuvem.snap = new Map(); R.papel = null; R.mAluno = null; R.alunoId = null; sb.auth.signOut() }
+function sairConta() { PREVIA = null; DB = seedVazio(); Nuvem.eu = null; Nuvem.mentor = false; Nuvem.snap = new Map(); R.papel = null; R.mAluno = null; R.alunoId = null; sb.auth.signOut() }
 
 async function iniciarNuvem() {
   if (!sb) return telaAviso('Sem conexão', 'Não foi possível carregar o sistema. Verifique a internet e atualize a página.', false);
