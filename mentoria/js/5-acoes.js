@@ -106,7 +106,7 @@ const F = {
     sheet(`<h2>${t ? 'Editar tarefa' : 'Nova tarefa'}</h2>${r ? '<div class="alerta">Esta tarefa já tem registro do aluno. O registro continua ligado a ela e guarda a disciplina e o tópico do momento em que foi feito.</div>' : ''}
       <form class="f" data-f="tarefa" data-p="${p.id}" data-d="${di.id}" data-t="${t ? t.id : ''}"><div class="g2">${fld('Tipo *', sel('tipo', TIPOS, v.tipo))}${fld('Duração (min) *', num('min', v.min, 'min="5" max="600" step="5" required'))}</div>
       ${fld('Disciplina', `<input name="disc" list="dlDisc" value="${esc(v.disc || '')}"><datalist id="dlDisc">${discsDe(a).map(d => `<option value="${esc(d)}">`).join('')}</datalist>`)}${fld('Assunto', inp('assunto', v.assunto))}
-      ${fld('Tópico do edital', sel('topicoId', opsTopicos(a, v.topicoId), v.topicoId))}${fld('Material', sel('matId', { '': 'Nenhum', ...Object.fromEntries(DB.materiais.map(m => [m.id, m.titulo + (m.url || m.arqId ? '' : ' (sem arquivo)')])) }, v.matId))}
+      ${fld('Tópico do edital', sel('topicoId', opsTopicos(a, v.topicoId), v.topicoId))}${fld('Material', sel('matId', { '': 'Nenhum', ...Object.fromEntries(DB.materiais.map(m => [m.id, m.titulo + (m.url || m.arqId || m.cards ? '' : ' (sem arquivo)')])) }, v.matId))}
       ${fld('Instruções', ta('instr', v.instr))}<div class="g2">${fld('Quantidade de questões', num('qtdQ', v.qtdQ || '', 'max="500"'))}${fld('Prioridade', sel('prio', PRIO, v.prio))}</div>
       <div class="row end"><button class="btn">Salvar tarefa</button></div></form>`);
   },
@@ -425,12 +425,12 @@ function verAluno(ds) {
     rasc.pub = clone({ objetivo: rasc.objetivo, dias: rasc.dias, versao: 1, liberadoEm: rasc.liberadoEm });
   }
   PREVIA = { alunoId: id, rasc: !!rasc, real: DB, volta: { mAluno: R.mAluno, mSub: R.mSub } };
-  DB = copia; R.papel = 'aluno'; R.alunoId = id; R.aba = 'hoje'; R.estudo = null; R.planoEd = null; R.verPlano = null; R.timer = null;
+  DB = copia; R.papel = 'aluno'; R.alunoId = id; R.aba = 'hoje'; R.estudo = null; R.flash = null; R.quiz = null; R.planoEd = null; R.verPlano = null; R.timer = null;
   render(); scrollTo(0, 0);
 }
 function sairPrevia(semRender) {
   if (!PREVIA) return;
-  const v = PREVIA; DB = v.real; PREVIA = null; R.estudo = null; R.timer = null; R.verPlano = null;
+  const v = PREVIA; DB = v.real; PREVIA = null; R.estudo = null; R.flash = null; R.quiz = null; R.timer = null; R.verPlano = null;
   R.papel = 'mentor'; R.mAluno = v.alunoId; R.mSub = v.volta.mAluno === v.alunoId ? v.volta.mSub : 'resumo';
   if (!semRender) { fechar(); render(); scrollTo(0, 0) }
 }
@@ -446,7 +446,7 @@ function recalcDatas() { /* plano sem datas: nada a recalcular */ }
 
 // ---------- ações de clique
 const A = {
-  fechar, aba: ds => { R.aba = ds.k; R.verPlano = null; R.estudo = null; render(); scrollTo(0, 0) },
+  fechar, aba: ds => { R.aba = ds.k; R.verPlano = null; R.estudo = null; R.flash = null; R.quiz = null; render(); scrollTo(0, 0) },
   estudar: ds => { const p = plano(ds.p), di = p.pub.dias.find(x => x.id === ds.d); R.estudo = { p: p.id, d: di.id, i: passoAtual(di) }; render(); scrollTo(0, 0) },
   sairEstudo: () => { R.estudo = null; fechar(); render(); scrollTo(0, 0) },
   estPasso: ds => { if (!R.estudo) return; R.estudo.i = Math.max(0, Number(ds.i)); render(); scrollTo(0, 0) },
@@ -462,7 +462,7 @@ const A = {
   voltarPainel: () => { R.mAluno = null; R.planoEd = null; render(); scrollTo(0, 0) },
   editarPlano: ds => { const p = plano(ds.id); R.mAluno = p.alunoId; R.mSub = 'planos'; R.planoEd = ds.id; fechar(); render(); scrollTo(0, 0) },
   fecharEditor: () => { R.planoEd = null; render() },
-  abrirMat: ds => { const m = material(ds.id); if (!m || (!m.url && !m.arqId)) return sheet('<h2>Material</h2><div class="alerta">Material ainda não disponibilizado.</div>'); if (m.arqId) return verPdf(m.arqId, m.titulo); sheet(`<h2>${esc(m.titulo)}</h2><div class="small">${esc(m.disc)} · ${TIPOS_MAT[m.tipo] || ''}${m.versao ? ' · versão ' + esc(m.versao) : ''}</div><div class="wd" style="margin-top:8px">Endereço cadastrado:<br><code>${esc(m.url)}</code></div><div class="row"><a class="btn" href="${esc(m.url)}" target="_blank" rel="noopener">Abrir o endereço</a></div><div class="small">Abre fora desta página.</div>`) },
+  abrirMat: ds => { const m = material(ds.id); if (m && m.cards) { if (R.papel === 'mentor') return verCartoes(m.aula.id); fechar(); R.aba = 'aulas'; R.estudo = null; return iniciarFlash(aluno(R.alunoId), { aula: m.aula.id }) } if (!m || (!m.url && !m.arqId)) return sheet('<h2>Material</h2><div class="alerta">Material ainda não disponibilizado.</div>'); if (m.arqId) return verPdf(m.arqId, m.titulo); sheet(`<h2>${esc(m.titulo)}</h2><div class="small">${esc(m.disc)} · ${TIPOS_MAT[m.tipo] || ''}${m.versao ? ' · versão ' + esc(m.versao) : ''}</div><div class="wd" style="margin-top:8px">Endereço cadastrado:<br><code>${esc(m.url)}</code></div><div class="row"><a class="btn" href="${esc(m.url)}" target="_blank" rel="noopener">Abrir o endereço</a></div><div class="small">Abre fora desta página.</div>`) },
   abrirArq: ds => verPdf(ds.id, ds.n),
   apagarReg: async ds => { if (!(await confirmar('Apagar este registro? Os números saem dos relatórios e indicadores.', 'Apagar'))) return; const i = DB.registros.findIndex(r => r.id === ds.id), r = DB.registros[i]; DB.registros.splice(i, 1); if (!gravar('Registro apagado.')) DB.registros.splice(i, 0, r) },
   statusDuv: ds => { const d = DB.duvidas.find(x => x.id === ds.id), ant = d.status; d.status = ds.s; if (salvar()) { toast(ds.s === 'resolvida' ? 'Dúvida marcada como resolvida.' : 'Dúvida reaberta.'); fechar(); render() } else d.status = ant },

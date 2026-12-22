@@ -1,0 +1,182 @@
+// =====================================================================
+// Questões interativas: o aluno escolhe a letra na tela e só depois vê
+// a resposta rápida; quem ainda ficou com dúvida abre o comentário completo
+// (o mesmo do PDF). As questões de cada aula ficam numa linha própria da
+// tabela da mentoria (coleção "materiais", id "qz-<aula>"), que só é
+// buscada quando o aluno abre as questões, para não pesar o carregamento.
+// =====================================================================
+
+const QZ_PREFIXO = 'qz-';
+const LETRAS = 'ABCDE';
+
+const Quiz = {
+  cache: new Map(),
+  async get(aulaId, versao) {
+    const k = aulaId + '|' + (versao || ''), c = Quiz.cache.get(k); if (c) return c;
+    const { data, error } = await sb.from(TABELA).select('dados').eq('colecao', 'materiais').eq('obj_id', QZ_PREFIXO + aulaId).eq('so_mentor', false).maybeSingle();
+    if (error) throw new Error('Não foi possível carregar as questões: ' + error.message);
+    if (!data) throw new Error('As questões desta aula ainda não foram enviadas.');
+    Quiz.cache.set(k, data.dados); return data.dados;
+  },
+  async put(aulaId, dados) {
+    if (PREVIA) throw new Error('Modo visualização: nada é enviado.');
+    const { error } = await sb.from(TABELA).upsert([{ colecao: 'materiais', obj_id: QZ_PREFIXO + aulaId, so_mentor: false, aluno_id: null, dados }], { onConflict: 'colecao,obj_id,so_mentor', returning: 'minimal' });
+    if (error) throw new Error('Não foi possível gravar as questões: ' + error.message);
+  },
+  async del(aulaId) { if (!PREVIA) await sb.from(TABELA).delete().eq('colecao', 'materiais').eq('obj_id', QZ_PREFIXO + aulaId).eq('so_mentor', false) }
+};
+
+// ---------- limpeza do HTML (só o que os comentários usam)
+const Q_TAGS = new Set('b strong i em u small sup sub br p div span h4 ul ol li table thead tbody tr th td col colgroup svg g path circle line polyline polygon rect ellipse'.split(' '));
+const Q_ATTR = new Set('class style viewbox width height fill stroke stroke-width stroke-linecap stroke-linejoin d cx cy r rx ry x y x1 x2 y1 y2 points colspan rowspan span xmlns'.split(' '));
+function limparHtml(html) {
+  const doc = new DOMParser().parseFromString(`<div>${html}</div>`, 'text/html'), raiz = doc.body.firstChild;
+  const passar = el => {
+    for (const ch of [...el.children]) {
+      const t = ch.tagName.toLowerCase();
+      if (!Q_TAGS.has(t)) { if (/^(script|style|iframe|object|embed|link|meta|form|input|button|textarea|select|img|a|foreignobject)$/.test(t)) ch.remove(); else { passar(ch); ch.replaceWith(...ch.childNodes) } continue }
+      for (const at of [...ch.attributes]) {
+        const n = at.name.toLowerCase();
+        if (!Q_ATTR.has(n) || (n === 'style' && /url\s*\(|expression|javascript:|@import/i.test(at.value))) ch.removeAttribute(at.name);
+      }
+      passar(ch);
+    }
+  };
+  passar(raiz); return raiz.innerHTML;
+}
+// Texto curto (enunciado, alternativas): só negrito, itálico e sublinhado
+const inl = s => esc(s).replace(/&lt;(\/?)(b|i|u|em|strong)&gt;/g, '<$1$2>');
+
+// ---------- mentor: ler os arquivos enviados
+function lerQuestoes(txt) {
+  let l; try { l = JSON.parse(txt) } catch { throw new Error('O arquivo de questões não é um JSON válido.') }
+  if (l && !Array.isArray(l) && Array.isArray(l.questoes)) l = l.questoes;
+  if (!Array.isArray(l) || !l.length) throw new Error('O arquivo de questões precisa ter uma lista de questões.');
+  const nums = new Set();
+  return l.map((q, i) => {
+    const numero = +q.numero || i + 1, alts = (q.alternativas || []).map(x => String(x)), gab = String(q.gabarito || '').trim().toUpperCase();
+    const en = (Array.isArray(q.enunciado) ? q.enunciado : [q.enunciado]).map(x => String(x || '')).filter(Boolean);
+    if (nums.has(numero)) throw new Error(`Questão ${numero} aparece duas vezes.`); nums.add(numero);
+    if (!en.length) throw new Error(`Questão ${numero}: falta o enunciado.`);
+    if (alts.length < 2 || alts.length > 5) throw new Error(`Questão ${numero}: precisa ter de 2 a 5 alternativas.`);
+    if (LETRAS.indexOf(gab) < 0 || LETRAS.indexOf(gab) >= alts.length) throw new Error(`Questão ${numero}: gabarito “${gab}” inválido.`);
+    if (!String(q.comentario_breve || '').trim()) throw new Error(`Questão ${numero}: falta o comentário breve.`);
+    return {
+      numero, assunto: String(q.assunto || ''), origem: String(q.origem || ''), real: !!q.real, enunciado: en, alternativas: alts, gabarito: gab,
+      breve: String(q.comentario_breve), rever: String(q.rever || ''), completo: q.comentario_completo_html ? limparHtml(String(q.comentario_completo_html)) : '',
+      texto: q.texto_apoio == null || q.texto_apoio === 'None' ? null : String(q.texto_apoio), imagem: q.imagem ? String(q.imagem) : null
+    };
+  });
+}
+function lerTextos(txt) {
+  let o; try { o = JSON.parse(txt) } catch { throw new Error('O arquivo de textos de apoio não é um JSON válido.') }
+  if (!o || typeof o !== 'object' || Array.isArray(o)) throw new Error('O arquivo de textos de apoio deve ligar cada id ao seu texto.');
+  const r = {};
+  for (const [id, t] of Object.entries(o)) r[id] = { titulo: String(t.titulo || 'Texto'), paragrafos: (t.paragrafos || []).map(String), fonte: String(t.fonte || '') };
+  return r;
+}
+const lerImagem = f => new Promise((ok, erro) => {
+  if (!/^image\/(png|jpe?g|webp|gif)$/.test(f.type)) return erro(new Error(`“${f.name}” não é uma imagem PNG, JPG, WEBP ou GIF.`));
+  if (f.size > 1.5 * 1048576) return erro(new Error(`A imagem “${f.name}” passa de 1,5 MB.`));
+  const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = () => erro(new Error('Não foi possível ler ' + f.name)); r.readAsDataURL(f);
+});
+// Monta o pacote; devolve null se nenhum arquivo de questões foi enviado
+async function pacoteQuestoes(f) {
+  const fq = f.querySelector('[name=quiz]').files[0], ft = f.querySelector('[name=quizTxt]').files[0], fi = [...f.querySelector('[name=quizImg]').files];
+  if (!fq) { if (ft || fi.length) throw new Error('Envie o arquivo das questões (.json) junto com os textos ou imagens.'); return null }
+  const questoes = lerQuestoes(await fq.text()), textos = ft ? lerTextos(await ft.text()) : {}, imagens = {};
+  for (const im of fi) imagens[im.name] = await lerImagem(im);
+  const faltaT = [...new Set(questoes.filter(q => q.texto && !textos[q.texto]).map(q => q.texto))];
+  if (faltaT.length) throw new Error(`Faltam textos de apoio: ${faltaT.join(', ')}. Envie o arquivo de textos.`);
+  const faltaI = [...new Set(questoes.filter(q => q.imagem && !imagens[q.imagem]).map(q => q.imagem))];
+  if (faltaI.length) throw new Error(`Faltam imagens: ${faltaI.join(', ')}.`);
+  return { questoes, textos, imagens };
+}
+
+// ---------- respostas do aluno (perfil.resp[aula][numero] = {r, ok, n, em})
+const respDe = (a, aulaId) => ((a.resp || {})[aulaId]) || {};
+function placarQuiz(a, m) {
+  const rs = Object.values(respDe(a, m.aula.id)), n = (m.quiz && m.quiz.n) || 0;
+  return { n, feitas: rs.length, certas: rs.filter(x => x.ok).length };
+}
+
+// ---------- tela do aluno
+async function iniciarQuiz(a, aulaId, modo = 'todas') {
+  const au = aulasTodas().find(x => x.id === aulaId), m = au && au.partes.questoes;
+  if (!m || !m.quiz) return toast('Esta aula ainda não tem questões interativas.', true);
+  toast('Carregando as questões…');
+  let d; try { d = await Quiz.get(aulaId, m.quiz.versao) } catch (e) { return toast(e.message, true) }
+  const rs = respDe(a, aulaId);
+  let lista = d.questoes.map(q => q.numero);
+  if (modo === 'erradas') { lista = lista.filter(n => rs[n] && !rs[n].ok); if (!lista.length) return toast('Você não tem questões erradas nesta aula.') }
+  const i = modo === 'todas' ? Math.max(0, lista.findIndex(n => !rs[n])) : 0;
+  R.quiz = { aula: aulaId, titulo: au.titulo, d, lista, i, modo, sel: null, refazer: modo === 'erradas', tentar: null, comp: false, sessao: {} };
+  render(); scrollTo(0, 0);
+}
+function telaQuiz(a) {
+  const Q = R.quiz, d = Q.d, rs = respDe(a, Q.aula), porN = new Map(d.questoes.map(q => [q.numero, q]));
+  const feitas = Q.lista.filter(n => rs[n]).length;
+  const chips = Q.lista.map((n, k) => { const r = Q.refazer ? Q.sessao[n] : rs[n]; return `<button type="button" class="qchip ${r ? (r.ok ? 'ok' : 'x') : ''} ${k === Q.i ? 'on' : ''}" data-a="quizIr" data-i="${k}">${n}</button>` }).join('');
+  const topo2 = `<div class="row" style="margin:0 0 8px;justify-content:space-between">${lnk('‹ Sair das questões', 'quizSair')}<span class="small">${esc(Q.titulo)}</span></div>
+    <div class="qchips">${chips}</div>`;
+  if (Q.i >= Q.lista.length) {
+    const base = Q.refazer ? Q.sessao : rs, vals = Q.lista.map(n => base[n]).filter(Boolean), ok = vals.filter(x => x.ok).length, err = Q.lista.filter(n => rs[n] && !rs[n].ok).length;
+    return `${topo2}<div class="card fim"><div style="font-size:42px">✍️</div><h3>${Q.refazer ? 'Refação concluída!' : 'Questões concluídas!'}</h3>
+      <div class="wd">Você acertou <b>${ok}</b> de <b>${vals.length}</b>${vals.length < Q.lista.length ? ` (faltam ${Q.lista.length - vals.length} sem resposta)` : ''}.</div>
+      ${err ? `<div class="small" style="margin-top:8px">Refazer as que errou ajuda a fixar o que ainda não entrou.</div>` : ''}
+      <div class="row" style="justify-content:center">${btn('Voltar', 'quizSair', {}, 'navy')}${err ? btn(`Refazer as ${err} que errei`, 'quizIni', { aula: Q.aula, modo: 'erradas' }, 'alt') : ''}</div></div>`;
+  }
+  const num = Q.lista[Q.i], q = porN.get(num), r = Q.refazer ? Q.sessao[num] : rs[num];
+  const resp = r && Q.tentar !== num ? r : null;       // já respondida (e o aluno não pediu para tentar de novo)
+  const anterior = Q.i > 0 ? porN.get(Q.lista[Q.i - 1]) : null, tx = q.texto && d.textos[q.texto];
+  const textoHtml = tx ? `<details class="qtx" ${!anterior || anterior.texto !== q.texto ? 'open' : ''}><summary>📄 ${esc(tx.titulo)}${anterior && anterior.texto === q.texto ? ' · o mesmo da questão anterior' : ''}</summary>${tx.paragrafos.map(p => `<p>${inl(p)}</p>`).join('')}${tx.fonte ? `<div class="qtx-f">${esc(tx.fonte)}</div>` : ''}</details>` : '';
+  const enun = q.enunciado.map(p => p === 'IMG' && q.imagem ? `<img class="qimg" src="${esc(d.imagens[q.imagem] || '')}" alt="Imagem da questão">` : `<p>${inl(p)}</p>`).join('');
+  const marcada = resp ? resp.r : Q.sel, mostrou = !!resp;
+  const alts = q.alternativas.map((t, k) => {
+    const L = LETRAS[k], cls = mostrou ? (L === q.gabarito ? 'ok' : L === marcada ? 'x' : 'off') : (L === marcada ? 'on' : '');
+    return `<button type="button" class="qalt ${cls}" data-a="quizSel" data-l="${L}" ${mostrou ? 'disabled' : ''}><i>${L}</i><span>${inl(t)}</span></button>`;
+  }).join('');
+  const depois = mostrou ? `<div class="qres ${resp.ok ? 'ok' : 'x'}"><b>${resp.ok ? '✓ Você acertou!' : `✗ Você marcou ${resp.r}. A resposta é ${q.gabarito}.`}</b></div>
+      <div class="qbrv"><div class="qbrv-t">⚡ RESPOSTA RÁPIDA</div><div>${inl(q.breve)}</div><div class="qgab"><i>${q.gabarito}</i>Gabarito${q.rever ? `<span>Rever: ${esc(q.rever)}</span>` : ''}</div></div>
+      ${q.completo ? (Q.comp ? `<div class="qcomp"><div class="hccom">${q.completo}</div></div>` : `<button type="button" class="qduv" data-a="quizComp"><span>💡</span><div><b>Ainda ficou com dúvida?</b>Veja o comentário completo: o assunto explicado e cada alternativa.</div></button>`) : ''}
+      <div class="row qnav">${Q.i > 0 ? btn('‹ Anterior', 'quizIr', { i: Q.i - 1 }, 'alt') : '<span></span>'}${!Q.refazer && !resp.ok ? btn('Tentar de novo', 'quizDeNovo', {}, 'alt sm') : ''}${btn(Q.i + 1 < Q.lista.length ? 'Próxima ›' : 'Ver resultado', 'quizIr', { i: Q.i + 1 }, 'navy')}</div>`
+    : `<button type="button" class="btn full big navy" data-a="quizResp" ${marcada ? '' : 'disabled'} style="margin-top:12px">Responder</button>
+      <div class="small" style="text-align:center;margin-top:8px">${marcada ? 'Confira e toque em Responder.' : 'Escolha uma alternativa.'}</div>
+      <div class="row qnav">${Q.i > 0 ? btn('‹ Anterior', 'quizIr', { i: Q.i - 1 }, 'alt sm') : '<span></span>'}${btn('Pular ›', 'quizIr', { i: Q.i + 1 }, 'alt sm')}</div>`;
+  return `${topo2}${barra(feitas, Q.lista.length, 'gold')}<div class="small" style="margin:4px 2px 10px">${feitas} de ${plural(Q.lista.length, 'questão respondida', 'questões respondidas')}</div>
+    ${textoHtml}<div class="card qcard"><div class="qtags"><span class="qn">Questão ${num}</span><span>${q.real ? esc(q.origem) : 'Inédita'}</span>${q.assunto ? `<span>${esc(q.assunto)}</span>` : ''}</div>
+    <div class="qen">${enun}</div><div class="qalts">${alts}</div></div>${depois}`;
+}
+
+// ---------- ligações com a aula, a tarefa e o formulário do mentor
+function linhaQuestoes(a, au, m) {
+  const ok = m.arqId || m.url, pq = m.quiz ? placarQuiz(a, m) : null;
+  const sub = pq ? (pq.feitas ? `${pq.feitas} de ${pq.n} respondidas · ${pq.certas} certas` : `${plural(pq.n, 'questão', 'questões')} para resolver aqui`) : (m.versao ? `versão ${esc(m.versao)}` : '');
+  return `<div class="aul"><span class="aul-i">✍️</span><div class="grow"><b>Questões comentadas</b>${sub ? `<div class="small">${sub}</div>` : ''}</div>
+    ${m.quiz ? btn(pq.feitas && pq.feitas < pq.n ? 'Continuar' : 'Resolver', 'quizIni', { aula: au.id }, 'sm') : ''}${ok ? btn(m.quiz ? 'PDF' : 'Ler', 'abrirMat', { id: m.id }, 'sm navy') + (m.arqId ? btn('⬇', 'baixarMat', { id: m.id }, 'sm alt') : '') : m.quiz ? '' : '<em class="small">em breve</em>'}</div>`;
+}
+const camposQuiz = au => {
+  const m = au && au.partes.questoes, q = m && m.quiz;
+  return `<div class="fl"><label>✍️ Questões interativas</label><div class="g2" style="gap:6px">
+      <div><div class="hint">Questões (.json)</div><input type="file" name="quiz" accept="application/json,.json"></div>
+      <div><div class="hint">Textos de apoio (.json, se houver)</div><input type="file" name="quizTxt" accept="application/json,.json"></div></div>
+    <div class="hint" style="margin-top:6px">Imagens das questões (se houver, pode escolher várias)</div><input type="file" name="quizImg" accept="image/png,image/jpeg,image/webp,image/gif" multiple>
+    <div class="hint">${q ? `Já tem ${plural(q.n, 'questão interativa', 'questões interativas')}: enviar outro arquivo substitui. As respostas dos alunos ficam guardadas pelo número da questão.` : 'O aluno responde na tela e só depois vê a resposta rápida e, se quiser, o comentário completo.'}</div></div>`;
+};
+
+Object.assign(A, {
+  quizIni: ds => { const a = aluno(R.alunoId); if (a) iniciarQuiz(a, ds.aula, ds.modo || 'todas') },
+  quizSel: ds => { if (R.quiz) { R.quiz.sel = ds.l; render() } },
+  quizResp: () => {
+    const Q = R.quiz, a = aluno(R.alunoId); if (!Q || !a || !Q.sel) return;
+    const num = Q.lista[Q.i], q = Q.d.questoes.find(x => x.numero === num), ok = Q.sel === q.gabarito;
+    const rr = a.resp = a.resp || {}, mapa = rr[Q.aula] = rr[Q.aula] || {}, ant = mapa[num] ? { ...mapa[num] } : null;
+    mapa[num] = { r: Q.sel, ok, n: (ant ? ant.n : 0) + 1, em: agora() };
+    if (!salvar()) { if (ant) mapa[num] = ant; else delete mapa[num]; return }
+    Q.sessao[num] = mapa[num]; Q.sel = null; Q.tentar = null; Q.comp = false; render();
+  },
+  quizComp: () => { if (R.quiz) { R.quiz.comp = true; render() } },
+  quizDeNovo: () => { const Q = R.quiz; if (!Q) return; Q.tentar = Q.lista[Q.i]; Q.sel = null; Q.comp = false; render() },
+  quizIr: ds => { const Q = R.quiz; if (!Q) return; Q.i = Math.max(0, Math.min(Q.lista.length, +ds.i)); Q.sel = null; Q.tentar = null; Q.comp = false; render(); scrollTo(0, 0) },
+  quizSair: () => { R.quiz = null; render(); scrollTo(0, 0) }
+});

@@ -15,7 +15,7 @@ const COLS = ['editais', 'materiais', 'planos', 'registros', 'semanais', 'devolu
 // o que o aluno pode gravar (o servidor confere a mesma lista)
 const COL_ALUNO = ['perfil', 'registros', 'semanais', 'duvidas', 'mudancas'];
 // partes do cadastro do aluno que ficam com ele (o resto é do mentor)
-const CAMPOS_PERFIL = ['nome', 'diag', 'guiaVisto'];
+const CAMPOS_PERFIL = ['nome', 'diag', 'guiaVisto', 'flash', 'resp'];
 const SEP = '\u0001';
 
 const Nuvem = {
@@ -90,7 +90,7 @@ const diagVazio = () => ({ status: 'pendente', concurso: '', cargo: '', situacao
 async function baixarDocs() {
   const todas = [];
   for (let de = 0; ; de += 1000) {
-    const { data, error } = await sb.from(TABELA).select('colecao,obj_id,so_mentor,aluno_id,dados').order('colecao').order('obj_id').order('so_mentor').range(de, de + 999);
+    const { data, error } = await sb.from(TABELA).select('colecao,obj_id,so_mentor,aluno_id,dados').not('obj_id', 'like', 'qz-%').order('colecao').order('obj_id').order('so_mentor').range(de, de + 999);
     if (error) throw error;
     todas.push(...data); if (data.length < 1000) break;
   }

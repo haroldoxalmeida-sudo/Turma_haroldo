@@ -103,6 +103,10 @@ function progressoTopicos(a, ateData) {
   const n = lista.length, c = k => lista.filter(k).length;
   return { e, lista, n, iniciados: c(x => x.iniciado), teoriaOk: c(x => x.teoria === 'concluida'), aguardaConf: c(x => x.teoria === 'aulasFeitas'), comQ: c(x => x.q.tot > 0), nunca: c(x => !x.iniciado), revisar: c(x => x.precisaRev), provisorio: lv ? !lv.conferido : !e.conteudo.conferido, lista_: lv };
 }
+// parte do edital já vista: aulas de teoria do plano concluídas por tópico (fração); confirmado pelo mentor conta 1
+const pctVistoN = pg => pg && pg.n ? (pg.lista.reduce((s, x) => s + (x.teoria === 'concluida' ? 1 : x.aulasPrev ? Math.min(1, x.aulasFeitas / x.aulasPrev) : 0), 0) / pg.n * 100) : 0;
+const pctVisto = pg => fmtPct(pctVistoN(pg));
+const fmtPct = v => (v > 0 && v < 10 ? Math.round(v * 10) / 10 : Math.round(v)).toString().replace('.', ',');
 const TEORIA_TXT = { nao: 'não iniciada', andamento: 'em andamento', aulasFeitas: 'aulas planejadas feitas · falta o mentor confirmar', concluida: 'concluída (confirmada pelo mentor)' };
 const teoriaTag = x => 'Teoria: ' + TEORIA_TXT[x.teoria] + (x.aulasPrev ? ` · ${x.aulasFeitas} de ${plural(x.aulasPrev, 'aula', 'aulas')}` : '');
 const coberturaTxt = p => p && p.n ? `${p.teoriaOk} de ${p.n} tópicos com teoria concluída: ${String(pct(p.teoriaOk, p.n)).replace('.', ',')}%` : 'Sem tópicos cadastrados';
