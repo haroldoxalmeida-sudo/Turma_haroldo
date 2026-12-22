@@ -36,8 +36,8 @@ function matLinha(id, podeAbrir = true) {
   if (!id) return '';
   const m = material(id);
   if (!m) return `<div class="mat"><span>Material ainda não disponibilizado</span></div>`;
-  const ok = m.url || m.arqId;
-  return `<div class="mat ${ok ? '' : 'off'}"><span>📄 ${esc(m.titulo)}</span>${ok && podeAbrir ? `<button type="button" class="btn sm navy" data-a="abrirMat" data-id="${m.id}">Abrir</button>` : `<em>Material ainda não disponibilizado</em>`}</div>`;
+  const ok = m.url || m.arqId || m.cards;
+  return `<div class="mat ${ok ? '' : 'off'}"><span>${m.cards ? '🃏' : '📄'} ${esc(m.titulo)}</span>${ok && podeAbrir ? `<button type="button" class="btn sm navy" data-a="abrirMat" data-id="${m.id}">${m.cards ? 'Revisar' : 'Abrir'}</button>${m.arqId && R.papel !== 'mentor' ? `<button type="button" class="btn sm alt" data-a="baixarMat" data-id="${m.id}" aria-label="Baixar">⬇</button>` : ''}` : `<em>Material ainda não disponibilizado</em>`}</div>`;
 }
 
 // ---------- janela
@@ -76,11 +76,12 @@ const INSTR_PADRAO = {
   diagnostico: 'Resolva sem consulta. Em cada questão, anote se sabia, ficou em dúvida ou chutou.',
   simulado: 'Resolva sem consulta, de uma vez, como se fosse a prova.',
   correcao: 'Corrija o simulado e anote o motivo de cada erro.',
+  flashcards: 'Revise os cartões: tente lembrar a resposta antes de virar e marque se acertou ou errou. Os que você errar voltam amanhã.',
   acompanhamento: 'Preencha o formulário semanal na aba Mentor.',
   pausa: 'Levante, beba água e fique longe do celular.',
   margem: 'Tempo de folga para imprevistos. Se não precisar, encerre o dia mais cedo.'
 };
-const ICONE = { teoria: '📖', questoes: '✍️', revisao: '🔁', diagnostico: '🎯', simulado: '📝', correcao: '✔️', acompanhamento: '💬', pausa: '☕', margem: '⏳' };
+const ICONE = { flashcards: '🃏', teoria: '📖', questoes: '✍️', revisao: '🔁', diagnostico: '🎯', simulado: '📝', correcao: '✔️', acompanhamento: '💬', pausa: '☕', margem: '⏳' };
 const blocosDia = di => di.tarefas.filter(t => t.estado === 'ativa');
 const blocoFeito = t => SEM_REGISTRO.includes(t.tipo) ? !!(DB.vistos && DB.vistos[t.id]) : !!regDaTarefa(t.id);
 const passoAtual = di => { const bl = blocosDia(di), i = bl.findIndex(t => !blocoFeito(t)); return i < 0 ? bl.length : i };
@@ -112,7 +113,7 @@ function telaEstudo(a) {
     <button type="button" class="btn full big" data-a="estVisto" data-t="${t.id}">${i + 1 < bl.length ? 'Próximo passo ›' : 'Terminar o dia ›'}</button></div>${nav}`;
   return `${topo2}<div class="card passo"><div class="tags" style="margin:0"><span class="tp tp-${t.tipo}">${TIPOS[t.tipo]}</span>${t.prio === 'alta' ? tag('prioridade alta', 'bad') : ''}${r ? stReg(r.status) : ''}</div>
     <h2>${ICONE[t.tipo] || ''} ${esc(t.disc)} · ${t.min} min</h2>${t.assunto ? `<div class="wt">${esc(t.assunto)}</div>` : ''}${tp ? `<div class="small">📋 Edital: ${esc(nomeTop(tp))}</div>` : ''}
-    <div class="etapa"><b>1</b><div><div class="et">Abra o material</div>${t.matId ? matLinha(t.matId) : '<div class="small">Este passo não tem material indicado. Use o seu material ou pergunte ao mentor.</div>'}</div></div>
+    <div class="etapa"><b>1</b><div><div class="et">${t.tipo === 'flashcards' ? 'Abra os cartões' : 'Abra o material'}</div>${t.tipo === 'flashcards' && t.matId && material(t.matId) && material(t.matId).cards ? `<div class="mat"><span>🃏 ${esc(material(t.matId).titulo)}</span>${btn('Revisar agora', 'flashIni', { aula: (material(t.matId).aula || {}).id || '', modo: 'hoje' }, 'sm navy')}</div>` : t.matId ? matLinha(t.matId) : '<div class="small">Este passo não tem material indicado. Use o seu material ou pergunte ao mentor.</div>'}</div></div>
     <div class="etapa"><b>2</b><div><div class="et">O que fazer</div><div class="wd">${esc(t.instr || INSTR_PADRAO[t.tipo] || '')}${t.qtdQ && !String(t.instr || '').includes(String(t.qtdQ)) ? ` <b>${t.qtdQ} questões.</b>` : ''}</div></div></div>
     <div class="etapa"><b>3</b><div><div class="et">Estude (${t.min} min)</div>${crono}</div></div>
     <div class="etapa"><b>4</b><div><div class="et">Ao terminar, registre</div><div class="small">Quanto tempo estudou${COM_QUESTOES.includes(t.tipo) ? ' e quantas questões acertou, errou ou deixou em branco' : ''}. Leva um minuto.</div></div></div>
@@ -131,16 +132,17 @@ function guiaHtml(primeira) {
 }
 
 // ---------- ALUNO
-const ABAS_AL = [['hoje', '🏠', 'Hoje'], ['semana', '📅', 'Semana'], ['edital', '📋', 'Edital'], ['mentor', '💬', 'Mentor'], ['mais', '👤', 'Mais']];
+const ABAS_AL = [['hoje', '🏠', 'Hoje'], ['semana', '📅', 'Semana'], ['aulas', '📚', 'Aulas'], ['edital', '📋', 'Edital'], ['mentor', '💬', 'Mentor'], ['mais', '👤', 'Mais']];
 function renderAluno() {
   const a = aluno(R.alunoId); if (!a) { R.papel = null; return render() }
   const e = edital(a), p = planoVigente(a.id);
   const conc = ((e && e.concurso) || a.diag.concurso || 'Concurso a definir').replace(/\s*\(.*$/, '');
   const ctx = `<div class="ctx">${esc(conc)} · cargo ${esc((e && e.cargoAluno) || (a.diag.cargo && !/defini/i.test(a.diag.cargo) ? a.diag.cargo : '') || 'a definir')}${p ? ` · semana ${p.semana}` : ''}</div>`;
-  topo('Olá, ' + a.nome, { hoje: R.estudo ? 'Estudando agora' : 'Seu dia de estudos', semana: 'Seu plano da semana', edital: 'Seu edital', mentor: 'Fale com o mentor', mais: 'Sua conta' }[R.aba], '', ctx);
+  topo('Olá, ' + a.nome, { hoje: R.estudo ? 'Estudando agora' : 'Seu dia de estudos', semana: 'Seu plano da semana', aulas: R.flash ? 'Revisão com flashcards' : 'Suas aulas', edital: 'Seu edital', mentor: 'Fale com o mentor', mais: 'Sua conta' }[R.aba], '', ctx);
   $('nav').classList.remove('hidden');
+  $('nav').style.gridTemplateColumns = `repeat(${ABAS_AL.length},1fr)`;
   $('nav').innerHTML = ABAS_AL.map(([k, i, l]) => `<button type="button" class="navb ${R.aba === k ? 'on' : ''}" data-a="aba" data-k="${k}"><span>${i}</span>${l}</button>`).join('');
-  $('conteudo').innerHTML = faixaPrevia(a) + (R.aba === 'hoje' && R.estudo ? telaEstudo(a) : TA[R.aba](a));
+  $('conteudo').innerHTML = faixaPrevia(a) + (R.flash ? telaFlash(a) : R.aba === 'hoje' && R.estudo ? telaEstudo(a) : TA[R.aba](a));
 }
 
 function proximaTarefa(p) {
@@ -171,6 +173,7 @@ const TA = {
     const hojeDia = proximoDia(p), nHoje = hojeDia ? nDia(p.pub.dias, hojeDia) : 0;
     return `${hojeDia ? cartaoDia(a, p, hojeDia) : `<div class="alerta ok">Você fez todos os dias da semana ${p.semana}. Agora preencha o formulário semanal na aba Mentor.</div>`}
       <div class="row" style="margin:-2px 0 6px">${lnk('❓ Como estudar aqui', 'guia')}${lnk('📅 Ver a semana inteira', 'aba', { k: 'semana' })}</div>
+      ${cartaoRevisao(a, true)}${cartaoEdital(a)}
       ${pendAluno(a)}
       <div class="sec">Sua semana ${p.semana}</div>
       <div class="stats s4">${stat(`${conc}/${ts.length}`, 'tarefas concluídas')}${stat(minH(real), 'de ' + minH(prev) + ' previstos')}${stat(q.tot ? q.tot : '—', q.tot ? 'questões' : 'sem questões')}${stat(dv && dv.status === 'enviada' ? 'Recebida' : 'Aguardando', 'devolutiva')}</div>
@@ -281,13 +284,13 @@ function editalHtml(a, mentor) {
       ${e.retificacoes.length ? kv('Retificações', e.retificacoes.map(r => `<div style="margin-bottom:4px">${esc(r.desc)}${r.arq ? ' ' + btn('Abrir', 'abrirArq', { id: r.arq.id, n: r.arq.nome }, 'sm alt') : ''}</div>`).join('')) : ''}
       ${kv('Versão', 'versão ' + e.versao)}
     </table>
-    <div class="small" style="margin-top:6px">A barra mede quanto da lista já foi estudada (teoria confirmada pelo mentor), não aprendizagem nem chance de aprovação. “Revisar” aparece quando houve chute, menos de 60% de acertos com 5 ou mais questões, ou dúvida aberta.</div>
+    <div class="small" style="margin-top:6px">A porcentagem soma as aulas de teoria do plano que você já concluiu em cada tópico (um tópico com 3 aulas e 1 feita conta 1/3); um tópico confirmado pelo mentor conta inteiro. Mede quanto da lista já foi estudada, não aprendizagem nem chance de aprovação. “Revisar” aparece quando houve chute, menos de 60% de acertos com 5 ou mais questões, ou dúvida aberta.</div>
     ${mentor ? `<div class="row">${btn(e.arq ? 'Substituir PDF' : 'Anexar PDF do edital', 'anexarEdital', {}, 'sm')}${btn('Editar dados', 'editalForm', {}, 'sm alt')}${btn('Incluir retificação', 'retificacao', {}, 'sm alt')}</div>
       ${e.historico.length ? `<details style="margin-top:8px"><summary class="small">Histórico do edital</summary>${e.historico.map(h => `<div class="small" style="margin-top:6px">${fmtDH(h.em)} · ${esc(h.txt)}</div>`).join('')}</details>` : ''}` : '<div class="small" style="margin-top:6px">Se saiu edital novo ou retificação, mande o link em “Fale com o mentor”.</div>'}
   </details>`;
   return `${mentor && !e.conteudo.conferido ? `<div class="alerta">Lista de tópicos ainda não conferida: o aluno vê como provisória.<div class="row">${btn('Conferir a lista', 'topicos', {}, 'sm')}${e.arq ? '' : btn('Anexar PDF', 'anexarEdital', {}, 'sm alt')}</div></div>` : ''}
-    <div class="card"><div class="wt" style="font-size:15px">${pg.teoriaOk} de ${pg.n} tópicos estudados</div>${barra(pg.teoriaOk, pg.n, 'green')}
-      <div class="small" style="margin-top:6px">${pg.comQ} com questões${pg.revisar ? ` · <b class="txt-bad">${pg.revisar} para revisar</b>` : ''}${e.conteudo.conferido ? '' : ' · lista provisória'}</div>
+    <div class="card"><div class="wt" style="font-size:15px">Você já viu ${pctVisto(pg)}% do edital</div>${barra(pctVistoN(pg), 100, 'green')}
+      <div class="small" style="margin-top:6px">${pg.teoriaOk} de ${pg.n} tópicos confirmados pelo mentor · ${pg.comQ} com questões${pg.revisar ? ` · <b class="txt-bad">${pg.revisar} para revisar</b>` : ''}${e.conteudo.conferido ? '' : ' · lista provisória'}</div>
       <div class="small tpleg">✓ teoria concluída · ◐ em andamento · ○ não iniciada</div></div>
     ${discs.map(dc => { const it = pg.lista.filter(x => x.t.disc === dc), ok = it.filter(x => x.teoria === 'concluida').length, rv = it.filter(x => x.precisaRev).length; const k = 'disc' + dc; return `<details class="card dt" data-k="${esc(k)}" ${R.abertos[k] ? 'open' : ''}><summary><span>${esc(dc)}</span><span class="small">${ok}/${it.length}${rv ? ` · <b class="txt-bad">${rv} revisar</b>` : ''}</span></summary><div class="tplist">${lista(it)}</div></details>` }).join('')}
     ${sobre}

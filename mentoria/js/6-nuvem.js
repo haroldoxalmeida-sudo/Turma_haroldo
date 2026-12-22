@@ -15,7 +15,7 @@ const COLS = ['editais', 'materiais', 'planos', 'registros', 'semanais', 'devolu
 // o que o aluno pode gravar (o servidor confere a mesma lista)
 const COL_ALUNO = ['perfil', 'registros', 'semanais', 'duvidas', 'mudancas'];
 // partes do cadastro do aluno que ficam com ele (o resto é do mentor)
-const CAMPOS_PERFIL = ['nome', 'diag', 'guiaVisto'];
+const CAMPOS_PERFIL = ['nome', 'diag', 'guiaVisto', 'flash'];
 const SEP = '\u0001';
 
 const Nuvem = {

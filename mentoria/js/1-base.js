@@ -30,7 +30,7 @@ function toast(t, erro) { if (typeof PREVIA !== 'undefined' && PREVIA && !/^Visu
 // ---------- catálogos
 const TIPOS = {
   teoria: 'Teoria', questoes: 'Questões', revisao: 'Revisão', diagnostico: 'Diagnóstico', simulado: 'Simulado',
-  correcao: 'Correção', acompanhamento: 'Acompanhamento semanal', pausa: 'Pausa', margem: 'Margem para imprevistos'
+  correcao: 'Correção', flashcards: 'Flashcards (revisão)', acompanhamento: 'Acompanhamento semanal', pausa: 'Pausa', margem: 'Margem para imprevistos'
 };
 const SEM_REGISTRO = ['pausa', 'margem'];                         // não recebem registro de estudo
 const COM_QUESTOES = ['questoes', 'diagnostico', 'simulado', 'correcao', 'revisao'];
