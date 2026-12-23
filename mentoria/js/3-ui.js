@@ -139,8 +139,8 @@ function renderAluno() {
   const e = edital(a), p = planoVigente(a.id);
   const conc = ((e && e.concurso) || a.diag.concurso || 'Concurso a definir').replace(/\s*\(.*$/, '');
   const ctx = `<div class="ctx">${esc(conc)} · cargo ${esc((e && e.cargoAluno) || (a.diag.cargo && !/defini/i.test(a.diag.cargo) ? a.diag.cargo : '') || 'a definir')}${p ? ` · semana ${p.semana}` : ''}</div>`;
-  topo('Olá, ' + a.nome, { hoje: R.estudo ? (R.quiz ? 'Questões da tarefa' : 'Estudando agora') : 'Seu dia de estudos', semana: 'Seu plano da semana', aulas: R.quiz ? 'Questões comentadas' : R.flash ? 'Revisão com flashcards' : 'Suas aulas', edital: 'Seu edital', mentor: 'Fale com o mentor', mais: 'Sua conta', extras: 'Questões extras', evolucao: 'Sua evolução' }[R.aba], '', ctx);
-  document.body.classList.toggle('home', (R.aba === 'hoje' || R.aba === 'evolucao') && !R.estudo && !R.quiz && !R.flash && !!p);
+  topo('Olá, ' + a.nome, { hoje: R.estudo ? (R.quiz ? 'Questões da tarefa' : 'Estudando agora') : 'Seu dia de estudos', semana: 'Seu plano da semana', aulas: R.quiz ? 'Questões comentadas' : R.flash ? 'Revisão com flashcards' : 'Suas aulas', edital: 'Seu edital', mentor: 'Fale com o mentor', mais: 'Sua conta', extras: 'Questões extras', evolucao: 'Sua evolução', erros: 'Caderno de erros' }[R.aba], '', ctx);
+  document.body.classList.toggle('home', (R.aba === 'hoje' || R.aba === 'evolucao' || R.aba === 'erros') && !R.estudo && !R.quiz && !R.flash && !!p);
   $('nav').classList.remove('hidden');
   $('nav').style.gridTemplateColumns = `repeat(${ABAS_AL.length},1fr)`;
   $('nav').innerHTML = ABAS_AL.map(([k, i, l]) => `<button type="button" class="navb ${R.aba === k ? 'on' : ''}" data-a="aba" data-k="${k}"><span>${i}</span>${l}</button>`).join('');
@@ -271,7 +271,8 @@ function editalHtml(a, mentor) {
   const discs = [...new Set(pg.lista.map(x => x.t.disc))];
   // marcação discreta de andamento em cada tópico
   const ic = x => x.teoria === 'concluida' ? '<b class="tpi ok" title="Teoria concluída">✓</b>' : x.teoria === 'nao' ? '<b class="tpi" title="Teoria não iniciada">○</b>' : '<b class="tpi and" title="Teoria em andamento">◐</b>';
-  const marca = x => `${x.q.tot ? `<span class="tpq">${x.q.tot} q · ${pctTxt(x.q.ac, x.q.tot)}</span>` : ''}${x.precisaRev ? '<span class="tpr" title="Precisa de revisão">revisar</span>' : ''}${x.duv.length ? `<span class="tpq" title="Dúvidas">💬${x.duv.length}</span>` : ''}`;
+  const dm = (typeof dominioPorTopico === 'function' && dominioPorTopico(a)) || {};
+  const marca = x => `${chipDom(dm[x.t.id])}${x.q.tot ? `<span class="tpq">${x.q.tot} q · ${pctTxt(x.q.ac, x.q.tot)}</span>` : ''}${x.precisaRev ? '<span class="tpr" title="Precisa de revisão">revisar</span>' : ''}${x.duv.length ? `<span class="tpq" title="Dúvidas">💬${x.duv.length}</span>` : ''}`;
   const conf = x => mentor ? `<div>${lnk(x.t.teoriaConfirmada ? 'desfazer confirmação' : x.teoria === 'aulasFeitas' ? '✓ confirmar teoria' : 'confirmar teoria', 'confTeoria', { id: x.t.id })}</div>` : '';
   const linha = (x, txt, sub) => `<div class="tpl${sub ? ' sub' : ''}">${ic(x)}<div class="grow"><div>${esc(txt)}</div>${conf(x)}</div><div class="tpm">${marca(x)}</div></div>`;
   const lista = it => { let ult = null; return it.map(x => { let h = ''; if (x.t.sub) { if (x.t.top !== ult) h = `<div class="tpg">${esc(x.t.top)}</div>`; ult = x.t.top; return h + linha(x, x.t.sub, true) } ult = null; return linha(x, x.t.top, false) }).join('') };

@@ -20,18 +20,32 @@ const Quiz = {
     if (!main) throw new Error('As questões desta aula ainda não foram enviadas.');
     const d = { ...main.dados, imagens: { ...(main.dados.imagens || {}) } };
     for (const r of data) if (r.obj_id.startsWith(QZ_PREFIXO + aulaId + '-i') && r.dados && r.dados.nome) d.imagens[r.dados.nome] = r.dados.url;
+    // questões extras: uma linha por lote (qz-<aula>-xN), com numeração própria a partir de 1001
+    d.questoes = [...d.questoes]; d.textos = { ...(d.textos || {}) };
+    for (const r of data.filter(r => r.obj_id.startsWith(QZ_PREFIXO + aulaId + '-x')).sort((x, y) => x.obj_id.localeCompare(y.obj_id))) {
+      const tem = new Set(d.questoes.map(q => q.numero));
+      (r.dados.questoes || []).forEach(q => { if (!tem.has(q.numero)) d.questoes.push({ ...q, extra: true }) });
+      Object.assign(d.textos, r.dados.textos || {}); Object.assign(d.imagens, r.dados.imagens || {});
+    }
     Quiz.cache.set(k, d); return d;
   },
   async put(aulaId, dados) {
     if (PREVIA) throw new Error('Modo visualização: nada é enviado.');
     const base = QZ_PREFIXO + aulaId, imgs = Object.entries(dados.imagens || {});
     const linha = (obj_id, d) => ({ colecao: 'materiais', obj_id, so_mentor: false, aluno_id: null, dados: d });
-    await Quiz.del(aulaId);
+    await sb.from(TABELA).delete().eq('colecao', 'materiais').eq('so_mentor', false).or(`obj_id.eq.${base},obj_id.like.${base}-i*`);   // as extras (-x) ficam
     const rows = [linha(base, { ...dados, imagens: {} }), ...imgs.map(([nome, url], i) => linha(base + '-i' + (i + 1), { nome, url }))];
     for (const r of rows) {
       const { error } = await sb.from(TABELA).upsert([r], { onConflict: 'colecao,obj_id,so_mentor', returning: 'minimal' });
       if (error) throw new Error('Não foi possível gravar as questões: ' + error.message);
     }
+  },
+  async putExtras(aulaId, lote, dados) {
+    if (PREVIA) throw new Error('Modo visualização: nada é enviado.');
+    const r = { colecao: 'materiais', obj_id: QZ_PREFIXO + aulaId + '-x' + lote, so_mentor: false, aluno_id: null, dados };
+    if (JSON.stringify(dados).length > 900000) throw new Error('Este lote passou de 900 KB: divida em dois lotes.');
+    const { error } = await sb.from(TABELA).upsert([r], { onConflict: 'colecao,obj_id,so_mentor', returning: 'minimal' });
+    if (error) throw new Error('Não foi possível gravar as questões extras: ' + error.message);
   },
   async del(aulaId) { if (!PREVIA) await sb.from(TABELA).delete().eq('colecao', 'materiais').eq('so_mentor', false).like('obj_id', QZ_PREFIXO + aulaId + '%') }
 };
@@ -72,7 +86,7 @@ function lerQuestoes(txt) {
     if (LETRAS.indexOf(gab) < 0 || LETRAS.indexOf(gab) >= alts.length) throw new Error(`Questão ${numero}: gabarito “${gab}” inválido.`);
     if (!String(q.comentario_breve || '').trim()) throw new Error(`Questão ${numero}: falta o comentário breve.`);
     return {
-      numero, assunto: String(q.assunto || ''), origem: String(q.origem || ''), real: !!q.real, enunciado: en, alternativas: alts, gabarito: gab,
+      numero, modulo: String(q.modulo || ''), topicos: Array.isArray(q.topicos) ? q.topicos.map(String) : [], assunto: String(q.assunto || ''), origem: String(q.origem || ''), real: !!q.real, enunciado: en, alternativas: alts, gabarito: gab,
       breve: String(q.comentario_breve), rever: String(q.rever || ''), completo: q.comentario_completo_html ? limparHtml(String(q.comentario_completo_html)) : '',
       texto: q.texto_apoio == null || q.texto_apoio === 'None' ? null : String(q.texto_apoio), imagem: q.imagem ? String(q.imagem) : null
     };
@@ -125,17 +139,17 @@ async function iniciarQuiz(a, aulaId, modo = 'todas', nums = null) {
   render(); scrollTo(0, 0);
 }
 function telaQuiz(a) {
-  const Q = R.quiz, d = Q.d, rs = respDe(a, Q.aula), porN = new Map(d.questoes.map(q => [q.numero, q]));
+  const Q = R.quiz, d = Q.d, rs = Q.mista ? {} : respDe(a, Q.aula), porN = new Map(d.questoes.map(q => [q.numero, q]));
   const feitas = Q.lista.filter(n => rs[n]).length;
   const chips = Q.lista.map((n, k) => { const r = Q.refazer ? Q.sessao[n] : rs[n]; return `<button type="button" class="qchip ${r ? (r.ok ? 'ok' : 'x') : ''} ${k === Q.i ? 'on' : ''}" data-a="quizIr" data-i="${k}">${Q.nums ? k + 1 : n}</button>` }).join('');
-  const topo2 = `<div class="row" style="margin:0 0 8px;justify-content:space-between">${lnk('‹ Sair das questões', 'quizSair')}<span class="small">${esc(Q.titulo)}</span></div>
+  const topo2 = `<div class="row" style="margin:0 0 8px;justify-content:space-between">${lnk('‹ Sair das questões', 'quizSair')}<span class="small">${esc(Q.titulo)}</span></div>${Q.mista ? `<div class="small qmx">${esc(Q.mista)}</div>` : ''}
     <div class="qchips">${chips}</div>`;
   if (Q.i >= Q.lista.length) {
     const base = Q.refazer ? Q.sessao : rs, vals = Q.lista.map(n => base[n]).filter(Boolean), ok = vals.filter(x => x.ok).length, err = Q.lista.filter(n => rs[n] && !rs[n].ok).length;
-    return `${topo2}<div class="card fim"><div style="font-size:42px">✍️</div><h3>${Q.refazer ? 'Refação concluída!' : 'Questões concluídas!'}</h3>
+    return `${topo2}<div class="card fim"><div style="font-size:42px">✍️</div><h3>${Q.sim ? 'Simulado concluído!' : Q.mista ? 'Revisão concluída!' : Q.refazer ? 'Refação concluída!' : 'Questões concluídas!'}</h3>
       <div class="wd">Você acertou <b>${ok}</b> de <b>${vals.length}</b>${vals.length < Q.lista.length ? ` (faltam ${Q.lista.length - vals.length} sem resposta)` : ''}.</div>
       ${err ? `<div class="small" style="margin-top:8px">Refazer as que errou ajuda a fixar o que ainda não entrou.</div>` : ''}
-      <div class="row" style="justify-content:center">${btn('Voltar', 'quizSair', {}, 'navy')}${err ? btn(`Refazer as ${err} que errei`, 'quizIni', { aula: Q.aula, modo: 'erradas', ...(Q.nums ? { nums: Q.nums.join(',') } : {}) }, 'alt') : ''}</div></div>`;
+      <div class="row" style="justify-content:center">${btn('Voltar', 'quizSair', {}, 'navy')}${Q.depois === 'flash' ? btn('🃏 Agora os flashcards', 'flashIni', { modo: 'hoje' }) : ''}${vals.some(x => !x.ok) ? btn('📕 Ver meus erros', 'aba', { k: 'erros' }, 'alt') : ''}${err && !Q.mista ? btn(`Refazer as ${err} que errei`, 'quizIni', { aula: Q.aula, modo: 'erradas', ...(Q.nums ? { nums: Q.nums.join(',') } : {}) }, 'alt') : ''}</div></div>`;
   }
   const num = Q.lista[Q.i], q = porN.get(num), r = Q.refazer ? Q.sessao[num] : rs[num];
   const resp = r && Q.tentar !== num ? r : null;       // já respondida (e o aluno não pediu para tentar de novo)
@@ -148,6 +162,7 @@ function telaQuiz(a) {
     return `<button type="button" class="qalt ${cls}" data-a="quizSel" data-l="${L}" ${mostrou ? 'disabled' : ''}><i>${L}</i><span>${inl(t)}</span></button>`;
   }).join('');
   const depois = mostrou ? `<div class="qres ${resp.ok ? 'ok' : 'x'}"><b>${resp.ok ? '✓ Você acertou!' : `✗ Você marcou ${resp.r}. A resposta é ${q.gabarito}.`}</b></div>
+      ${!resp.ok ? motivoHtml(a, Q, q, num) : ''}
       <div class="qbrv"><div class="qgab cima"><i>${q.gabarito}</i>Gabarito${q.rever ? `<span>Rever: ${esc(q.rever)}</span>` : ''}</div><div class="qbrv-t">⚡ RESPOSTA RÁPIDA</div><div>${inl(q.breve)}</div></div>
       ${q.completo ? (Q.comp ? `<div class="qcomp"><div class="hccom">${q.completo}</div></div>` : `<button type="button" class="qduv" data-a="quizComp"><span>💡</span><div><b>Ainda ficou com dúvida?</b>Veja o comentário completo: o assunto explicado e cada alternativa.</div></button>`) : ''}
       <div class="row qnav">${Q.i > 0 ? btn('‹ Anterior', 'quizIr', { i: Q.i - 1 }, 'alt') : '<span></span>'}${!Q.refazer && !resp.ok ? btn('Tentar de novo', 'quizDeNovo', {}, 'alt sm') : ''}${btn(Q.i + 1 < Q.lista.length ? 'Próxima ›' : 'Ver resultado', 'quizIr', { i: Q.i + 1 }, 'navy')}</div>`
@@ -155,7 +170,7 @@ function telaQuiz(a) {
       <div class="small" style="text-align:center;margin-top:8px">${marcada ? 'Confira e toque em Responder.' : 'Escolha uma alternativa.'}</div>
       <div class="row qnav">${Q.i > 0 ? btn('‹ Anterior', 'quizIr', { i: Q.i - 1 }, 'alt sm') : '<span></span>'}${btn('Pular ›', 'quizIr', { i: Q.i + 1 }, 'alt sm')}</div>`;
   return `${topo2}${barra(feitas, Q.lista.length, 'gold')}<div class="small" style="margin:4px 2px 10px">${feitas} de ${plural(Q.lista.length, 'questão respondida', 'questões respondidas')}</div>
-    ${textoHtml}<div class="card qcard"><div class="qtags"><span class="qn">Questão ${Q.nums ? Q.i + 1 : num}</span>${Q.nums ? `<span>nº ${num} da aula</span>` : ''}<span>${q.real ? esc(q.origem) : 'Inédita'}</span>${q.assunto ? `<span>${esc(q.assunto)}</span>` : ''}</div>
+    ${textoHtml}<div class="card qcard"><div class="qtags"><span class="qn">Questão ${Q.nums ? Q.i + 1 : num}</span>${num >= 1000 ? '<span>extra</span>' : Q.nums ? `<span>nº ${num} da aula</span>` : ''}<span>${q.real ? esc(q.origem) : 'Inédita'}</span>${q.assunto && !Q.mista ? `<span>${esc(q.assunto)}</span>` : ''}</div>
     <div class="qen">${enun}</div><div class="qalts">${alts}</div></div>${depois}`;
 }
 
@@ -181,13 +196,59 @@ Object.assign(A, {
   quizResp: () => {
     const Q = R.quiz, a = aluno(R.alunoId); if (!Q || !a || !Q.sel) return;
     const num = Q.lista[Q.i], q = Q.d.questoes.find(x => x.numero === num), ok = Q.sel === q.gabarito;
-    const rr = a.resp = a.resp || {}, mapa = rr[Q.aula] = rr[Q.aula] || {}, ant = mapa[num] ? { ...mapa[num] } : null;
-    mapa[num] = { r: Q.sel, ok, n: (ant ? ant.n : 0) + 1, em: agora() };
-    if (!salvar()) { if (ant) mapa[num] = ant; else delete mapa[num]; return }
-    Q.sessao[num] = mapa[num]; Q.sel = null; Q.tentar = null; Q.comp = false; render();
+    const au = q._aula || Q.aula, nn = q._n || num;
+    const rr = a.resp = a.resp || {}, mapa = rr[au] = rr[au] || {}, ant = mapa[nn] ? { ...mapa[nn] } : null;
+    mapa[nn] = { r: Q.sel, ok, n: (ant ? ant.n : 0) + 1, em: agora(), ...(ok ? {} : { motivo: '' }), ...(ok && ant && !ant.ok ? { corrigida: agora(), motivoAnt: ant.motivo || '' } : {}) };
+    if (!salvar()) { if (ant) mapa[nn] = ant; else delete mapa[nn]; return }
+    Q.sessao[num] = mapa[nn]; Q.sel = null; Q.tentar = null; Q.comp = false; render();
   },
   quizComp: () => { if (R.quiz) { R.quiz.comp = true; render() } },
   quizDeNovo: () => { const Q = R.quiz; if (!Q) return; Q.tentar = Q.lista[Q.i]; Q.sel = null; Q.comp = false; render() },
   quizIr: ds => { const Q = R.quiz; if (!Q) return; Q.i = Math.max(0, Math.min(Q.lista.length, +ds.i)); Q.sel = null; Q.tentar = null; Q.comp = false; render(); scrollTo(0, 0) },
   quizSair: () => { R.quiz = null; render(); scrollTo(0, 0) }
+});
+
+// ---------- caderno de erros: o aluno diz por que errou
+const MOTIVOS = [['conteudo', '📚', 'Não sabia o conteúdo'], ['esqueci', '🧠', 'Sabia, mas esqueci'], ['confusao', '🔀', 'Confundi conceitos'], ['interpretacao', '🔎', 'Interpretei mal o enunciado'], ['atencao', '👀', 'Falta de atenção'], ['banca', '🎯', 'Caí na pegadinha da banca']];
+function motivoHtml(a, Q, q, num) {
+  const au = q._aula || Q.aula, nn = q._n || num, r = respDe(a, au)[nn] || {};
+  return `<div class="qmot"><b>Por que você errou?</b> <span class="small">Ajuda a revisar do jeito certo. Fica no seu caderno de erros.</span>
+    <div class="qmot-o">${MOTIVOS.map(([k, ic, t]) => `<button type="button" class="${r.motivo === k ? 'on' : ''}" data-a="quizMotivo" data-k="${k}">${ic} ${t}</button>`).join('')}</div></div>`;
+}
+// revisão misturada: questões de aulas já estudadas, sem dizer o assunto; prioriza as erradas e as feitas há mais tempo
+async function iniciarMista(a, { qtd = 12, nums = null, titulo = 'Revisão misturada', depois = '' } = {}) {
+  const aulas = nums ? aulasTodas().filter(au => nums[au.id]) : aulasDoAluno(a).filter(au => au.partes.questoes && au.partes.questoes.quiz && (PREVIA || progressoAula(a, au).feitas > 0));
+  if (!aulas.length) return toast('Estude a primeira teoria para liberar a revisão misturada.');
+  toast('Montando a sua revisão…');
+  const pool = [];
+  for (const au of aulas) {
+    let d; try { d = await Quiz.get(au.id, au.partes.questoes.quiz.versao) } catch (e) { return toast(e.message, true) }
+    const lib = modulosLiberados(a, au), rs = respDe(a, au.id);
+    d.questoes.filter(q => nums ? nums[au.id].includes(q.numero) : (!lib || !q.modulo || lib.has(String(q.modulo)))).forEach(q => {
+      const r = rs[q.numero], peso = nums ? (nums[au.id].indexOf(q.numero)) : r ? (r.ok ? 2 + (Date.now() - Date.parse(r.em)) / -864e8 : 0) : 1;
+      pool.push({ q, au, d, peso });
+    });
+  }
+  if (!pool.length) return toast('Ainda não há questões para revisar.');
+  const h = [...hoje()].reduce((s, c) => s * 31 + c.charCodeAt(0) >>> 0, 11);
+  pool.forEach((x, i) => x.r = ((h ^ (i * 2654435761)) >>> 0) % 1000 / 1000);
+  const sel = (nums ? pool.sort((x, y) => x.peso - y.peso) : pool.sort((x, y) => (x.peso + x.r * .9) - (y.peso + y.r * .9))).slice(0, qtd);
+  if (!nums) sel.sort((x, y) => x.r - y.r);   // embaralha: não dá para adivinhar o assunto pela ordem
+  const d = { questoes: [], textos: {}, imagens: {} };
+  sel.forEach(({ q, au, d: dd }, k) => {
+    const tx = q.texto ? au.id + ':' + q.texto : null;
+    if (tx && dd.textos[q.texto]) d.textos[tx] = dd.textos[q.texto];
+    if (q.imagem && dd.imagens[q.imagem]) d.imagens[au.id + ':' + q.imagem] = dd.imagens[q.imagem];
+    d.questoes.push({ ...q, numero: k + 1, _aula: au.id, _n: q.numero, texto: tx, imagem: q.imagem ? au.id + ':' + q.imagem : null });
+  });
+  R.quiz = { aula: '', titulo, d, lista: d.questoes.map(q => q.numero), nums: null, i: 0, modo: 'mista', sel: null, refazer: true, tentar: null, comp: false, sessao: {}, mista: nums ? 'Versão curta do dia: mantém a sua sequência, mas o dia continua aberto.' : 'Questões de assuntos que você já estudou, misturadas. O assunto só aparece no comentário.', depois };
+  render(); scrollTo(0, 0);
+}
+Object.assign(A, {
+  quizMotivo: ds => {
+    const Q = R.quiz, a = aluno(R.alunoId); if (!Q || !a) return;
+    const num = Q.lista[Q.i], q = Q.d.questoes.find(x => x.numero === num), au = q._aula || Q.aula, nn = q._n || num, r = respDe(a, au)[nn];
+    if (!r) return; const ant = r.motivo; r.motivo = ds.k; if (!salvar()) r.motivo = ant; render();
+  },
+  mista: () => { const a = aluno(R.alunoId); if (a) iniciarMista(a) },
 });

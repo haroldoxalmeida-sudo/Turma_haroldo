@@ -190,7 +190,7 @@ async function salvarAula(f, v) {
   };
   novos.forEach(([tipo, arq]) => { const m = parte(tipo, PARTES.find(x => x[0] === tipo)[2]); if (m.arqId) trocados.push(m.arqId); m.arqId = arq.id; m.arqNome = arq.nome; m.versao = hoje() });
   if (cards) { const m = parte('flashcards', 'Flashcards'); m.cards = cards; m.versao = hoje() }
-  if (quiz) { const m = parte('questoes', 'Questões comentadas'); m.quiz = { n: quiz.questoes.length, versao: agora(), textos: Object.keys(quiz.textos).length, imagens: Object.keys(quiz.imagens).length } }
+  if (quiz) { const m = parte('questoes', 'Questões comentadas'); m.quiz = { n: quiz.questoes.length, versao: agora(), textos: Object.keys(quiz.textos).length, imagens: Object.keys(quiz.imagens).length, extras: (m.quiz && m.quiz.extras) || [] } }
   antigos.forEach(m => { if (!novos.some(([t]) => t === m.tipo) && !(cards && m.tipo === 'flashcards') && !(quiz && m.tipo === 'questoes')) parte(m.tipo, PARTES.find(x => x[0] === m.tipo)[2]) });
   if (!DB.materiais.some(m => m.aula && m.aula.id === info.id)) { bt.disabled = false; bt.textContent = 'Salvar aula'; return erroForm(f, 'Envie pelo menos um arquivo.') }
   if (salvar()) { trocados.forEach(id => Arq.del(id)); fechar(); toast('Aula salva.'); render() }
@@ -202,7 +202,7 @@ function aulasMentorHtml() {
     ${aulas.length ? `<div class="sec">Aulas</div>${aulas.map(au => { const usos = DB.planos.flatMap(p => p.dias.flatMap(d => d.tarefas)).filter(t => Object.values(au.partes).some(m => m.id === t.matId)).length; return `<div class="card"><div class="small">${esc(au.disc)}${au.banca ? ' · ' + esc(au.banca) : ''}${au.concurso ? ' · ' + esc(au.concurso) : ''}</div><div class="wt">${esc(au.titulo)}</div>
       <div class="small" style="margin-top:4px">${PARTES.map(([t, ic, nome]) => au.partes[t] ? `${ic} ${nome}${t === 'flashcards' ? ` (${(au.partes[t].cards || []).length})` : (au.partes[t].arqId ? '' : ' (sem PDF)') + (au.partes[t].quiz ? ` (${au.partes[t].quiz.n} interativas)` : '')}` : '').filter(Boolean).join(' · ')}</div>
       <div class="small">${usos ? `Usada em ${plural(usos, 'tarefa', 'tarefas')}` : 'Ainda não usada em nenhuma tarefa: nenhum aluno vê'}</div>
-      <div class="row">${au.partes.flashcards ? btn('Ver cartões', 'verCartoes', { id: au.id }, 'sm navy') : ''}${btn('Editar', 'aulaForm', { id: au.id }, 'sm alt')}${btn('Excluir', 'aulaDel', { id: au.id }, 'sm alt')}</div></div>` }).join('')}` : ''}`;
+      <div class="row">${au.partes.flashcards ? btn('Ver cartões', 'verCartoes', { id: au.id }, 'sm navy') : ''}${au.partes.questoes && au.partes.questoes.quiz ? btn(`+ Questões extras${(au.partes.questoes.quiz.extras || []).length ? ' (' + au.partes.questoes.quiz.extras.length + ')' : ''}`, 'extrasForm', { id: au.id }, 'sm alt') : ''}${btn('Editar', 'aulaForm', { id: au.id }, 'sm alt')}${btn('Excluir', 'aulaDel', { id: au.id }, 'sm alt')}</div></div>` }).join('')}` : ''}`;
 }
 function verCartoes(id) {
   const au = aulasTodas().find(x => x.id === id), cs = (au && au.partes.flashcards && au.partes.flashcards.cards) || [];
