@@ -271,7 +271,8 @@ function editalHtml(a, mentor) {
   const discs = [...new Set(pg.lista.map(x => x.t.disc))];
   // marcação discreta de andamento em cada tópico
   const ic = x => x.teoria === 'concluida' ? '<b class="tpi ok" title="Teoria concluída">✓</b>' : x.teoria === 'nao' ? '<b class="tpi" title="Teoria não iniciada">○</b>' : '<b class="tpi and" title="Teoria em andamento">◐</b>';
-  const marca = x => `${x.q.tot ? `<span class="tpq">${x.q.tot} q · ${pctTxt(x.q.ac, x.q.tot)}</span>` : ''}${x.precisaRev ? '<span class="tpr" title="Precisa de revisão">revisar</span>' : ''}${x.duv.length ? `<span class="tpq" title="Dúvidas">💬${x.duv.length}</span>` : ''}`;
+  const dm = (typeof dominioPorTopico === 'function' && dominioPorTopico(a)) || {};
+  const marca = x => `${chipDom(dm[x.t.id])}${x.q.tot ? `<span class="tpq">${x.q.tot} q · ${pctTxt(x.q.ac, x.q.tot)}</span>` : ''}${x.precisaRev ? '<span class="tpr" title="Precisa de revisão">revisar</span>' : ''}${x.duv.length ? `<span class="tpq" title="Dúvidas">💬${x.duv.length}</span>` : ''}`;
   const conf = x => mentor ? `<div>${lnk(x.t.teoriaConfirmada ? 'desfazer confirmação' : x.teoria === 'aulasFeitas' ? '✓ confirmar teoria' : 'confirmar teoria', 'confTeoria', { id: x.t.id })}</div>` : '';
   const linha = (x, txt, sub) => `<div class="tpl${sub ? ' sub' : ''}">${ic(x)}<div class="grow"><div>${esc(txt)}</div>${conf(x)}</div><div class="tpm">${marca(x)}</div></div>`;
   const lista = it => { let ult = null; return it.map(x => { let h = ''; if (x.t.sub) { if (x.t.top !== ult) h = `<div class="tpg">${esc(x.t.top)}</div>`; ult = x.t.top; return h + linha(x, x.t.sub, true) } ult = null; return linha(x, x.t.top, false) }).join('') };

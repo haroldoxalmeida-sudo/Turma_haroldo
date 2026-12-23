@@ -146,7 +146,7 @@ function telaQuiz(a) {
     <div class="qchips">${chips}</div>`;
   if (Q.i >= Q.lista.length) {
     const base = Q.refazer ? Q.sessao : rs, vals = Q.lista.map(n => base[n]).filter(Boolean), ok = vals.filter(x => x.ok).length, err = Q.lista.filter(n => rs[n] && !rs[n].ok).length;
-    return `${topo2}<div class="card fim"><div style="font-size:42px">✍️</div><h3>${Q.mista ? 'Revisão concluída!' : Q.refazer ? 'Refação concluída!' : 'Questões concluídas!'}</h3>
+    return `${topo2}<div class="card fim"><div style="font-size:42px">✍️</div><h3>${Q.sim ? 'Simulado concluído!' : Q.mista ? 'Revisão concluída!' : Q.refazer ? 'Refação concluída!' : 'Questões concluídas!'}</h3>
       <div class="wd">Você acertou <b>${ok}</b> de <b>${vals.length}</b>${vals.length < Q.lista.length ? ` (faltam ${Q.lista.length - vals.length} sem resposta)` : ''}.</div>
       ${err ? `<div class="small" style="margin-top:8px">Refazer as que errou ajuda a fixar o que ainda não entrou.</div>` : ''}
       <div class="row" style="justify-content:center">${btn('Voltar', 'quizSair', {}, 'navy')}${Q.depois === 'flash' ? btn('🃏 Agora os flashcards', 'flashIni', { modo: 'hoje' }) : ''}${vals.some(x => !x.ok) ? btn('📕 Ver meus erros', 'aba', { k: 'erros' }, 'alt') : ''}${err && !Q.mista ? btn(`Refazer as ${err} que errei`, 'quizIni', { aula: Q.aula, modo: 'erradas', ...(Q.nums ? { nums: Q.nums.join(',') } : {}) }, 'alt') : ''}</div></div>`;
