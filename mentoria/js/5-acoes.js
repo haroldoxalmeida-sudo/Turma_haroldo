@@ -17,14 +17,15 @@ async function pdfjs() {
   window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
   return window.pdfjsLib;
 }
-async function verPdf(id, nome) {
-  sheet(`<h2>${esc(nome || 'PDF')}</h2><div class="small" id="pdfSt">Abrindo o arquivo…</div><div id="pdfPg"></div>`);
+async function verPdf(id, nome, de, ate) {
+  sheet(`<h2>${esc(nome || 'PDF')}</h2>${de ? `<div class="alerta info" style="margin:6px 0">📖 Parte de hoje: <b>páginas ${de} a ${ate}</b>. ${lnk('Ver a aula inteira', 'lerPag', { id, n: nome })}</div>` : ''}<div class="small" id="pdfSt">Abrindo o arquivo…</div><div id="pdfPg"></div>`);
   try {
     const blob = await Arq.get(id);
     const lib = await pdfjs(), doc = await lib.getDocument({ data: await blob.arrayBuffer() }).promise, box = $('pdfPg'); if (!box) return;
-    $('pdfSt').textContent = plural(doc.numPages, 'página', 'páginas');
+    const i0 = Math.max(1, +de || 1), i1 = Math.min(doc.numPages, +ate || doc.numPages);
+    $('pdfSt').textContent = de ? `Mostrando ${i1 - i0 + 1} de ${doc.numPages} páginas` : plural(doc.numPages, 'página', 'páginas');
     const w = Math.min(box.clientWidth || 600, 900);
-    for (let i = 1; i <= doc.numPages && $('pdfPg'); i++) { const pg = await doc.getPage(i), v = pg.getViewport({ scale: 1 }), vp = pg.getViewport({ scale: w / v.width * 1.5 }), c = document.createElement('canvas'); c.width = vp.width; c.height = vp.height; c.style.width = '100%'; c.style.border = '1px solid #ddd'; c.style.marginTop = '8px'; box.appendChild(c); await pg.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise }
+    for (let i = i0; i <= i1 && $('pdfPg'); i++) { const pg = await doc.getPage(i), v = pg.getViewport({ scale: 1 }), vp = pg.getViewport({ scale: w / v.width * 1.5 }), c = document.createElement('canvas'); c.width = vp.width; c.height = vp.height; c.style.width = '100%'; c.style.border = '1px solid #ddd'; c.style.marginTop = '8px'; box.appendChild(c); await pg.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise }
   } catch (e) { const s = $('pdfSt'); if (s) { s.className = 'alerta erro'; s.textContent = e.message || 'Não foi possível abrir o PDF.' } }
 }
 async function extrairTexto(id) {
@@ -467,6 +468,8 @@ const A = {
   fecharEditor: () => { R.planoEd = null; render() },
   abrirMat: ds => { const m = material(ds.id); if (m && m.cards) { if (R.papel === 'mentor') return verCartoes(m.aula.id); fechar(); R.aba = 'aulas'; R.estudo = null; return iniciarFlash(aluno(R.alunoId), { aula: m.aula.id }) } if (!m || (!m.url && !m.arqId)) return sheet('<h2>Material</h2><div class="alerta">Material ainda não disponibilizado.</div>'); if (m.arqId) return verPdf(m.arqId, m.titulo); sheet(`<h2>${esc(m.titulo)}</h2><div class="small">${esc(m.disc)} · ${TIPOS_MAT[m.tipo] || ''}${m.versao ? ' · versão ' + esc(m.versao) : ''}</div><div class="wd" style="margin-top:8px">Endereço cadastrado:<br><code>${esc(m.url)}</code></div><div class="row"><a class="btn" href="${esc(m.url)}" target="_blank" rel="noopener">Abrir o endereço</a></div><div class="small">Abre fora desta página.</div>`) },
   abrirArq: ds => verPdf(ds.id, ds.n),
+  lerPag: ds => verPdf(ds.id, ds.n, ds.de ? +ds.de : 0, ds.ate ? +ds.ate : 0),
+  estudarEm: ds => { R.estudo = { p: ds.p, d: ds.d, i: +ds.i || 0 }; render(); scrollTo(0, 0) },
   apagarReg: async ds => { if (!(await confirmar('Apagar este registro? Os números saem dos relatórios e indicadores.', 'Apagar'))) return; const i = DB.registros.findIndex(r => r.id === ds.id), r = DB.registros[i]; DB.registros.splice(i, 1); if (!gravar('Registro apagado.')) DB.registros.splice(i, 0, r) },
   statusDuv: ds => { const d = DB.duvidas.find(x => x.id === ds.id), ant = d.status; d.status = ds.s; if (salvar()) { toast(ds.s === 'resolvida' ? 'Dúvida marcada como resolvida.' : 'Dúvida reaberta.'); fechar(); render() } else d.status = ant },
   moverT: ds => { const p = plano(ds.p), di = p.dias.find(d => d.id === ds.d), i = di.tarefas.findIndex(t => t.id === ds.t), j = i + Number(ds.dir); if (j < 0 || j >= di.tarefas.length) return; [di.tarefas[i], di.tarefas[j]] = [di.tarefas[j], di.tarefas[i]]; if (!gravar()) [di.tarefas[i], di.tarefas[j]] = [di.tarefas[j], di.tarefas[i]] },

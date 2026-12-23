@@ -127,7 +127,7 @@ async function iniciarQuiz(a, aulaId, modo = 'todas', nums = null) {
 function telaQuiz(a) {
   const Q = R.quiz, d = Q.d, rs = respDe(a, Q.aula), porN = new Map(d.questoes.map(q => [q.numero, q]));
   const feitas = Q.lista.filter(n => rs[n]).length;
-  const chips = Q.lista.map((n, k) => { const r = Q.refazer ? Q.sessao[n] : rs[n]; return `<button type="button" class="qchip ${r ? (r.ok ? 'ok' : 'x') : ''} ${k === Q.i ? 'on' : ''}" data-a="quizIr" data-i="${k}">${n}</button>` }).join('');
+  const chips = Q.lista.map((n, k) => { const r = Q.refazer ? Q.sessao[n] : rs[n]; return `<button type="button" class="qchip ${r ? (r.ok ? 'ok' : 'x') : ''} ${k === Q.i ? 'on' : ''}" data-a="quizIr" data-i="${k}">${Q.nums ? k + 1 : n}</button>` }).join('');
   const topo2 = `<div class="row" style="margin:0 0 8px;justify-content:space-between">${lnk('‹ Sair das questões', 'quizSair')}<span class="small">${esc(Q.titulo)}</span></div>
     <div class="qchips">${chips}</div>`;
   if (Q.i >= Q.lista.length) {
@@ -155,7 +155,7 @@ function telaQuiz(a) {
       <div class="small" style="text-align:center;margin-top:8px">${marcada ? 'Confira e toque em Responder.' : 'Escolha uma alternativa.'}</div>
       <div class="row qnav">${Q.i > 0 ? btn('‹ Anterior', 'quizIr', { i: Q.i - 1 }, 'alt sm') : '<span></span>'}${btn('Pular ›', 'quizIr', { i: Q.i + 1 }, 'alt sm')}</div>`;
   return `${topo2}${barra(feitas, Q.lista.length, 'gold')}<div class="small" style="margin:4px 2px 10px">${feitas} de ${plural(Q.lista.length, 'questão respondida', 'questões respondidas')}</div>
-    ${textoHtml}<div class="card qcard"><div class="qtags"><span class="qn">Questão ${num}</span><span>${q.real ? esc(q.origem) : 'Inédita'}</span>${q.assunto ? `<span>${esc(q.assunto)}</span>` : ''}</div>
+    ${textoHtml}<div class="card qcard"><div class="qtags"><span class="qn">Questão ${Q.nums ? Q.i + 1 : num}</span>${Q.nums ? `<span>nº ${num} da aula</span>` : ''}<span>${q.real ? esc(q.origem) : 'Inédita'}</span>${q.assunto ? `<span>${esc(q.assunto)}</span>` : ''}</div>
     <div class="qen">${enun}</div><div class="qalts">${alts}</div></div>${depois}`;
 }
 
