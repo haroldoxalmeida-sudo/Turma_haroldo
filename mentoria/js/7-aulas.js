@@ -242,13 +242,18 @@ const urlDe = t => ((String(t.instr || '').match(/https?:\/\/[^\s)]+/) || [])[0]
 const parteDaAula = (aulaId, tipo) => { const au = aulaId && aulasTodas().find(x => x.id === aulaId); return au && au.partes[tipo] };
 function acaoTarefa(t, grande) {
   const m = material(t.matId), aid = aulaIdDe(t), cls = grande ? 'big' : 'sm', b = (txt, a, d, c = '') => btn(txt, a, d, `${cls} ${c}`);
-  const extra = [];
+  const extra = [], pd = t.pdfDia || {}, md = k => pd[k] && material(pd[k]);
   let prin = '';
   if (t.tipo === 'flashcards') prin = b('🃏 Revisar os cartões', 'flashIni', { aula: (m && m.cards && aid) || '', modo: 'hoje' });
   else if (t.tipo === 'questoes' || t.tipo === 'simulado') {
     const q = parteDaAula(aid, 'questoes'), n = (t.numeros || []).length || (q && q.quiz && q.quiz.n) || t.qtdQ;
     if (q && q.quiz) prin = b(`✍️ Resolver ${n ? plural(n, 'questão', 'questões') : 'as questões'}`, 'quizIni', { aula: aid, ...(t.numeros && t.numeros.length ? { nums: t.numeros.join(',') } : {}) });
-    if (m && (m.arqId || m.url)) extra.push(btn(prin ? '📄 PDF' : '📄 Abrir as questões', 'abrirMat', { id: m.id }, prin ? 'sm alt' : `${cls} navy`));
+    const mq = md('questoes') || m;
+    if (mq && (mq.arqId || mq.url)) extra.push(btn(prin ? (mq.dia ? '📄 PDF do dia' : '📄 PDF') : '📄 Abrir as questões', 'abrirMat', { id: mq.id }, prin ? 'sm alt' : `${cls} navy`));
+  } else if (md('teoria')) {
+    const mt = md('teoria'), mp = md('mapas');
+    prin = b('📖 Estudar a teoria do dia', 'abrirMat', { id: mt.id });
+    if (mp && mp.arqId) extra.push(btn('🧠 Mapas mentais do dia', 'abrirMat', { id: mp.id }, 'sm alt'));
   } else if (m && m.arqId) {
     const pg = pagsDe(t);
     prin = m.dia || pg.length < 2 ? b(m.dia ? '📖 Ler o material do dia' : '📖 Abrir a teoria', 'abrirMat', { id: m.id }) : b(`📖 Ler as páginas ${pg[0]} a ${pg[1]}`, 'lerPag', { id: m.arqId, n: m.titulo, de: pg[0], ate: pg[1] });

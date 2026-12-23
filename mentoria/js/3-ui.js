@@ -139,8 +139,8 @@ function renderAluno() {
   const e = edital(a), p = planoVigente(a.id);
   const conc = ((e && e.concurso) || a.diag.concurso || 'Concurso a definir').replace(/\s*\(.*$/, '');
   const ctx = `<div class="ctx">${esc(conc)} · cargo ${esc((e && e.cargoAluno) || (a.diag.cargo && !/defini/i.test(a.diag.cargo) ? a.diag.cargo : '') || 'a definir')}${p ? ` · semana ${p.semana}` : ''}</div>`;
-  topo('Olá, ' + a.nome, { hoje: R.estudo ? (R.quiz ? 'Questões da tarefa' : 'Estudando agora') : 'Seu dia de estudos', semana: 'Seu plano da semana', aulas: R.quiz ? 'Questões comentadas' : R.flash ? 'Revisão com flashcards' : 'Suas aulas', edital: 'Seu edital', mentor: 'Fale com o mentor', mais: 'Sua conta', extras: 'Questões extras' }[R.aba], '', ctx);
-  document.body.classList.toggle('home', R.aba === 'hoje' && !R.estudo && !R.quiz && !R.flash && !!p);
+  topo('Olá, ' + a.nome, { hoje: R.estudo ? (R.quiz ? 'Questões da tarefa' : 'Estudando agora') : 'Seu dia de estudos', semana: 'Seu plano da semana', aulas: R.quiz ? 'Questões comentadas' : R.flash ? 'Revisão com flashcards' : 'Suas aulas', edital: 'Seu edital', mentor: 'Fale com o mentor', mais: 'Sua conta', extras: 'Questões extras', evolucao: 'Sua evolução' }[R.aba], '', ctx);
+  document.body.classList.toggle('home', (R.aba === 'hoje' || R.aba === 'evolucao') && !R.estudo && !R.quiz && !R.flash && !!p);
   $('nav').classList.remove('hidden');
   $('nav').style.gridTemplateColumns = `repeat(${ABAS_AL.length},1fr)`;
   $('nav').innerHTML = ABAS_AL.map(([k, i, l]) => `<button type="button" class="navb ${R.aba === k ? 'on' : ''}" data-a="aba" data-k="${k}"><span>${i}</span>${l}</button>`).join('');
@@ -294,7 +294,7 @@ function editalHtml(a, mentor) {
     <div class="card"><div class="wt" style="font-size:15px">Você já viu ${pctVisto(pg)}% do edital</div>${barra(pctVistoN(pg), 100, 'green')}
       <div class="small" style="margin-top:6px">${pg.teoriaOk} de ${pg.n} tópicos confirmados pelo mentor · ${pg.comQ} com questões${pg.revisar ? ` · <b class="txt-bad">${pg.revisar} para revisar</b>` : ''}${e.conteudo.conferido ? '' : ' · lista provisória'}</div>
       <div class="small tpleg">✓ teoria concluída · ◐ em andamento · ○ não iniciada</div></div>
-    ${discs.map(dc => { const it = pg.lista.filter(x => x.t.disc === dc), ok = it.filter(x => x.teoria === 'concluida').length, rv = it.filter(x => x.precisaRev).length; const k = 'disc' + dc; return `<details class="card dt" data-k="${esc(k)}" ${R.abertos[k] ? 'open' : ''}><summary><span>${esc(dc)}</span><span class="small">${ok}/${it.length}${rv ? ` · <b class="txt-bad">${rv} revisar</b>` : ''}</span></summary><div class="tplist">${lista(it)}</div></details>` }).join('')}
+    ${discs.map(dc => { const it = pg.lista.filter(x => x.t.disc === dc), ok = it.filter(x => x.teoria === 'concluida').length, rv = it.filter(x => x.precisaRev).length; const k = 'disc' + dc; return `<details class="card dt" data-k="${esc(k)}" ${R.abertos[k] ? 'open' : ''}><summary><span>${esc(dc)}</span><span class="small"><b>${fmtPct(pctVistoN({ lista: it, n: it.length }))}%</b> · ${ok}/${it.length}${rv ? ` · <b class="txt-bad">${rv} revisar</b>` : ''}</span></summary><div class="tplist">${lista(it)}</div></details>` }).join('')}
     ${sobre}
     ${mentor && e.conteudo.conferido ? `<div class="row">${btn('Editar a lista de tópicos', 'topicos', {}, 'sm alt')}</div>` : ''}`;
 }
