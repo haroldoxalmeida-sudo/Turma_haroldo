@@ -38,6 +38,7 @@ function progressoAula(a, au) {
 // os cartões de uma aula só entram na revisão depois que o aluno concluir alguma tarefa dela (a teoria vem antes)
 // se a tarefa concluída indica os módulos (t.modulos), entram só os cartões desses módulos; sem indicação, a aula toda
 function modulosLiberados(a, au) {
+  if (PREVIA) return null;
   const ids = new Set(Object.values(au.partes).map(m => m.id)), mods = new Set();
   for (const t of tarefasLib(a)) {
     if (!ids.has(t.matId) || SEM_REGISTRO.includes(t.tipo) || (regDaTarefa(t.id) || {}).status !== 'concluida') continue;
@@ -46,7 +47,7 @@ function modulosLiberados(a, au) {
   }
   return mods;
 }
-const cartoesLiberados = (a, au) => progressoAula(a, au).feitas > 0;
+const cartoesLiberados = (a, au) => !!PREVIA || progressoAula(a, au).feitas > 0;   // na visualização o mentor vê todos
 function cartasDoAluno(a, aulaId) {
   return aulasDoAluno(a).filter(au => (!aulaId || au.id === aulaId) && cartoesLiberados(a, au)).flatMap(au => {
     const m = au.partes.flashcards; if (!m || !Array.isArray(m.cards)) return [];
@@ -125,7 +126,10 @@ function aulaCard(a, au) {
     const ok = m.arqId || m.url;
     return `<div class="aul"><span class="aul-i">${ic}</span><div class="grow"><b>${nome}</b>${m.versao ? `<div class="small">versão ${esc(m.versao)}</div>` : ''}</div>${ok ? btn('Ler', 'abrirMat', { id: m.id }, 'sm navy') + (m.arqId ? btn('⬇', 'baixarMat', { id: m.id }, 'sm alt') : '') : '<em class="small">em breve</em>'}</div>`;
   };
-  return `<div class="card aulc"><div class="aulc-h"><div class="small">${esc(au.disc)}</div><h3>${esc(au.titulo)}</h3>${pa.n ? `<div class="small">${pa.feitas} de ${plural(pa.n, 'tarefa', 'tarefas')} desta aula feitas</div>${barra(pa.feitas, pa.n, 'gold')}` : ''}</div>${PARTES.map(linha).join('')}</div>`;
+  const rt = roteiroAula(a, au), q = au.partes.questoes, fc = au.partes.flashcards;
+  const stats = [q && q.quiz ? `<span><b>${q.quiz.n}</b> questões</span>` : '', fc ? `<span><b>${(fc.cards || []).length}</b> flashcards</span>` : '', rt.length ? `<span><b>${rt.length}</b> ${rt.length === 1 ? 'dia' : 'partes'} de teoria</span>` : ''].filter(Boolean).join('');
+  const rot = rt.length ? `<div class="aulr"><div class="aulr-t">Roteiro desta aula</div>${rt.map(({ t, n, p, di }) => { const ok = (regDaTarefa(t.id) || {}).status === 'concluida', pg = pagsDe(t); return `<div class="aulr-i ${ok ? 'ok' : ''}"><span class="aulr-n">${ok ? '✓' : 'Dia ' + n}</span><div class="grow"><b>${esc((t.assunto || '').split('·')[0].trim() || 'Teoria')}</b><div class="small">${pg.length > 1 ? `páginas ${pg[0]} a ${pg[1]} · ` : ''}${t.min} min</div></div>${acaoTarefa(t)}</div>` }).join('')}</div>` : '';
+  return `<div class="card aulc"><div class="aulc-h"><div class="small">${esc(au.disc)}${au.banca ? ' · ' + esc(au.banca) : ''}</div><h3>${esc(au.titulo)}</h3>${stats ? `<div class="aulc-s">${stats}</div>` : ''}${pa.n ? `<div class="small">${pa.feitas} de ${plural(pa.n, 'tarefa', 'tarefas')} desta aula feitas</div>${barra(pa.feitas, pa.n, 'gold')}` : ''}</div>${rot}<div class="aulr-t" style="padding:10px 16px 0">Materiais completos</div>${PARTES.map(linha).join('')}</div>`;
 }
 
 // ---------- baixar PDF
@@ -230,3 +234,38 @@ Object.assign(A, {
   }
 });
 Object.assign(FS, { aula: (f, v) => salvarAula(f, v) });
+
+// ---------- ação principal de cada tarefa (dia e estudo guiado): o aluno vê na hora o que fazer
+const pagsDe = t => (t.paginas && t.paginas.length ? t.paginas : ((String(t.assunto || '').match(/p[áa]ginas?\s+(\d+)\s*a\s*(\d+)/i) || []).slice(1).map(Number))).filter(Boolean);
+const aulaIdDe = t => { const m = material(t.matId); return (m && (m.aula ? m.aula.id : m.parteDe)) || t.aulaId || '' };
+const urlDe = t => ((String(t.instr || '').match(/https?:\/\/[^\s)]+/) || [])[0] || '').replace(/[.,;]+$/, '');
+const parteDaAula = (aulaId, tipo) => { const au = aulaId && aulasTodas().find(x => x.id === aulaId); return au && au.partes[tipo] };
+function acaoTarefa(t, grande) {
+  const m = material(t.matId), aid = aulaIdDe(t), cls = grande ? 'big' : 'sm', b = (txt, a, d, c = '') => btn(txt, a, d, `${cls} ${c}`);
+  const extra = [];
+  let prin = '';
+  if (t.tipo === 'flashcards') prin = b('🃏 Revisar os cartões', 'flashIni', { aula: (m && m.cards && aid) || '', modo: 'hoje' });
+  else if (t.tipo === 'questoes' || t.tipo === 'simulado') {
+    const q = parteDaAula(aid, 'questoes'), n = (t.numeros || []).length || (q && q.quiz && q.quiz.n) || t.qtdQ;
+    if (q && q.quiz) prin = b(`✍️ Resolver ${n ? plural(n, 'questão', 'questões') : 'as questões'}`, 'quizIni', { aula: aid, ...(t.numeros && t.numeros.length ? { nums: t.numeros.join(',') } : {}) });
+    if (m && (m.arqId || m.url)) extra.push(btn(prin ? '📄 PDF' : '📄 Abrir as questões', 'abrirMat', { id: m.id }, prin ? 'sm alt' : `${cls} navy`));
+  } else if (m && m.arqId) {
+    const pg = pagsDe(t);
+    prin = m.dia || pg.length < 2 ? b(m.dia ? '📖 Ler o material do dia' : '📖 Abrir a teoria', 'abrirMat', { id: m.id }) : b(`📖 Ler as páginas ${pg[0]} a ${pg[1]}`, 'lerPag', { id: m.arqId, n: m.titulo, de: pg[0], ate: pg[1] });
+    const mp = parteDaAula(aid, 'mapa'); if (t.tipo === 'teoria' && mp && mp.arqId) extra.push(btn('🧠 Mapas mentais', 'abrirMat', { id: mp.id }, 'sm alt'));
+  } else if (!m && urlDe(t)) prin = `<a class="btn ${cls}" href="${esc(urlDe(t))}" target="_blank" rel="noopener">⚖️ Abrir a lei atualizada</a>`;
+  else if (m) return matLinha(t.matId, true, t);
+  else return '';
+  return `<div class="acao ${grande ? 'g' : ''}">${prin}${extra.join('')}</div>`;
+}
+// subtítulo curto da tarefa (o que é, de onde)
+function subTarefa(t) {
+  if (t.tipo === 'flashcards') { const a = aluno(R.alunoId), rv = a && revisaoDe(a); return rv && rv.total ? `${rv.hoje.length + Math.min(rv.novos.length, NOVOS_POR_VEZ)} cartões para hoje` : 'Cartões do que você já estudou' }
+  return t.assunto || '';
+}
+// roteiro da aula: as tarefas de teoria do plano, na ordem dos dias
+function roteiroAula(a, au) {
+  const ids = new Set(Object.values(au.partes).map(m => m.id)), out = [];
+  planosLib(a.id).forEach(p => p.pub.dias.forEach(di => di.tarefas.forEach(t => { if (t.estado === 'ativa' && ids.has(t.matId) && t.tipo === 'teoria') out.push({ t, n: nDia(p.pub.dias, di), p, di }) })));
+  return out;
+}

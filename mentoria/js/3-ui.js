@@ -90,14 +90,14 @@ function cartaoDia(a, p, di) {
   const nomeB = t => `${TIPOS[t.tipo]}${t.disc && !SEM_REGISTRO.includes(t.tipo) ? ' · ' + esc(t.disc) : ''}`;
   return `<div class="card next dayc"><div class="lbl">SEMANA ${p.semana} · DIA ${n} DE ${p.pub.dias.length}</div><h3 style="color:#fff;margin-top:4px">${esc(di.titulo || 'Dia ' + n)}</h3>
     <div class="small" style="color:#C8D1E3">${feitos} de ${bl.length} passos feitos · ${minH(somaDia(di))} no total</div>${barra(feitos, bl.length, 'gold')}
-    <ol class="passos">${bl.map((t, i) => `<li class="${blocoFeito(t) ? 'ok' : i === at ? 'at' : ''}"><span class="pn">${blocoFeito(t) ? '✓' : i + 1}</span><span class="pt">${ICONE[t.tipo] || ''} ${nomeB(t)}</span><span class="pm">${t.min} min</span></li>`).join('')}</ol>
+    <ol class="passos">${bl.map((t, i) => { const ac = SEM_REGISTRO.includes(t.tipo) ? '' : acaoTarefa(t), sub = SEM_REGISTRO.includes(t.tipo) ? '' : subTarefa(t); return `<li class="${blocoFeito(t) ? 'ok' : i === at ? 'at' : ''}"><span class="pn">${blocoFeito(t) ? '✓' : i + 1}</span><div class="pt"><button type="button" class="ptb" data-a="estudarEm" data-p="${p.id}" data-d="${di.id}" data-i="${i}">${ICONE[t.tipo] || ''} ${nomeB(t)}</button>${sub ? `<div class="ps">${esc(sub)}</div>` : ''}${ac}</div><span class="pm">${t.min} min</span></li>` }).join('')}</ol>
     <button type="button" class="btn full big" data-a="estudar" data-p="${p.id}" data-d="${di.id}">${feitos === 0 ? `▶ Começar o Dia ${n}` : `▶ Continuar o Dia ${n} · passo ${at + 1}`}</button></div>`;
 }
 function telaEstudo(a) {
   const E = R.estudo, p = plano(E.p), di = p && p.pub.dias.find(x => x.id === E.d);
   if (!di) { R.estudo = null; return TA.hoje(a) }
   const bl = blocosDia(di), n = nDia(p.pub.dias, di), i = Math.min(E.i, bl.length);
-  const pontos = `<div class="dots">${bl.map((t, k) => `<span class="${blocoFeito(t) ? 'ok' : ''} ${k === i ? 'at' : ''}"></span>`).join('')}</div>`;
+  const pontos = `<div class="rota">${bl.map((t, k) => `<button type="button" class="${blocoFeito(t) ? 'ok' : ''} ${k === i ? 'at' : ''}" data-a="estPasso" data-i="${k}"><b>${blocoFeito(t) ? '✓' : k + 1}</b>${ICONE[t.tipo] || ''} ${TIPOS[t.tipo]}${t.disc && !SEM_REGISTRO.includes(t.tipo) ? `<small>${esc(t.disc)}</small>` : ''}</button>`).join('')}</div>`;
   const topo2 = `<div class="row" style="margin:0 0 8px;justify-content:space-between">${lnk('‹ Sair do estudo', 'sairEstudo')}<span class="small">Dia ${n} · passo ${Math.min(i + 1, bl.length)} de ${bl.length}</span></div>${pontos}`;
   if (i >= bl.length) {
     const px = proximoDia(p), pend = bl.filter(t => !SEM_REGISTRO.includes(t.tipo) && (regDaTarefa(t.id) || {}).status !== 'concluida');
@@ -113,10 +113,11 @@ function telaEstudo(a) {
     <button type="button" class="btn full big" data-a="estVisto" data-t="${t.id}">${i + 1 < bl.length ? 'Próximo passo ›' : 'Terminar o dia ›'}</button></div>${nav}`;
   return `${topo2}<div class="card passo"><div class="tags" style="margin:0"><span class="tp tp-${t.tipo}">${TIPOS[t.tipo]}</span>${t.prio === 'alta' ? tag('prioridade alta', 'bad') : ''}${r ? stReg(r.status) : ''}</div>
     <h2>${ICONE[t.tipo] || ''} ${esc(t.disc)} · ${t.min} min</h2>${t.assunto ? `<div class="wt">${esc(t.assunto)}</div>` : ''}${tp ? `<div class="small">📋 Edital: ${esc(nomeTop(tp))}</div>` : ''}
-    <div class="etapa"><b>1</b><div><div class="et">${t.tipo === 'flashcards' ? 'Abra os cartões' : 'Abra o material'}</div>${t.tipo === 'flashcards' && t.matId && material(t.matId) && material(t.matId).cards ? `<div class="mat"><span>🃏 ${esc(material(t.matId).titulo)}</span>${btn('Revisar agora', 'flashIni', { aula: (material(t.matId).aula || {}).id || '', modo: 'hoje' }, 'sm navy')}</div>` : t.tipo === 'flashcards' && !t.matId ? `<div class="mat"><span>🃏 Cartões do que você já estudou</span>${btn('Revisar agora', 'flashIni', { aula: '', modo: 'hoje' }, 'sm navy')}</div>` : t.matId ? matLinha(t.matId, true, t) : '<div class="small">Este passo não tem material indicado. Use o seu material ou pergunte ao mentor.</div>'}</div></div>
+    <div class="etapa"><b>1</b><div><div class="et">${t.tipo === 'flashcards' ? 'Abra os cartões' : t.tipo === 'questoes' ? 'Resolva aqui na plataforma' : 'Abra o material de hoje'}</div>${acaoTarefa(t, true) || '<div class="small">Este passo não tem material indicado. Use o seu material ou pergunte ao mentor.</div>'}</div></div>
     <div class="etapa"><b>2</b><div><div class="et">O que fazer</div><div class="wd">${esc(t.instr || INSTR_PADRAO[t.tipo] || '')}${t.qtdQ && !String(t.instr || '').includes(String(t.qtdQ)) ? ` <b>${t.qtdQ} questões.</b>` : ''}</div></div></div>
     <div class="etapa"><b>3</b><div><div class="et">Estude (${t.min} min)</div>${crono}</div></div>
     <div class="etapa"><b>4</b><div><div class="et">Ao terminar, registre</div><div class="small">Quanto tempo estudou${COM_QUESTOES.includes(t.tipo) ? ' e quantas questões acertou, errou ou deixou em branco' : ''}. Leva um minuto.</div></div></div>
+    ${bl[i + 1] ? `<div class="depois">Depois deste passo: <b>${ICONE[bl[i + 1].tipo] || ''} ${TIPOS[bl[i + 1].tipo]}${bl[i + 1].disc && !SEM_REGISTRO.includes(bl[i + 1].tipo) ? ' · ' + esc(bl[i + 1].disc) : ''}</b>${subTarefa(bl[i + 1]) ? ` · ${esc(subTarefa(bl[i + 1]))}` : ''}</div>` : ''}
     ${r ? `<button type="button" class="btn full big" data-a="estPasso" data-i="${i + 1}">${i + 1 < bl.length ? 'Próximo passo ›' : 'Terminar o dia ›'}</button><div class="row" style="justify-content:center">${btn('Corrigir o registro', 'registrar', { t: t.id, p: p.id }, 'alt sm')}</div>` : `<button type="button" class="btn full big" data-a="registrar" data-t="${t.id}" data-p="${p.id}">✓ Terminei: registrar</button>`}</div>${nav}`;
 }
 const fmtCrono = ms => { const s = Math.max(0, Math.round(ms / 1000)); return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0') };
@@ -138,7 +139,8 @@ function renderAluno() {
   const e = edital(a), p = planoVigente(a.id);
   const conc = ((e && e.concurso) || a.diag.concurso || 'Concurso a definir').replace(/\s*\(.*$/, '');
   const ctx = `<div class="ctx">${esc(conc)} · cargo ${esc((e && e.cargoAluno) || (a.diag.cargo && !/defini/i.test(a.diag.cargo) ? a.diag.cargo : '') || 'a definir')}${p ? ` · semana ${p.semana}` : ''}</div>`;
-  topo('Olá, ' + a.nome, { hoje: R.estudo ? (R.quiz ? 'Questões da tarefa' : 'Estudando agora') : 'Seu dia de estudos', semana: 'Seu plano da semana', aulas: R.quiz ? 'Questões comentadas' : R.flash ? 'Revisão com flashcards' : 'Suas aulas', edital: 'Seu edital', mentor: 'Fale com o mentor', mais: 'Sua conta' }[R.aba], '', ctx);
+  topo('Olá, ' + a.nome, { hoje: R.estudo ? (R.quiz ? 'Questões da tarefa' : 'Estudando agora') : 'Seu dia de estudos', semana: 'Seu plano da semana', aulas: R.quiz ? 'Questões comentadas' : R.flash ? 'Revisão com flashcards' : 'Suas aulas', edital: 'Seu edital', mentor: 'Fale com o mentor', mais: 'Sua conta', extras: 'Questões extras' }[R.aba], '', ctx);
+  document.body.classList.toggle('home', R.aba === 'hoje' && !R.estudo && !R.quiz && !R.flash && !!p);
   $('nav').classList.remove('hidden');
   $('nav').style.gridTemplateColumns = `repeat(${ABAS_AL.length},1fr)`;
   $('nav').innerHTML = ABAS_AL.map(([k, i, l]) => `<button type="button" class="navb ${R.aba === k ? 'on' : ''}" data-a="aba" data-k="${k}"><span>${i}</span>${l}</button>`).join('');
