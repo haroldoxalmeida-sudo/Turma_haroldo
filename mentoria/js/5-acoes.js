@@ -107,7 +107,7 @@ const F = {
       <form class="f" data-f="tarefa" data-p="${p.id}" data-d="${di.id}" data-t="${t ? t.id : ''}"><div class="g2">${fld('Tipo *', sel('tipo', TIPOS, v.tipo))}${fld('Duração (min) *', num('min', v.min, 'min="5" max="600" step="5" required'))}</div>
       ${fld('Disciplina', `<input name="disc" list="dlDisc" value="${esc(v.disc || '')}"><datalist id="dlDisc">${discsDe(a).map(d => `<option value="${esc(d)}">`).join('')}</datalist>`)}${fld('Assunto', inp('assunto', v.assunto))}
       ${fld('Tópico do edital', sel('topicoId', opsTopicos(a, v.topicoId), v.topicoId))}${fld('Material', sel('matId', { '': 'Nenhum', ...Object.fromEntries(DB.materiais.map(m => [m.id, m.titulo + (m.url || m.arqId || m.cards ? '' : ' (sem arquivo)')])) }, v.matId))}
-      ${fld('Instruções', ta('instr', v.instr))}<div class="g2">${fld('Quantidade de questões', num('qtdQ', v.qtdQ || '', 'max="500"'))}${fld('Prioridade', sel('prio', PRIO, v.prio))}</div>
+      ${fld('Instruções', ta('instr', v.instr))}<div class="g2">${fld('Módulos da aula', inp('modulos', (v.modulos || []).join(', '), 'placeholder="Ex.: 01, 02"'), 'Só os flashcards destes módulos entram na revisão.')}${fld('Questões (números)', inp('numeros', (v.numeros || []).join(', '), 'placeholder="Ex.: 1, 2, 22"'), 'Vazio = todas as questões da aula.')}</div><div class="g2">${fld('Quantidade de questões', num('qtdQ', v.qtdQ || '', 'max="500"'))}${fld('Prioridade', sel('prio', PRIO, v.prio))}</div>
       <div class="row end"><button class="btn">Salvar tarefa</button></div></form>`);
   },
   editalForm() {
@@ -299,7 +299,10 @@ const FS = {
     const min = Number(v.min), qtd = v.qtdQ === '' ? 0 : Number(v.qtdQ);
     if (!Number.isInteger(min) || min < 5 || min > 600) return erroForm(f, 'Duração entre 5 e 600 minutos.');
     if (!Number.isInteger(qtd) || qtd < 0) return erroForm(f, 'Quantidade de questões inválida.');
-    const dados = { tipo: v.tipo, min, disc: v.disc.trim(), assunto: v.assunto.trim(), topicoId: v.topicoId, matId: v.matId, instr: v.instr.trim(), qtdQ: qtd, prio: v.prio };
+    const lista = s => String(s || '').split(/[\s,;]+/).filter(Boolean);
+    const modulos = lista(v.modulos).map(x => /^\d$/.test(x) ? '0' + x : x), numeros = lista(v.numeros).map(Number);
+    if (numeros.some(n => !Number.isInteger(n) || n < 1)) return erroForm(f, 'Questões: use só números separados por vírgula.');
+    const dados = { tipo: v.tipo, min, disc: v.disc.trim(), assunto: v.assunto.trim(), topicoId: v.topicoId, matId: v.matId, instr: v.instr.trim(), qtdQ: qtd, prio: v.prio, modulos, numeros };
     if (!SEM_REGISTRO.includes(v.tipo) && v.tipo !== 'acompanhamento' && !dados.disc) return erroForm(f, 'Informe a disciplina.');
     if (f.dataset.t) Object.assign(di.tarefas.find(t => t.id === f.dataset.t), dados); else di.tarefas.push({ ...novaTarefa(v.tipo, min), ...dados });
     const s = somaDia(di), dp = limiteDia(aluno(p.alunoId), di);

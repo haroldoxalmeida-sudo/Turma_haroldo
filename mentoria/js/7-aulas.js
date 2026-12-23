@@ -36,10 +36,22 @@ function progressoAula(a, au) {
 
 // ---------- flashcards como revisão
 // os cartões de uma aula só entram na revisão depois que o aluno concluir alguma tarefa dela (a teoria vem antes)
+// se a tarefa concluída indica os módulos (t.modulos), entram só os cartões desses módulos; sem indicação, a aula toda
+function modulosLiberados(a, au) {
+  const ids = new Set(Object.values(au.partes).map(m => m.id)), mods = new Set();
+  for (const t of tarefasLib(a)) {
+    if (!ids.has(t.matId) || SEM_REGISTRO.includes(t.tipo) || (regDaTarefa(t.id) || {}).status !== 'concluida') continue;
+    if (!t.modulos || !t.modulos.length) return null;          // null = todos os módulos
+    t.modulos.forEach(x => mods.add(String(x)));
+  }
+  return mods;
+}
 const cartoesLiberados = (a, au) => progressoAula(a, au).feitas > 0;
 function cartasDoAluno(a, aulaId) {
   return aulasDoAluno(a).filter(au => (!aulaId || au.id === aulaId) && cartoesLiberados(a, au)).flatMap(au => {
-    const m = au.partes.flashcards; return m && Array.isArray(m.cards) ? m.cards.map(c => ({ ...c, aulaId: au.id, aulaTit: au.titulo })) : [];
+    const m = au.partes.flashcards; if (!m || !Array.isArray(m.cards)) return [];
+    const mods = modulosLiberados(a, au);
+    return m.cards.filter(c => !mods || mods.has(String(c.modulo))).map(c => ({ ...c, aulaId: au.id, aulaTit: au.titulo }));
   });
 }
 function revisaoDe(a, aulaId) {

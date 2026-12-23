@@ -32,12 +32,12 @@ function segTxt(q) {
 }
 
 // ---------- material: abre só o que está cadastrado
-function matLinha(id, podeAbrir = true) {
+function matLinha(id, podeAbrir = true, t = null) {
   if (!id) return '';
   const m = material(id);
   if (!m) return `<div class="mat"><span>Material ainda não disponibilizado</span></div>`;
   const ok = m.url || m.arqId || m.cards || m.quiz;
-  return `<div class="mat ${ok ? '' : 'off'}"><span>${m.cards ? '🃏' : '📄'} ${esc(m.titulo)}</span>${ok && podeAbrir ? `${m.quiz && m.aula && R.papel !== 'mentor' ? `<button type="button" class="btn sm" data-a="quizIni" data-aula="${esc(m.aula.id)}">Resolver</button>` : ''}${m.url || m.arqId || m.cards ? `<button type="button" class="btn sm navy" data-a="abrirMat" data-id="${m.id}">${m.cards ? 'Revisar' : m.quiz ? 'PDF' : 'Abrir'}</button>` : ''}${m.arqId && R.papel !== 'mentor' ? `<button type="button" class="btn sm alt" data-a="baixarMat" data-id="${m.id}" aria-label="Baixar">⬇</button>` : ''}` : `<em>Material ainda não disponibilizado</em>`}</div>`;
+  return `<div class="mat ${ok ? '' : 'off'}"><span>${m.cards ? '🃏' : '📄'} ${esc(m.titulo)}</span>${ok && podeAbrir ? `${m.quiz && m.aula && R.papel !== 'mentor' ? `<button type="button" class="btn sm" data-a="quizIni" data-aula="${esc(m.aula.id)}"${t && t.numeros && t.numeros.length ? ` data-nums="${t.numeros.join(',')}"` : ''}>Resolver${t && t.numeros && t.numeros.length ? ` as ${t.numeros.length}` : ''}</button>` : ''}${m.url || m.arqId || m.cards ? `<button type="button" class="btn sm navy" data-a="abrirMat" data-id="${m.id}">${m.cards ? 'Revisar' : m.quiz ? 'PDF' : 'Abrir'}</button>` : ''}${m.arqId && R.papel !== 'mentor' ? `<button type="button" class="btn sm alt" data-a="baixarMat" data-id="${m.id}" aria-label="Baixar">⬇</button>` : ''}` : `<em>Material ainda não disponibilizado</em>`}</div>`;
 }
 
 // ---------- janela
@@ -113,7 +113,7 @@ function telaEstudo(a) {
     <button type="button" class="btn full big" data-a="estVisto" data-t="${t.id}">${i + 1 < bl.length ? 'Próximo passo ›' : 'Terminar o dia ›'}</button></div>${nav}`;
   return `${topo2}<div class="card passo"><div class="tags" style="margin:0"><span class="tp tp-${t.tipo}">${TIPOS[t.tipo]}</span>${t.prio === 'alta' ? tag('prioridade alta', 'bad') : ''}${r ? stReg(r.status) : ''}</div>
     <h2>${ICONE[t.tipo] || ''} ${esc(t.disc)} · ${t.min} min</h2>${t.assunto ? `<div class="wt">${esc(t.assunto)}</div>` : ''}${tp ? `<div class="small">📋 Edital: ${esc(nomeTop(tp))}</div>` : ''}
-    <div class="etapa"><b>1</b><div><div class="et">${t.tipo === 'flashcards' ? 'Abra os cartões' : 'Abra o material'}</div>${t.tipo === 'flashcards' && t.matId && material(t.matId) && material(t.matId).cards ? `<div class="mat"><span>🃏 ${esc(material(t.matId).titulo)}</span>${btn('Revisar agora', 'flashIni', { aula: (material(t.matId).aula || {}).id || '', modo: 'hoje' }, 'sm navy')}</div>` : t.matId ? matLinha(t.matId) : '<div class="small">Este passo não tem material indicado. Use o seu material ou pergunte ao mentor.</div>'}</div></div>
+    <div class="etapa"><b>1</b><div><div class="et">${t.tipo === 'flashcards' ? 'Abra os cartões' : 'Abra o material'}</div>${t.tipo === 'flashcards' && t.matId && material(t.matId) && material(t.matId).cards ? `<div class="mat"><span>🃏 ${esc(material(t.matId).titulo)}</span>${btn('Revisar agora', 'flashIni', { aula: (material(t.matId).aula || {}).id || '', modo: 'hoje' }, 'sm navy')}</div>` : t.tipo === 'flashcards' && !t.matId ? `<div class="mat"><span>🃏 Cartões do que você já estudou</span>${btn('Revisar agora', 'flashIni', { aula: '', modo: 'hoje' }, 'sm navy')}</div>` : t.matId ? matLinha(t.matId, true, t) : '<div class="small">Este passo não tem material indicado. Use o seu material ou pergunte ao mentor.</div>'}</div></div>
     <div class="etapa"><b>2</b><div><div class="et">O que fazer</div><div class="wd">${esc(t.instr || INSTR_PADRAO[t.tipo] || '')}${t.qtdQ && !String(t.instr || '').includes(String(t.qtdQ)) ? ` <b>${t.qtdQ} questões.</b>` : ''}</div></div></div>
     <div class="etapa"><b>3</b><div><div class="et">Estude (${t.min} min)</div>${crono}</div></div>
     <div class="etapa"><b>4</b><div><div class="et">Ao terminar, registre</div><div class="small">Quanto tempo estudou${COM_QUESTOES.includes(t.tipo) ? ' e quantas questões acertou, errou ou deixou em branco' : ''}. Leva um minuto.</div></div></div>
