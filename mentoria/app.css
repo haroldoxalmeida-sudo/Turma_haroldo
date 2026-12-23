@@ -508,3 +508,8 @@ body.home header.top{display:none}
 .ev-d.ok{background:#E7F5EE;border-color:#9ED3B8}.ev-d.and{background:#FCF6E8;border-color:#EBDDB6}
 .ev-l{margin:10px 0}.ev-n{display:flex;justify-content:space-between;gap:8px;font-size:13.5px}.ev-n b{font-weight:600;color:var(--navy);white-space:nowrap}
 .ev-b{height:9px;border-radius:6px;background:#E8EBF1;overflow:hidden;margin-top:4px}.ev-b i{display:block;height:100%;border-radius:6px}
+.qmot{margin:10px 0;padding:10px 12px;border:1px solid #F0D6CF;background:#FDF4F1;border-radius:14px}
+.qmot-o{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.qmot-o button{border:1px solid #E5C3B9;background:#fff;border-radius:999px;padding:6px 10px;font:500 12.5px Poppins,system-ui,sans-serif;cursor:pointer;color:#5B3329}.qmot-o button.on{background:#C0563B;border-color:#C0563B;color:#fff}
+.qmx{background:#EEF4FA;border-radius:10px;padding:6px 10px;margin:0 0 8px}
+.hm-curto{display:flex;gap:10px;align-items:center;flex-wrap:wrap;border:1px dashed #C9A24A;background:#FCF6E8;border-radius:14px;padding:10px 12px;margin-top:10px}.hm-curto .btn{margin:0}
+.errl{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.errl span{font-size:12px;background:#F4F6FA;border-radius:999px;padding:3px 9px}

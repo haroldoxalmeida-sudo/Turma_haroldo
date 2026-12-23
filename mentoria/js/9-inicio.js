@@ -81,6 +81,8 @@ function homeMentoria(a, p) {
   const bl = di ? blocosDia(di) : [], at = di ? passoAtual(di) : 0, feitos = bl.filter(blocoFeito).length;
   const recado = p.recado || p.objetivo;
   const rv = revisaoDe(a), nRev = rv.hoje.length + Math.min(rv.novos.length, NOVOS_POR_VEZ);
+  const nErr = errosDe(a).filter(x => !x.corrigida).length, est = PREVIA || aulasDoAluno(a).some(au => progressoAula(a, au).feitas > 0);
+  const parado = diasParado(a), curto = di && bl.filter(blocoFeito).length < bl.length ? curtoDoDia(di) : null;
   const ex = extrasDe(a), nEx = ex.reduce((s, x) => s + x.nums.length, 0), seq = sequencia(a), dsf = desafio(a);
   return `<section class="hm-hero">
       <div class="hm-brand"><span>${MARCA}</span> · MENTORIA</div>
@@ -97,11 +99,15 @@ function homeMentoria(a, p) {
         <div class="small">${plural(bl.filter(t => !SEM_REGISTRO.includes(t.tipo)).length, 'tarefa', 'tarefas')} · ${minH(somaDia(di))} · ${feitos} de ${bl.length} feitas</div></div>
         ${btn(feitos === 0 ? '▶ Começar o estudo guiado' : `▶ Continuar · passo ${at + 1}`, 'estudar', { p: p.id, d: di.id }, 'big')}</div>
         ${barra(feitos, bl.length, 'gold')}
+        ${parado >= 2 ? `<div class="alerta info">Você ficou ${plural(parado, 'dia', 'dias')} sem estudar. Nada se acumulou: a etapa segue do Dia ${n}, no seu ritmo.</div>` : ''}
+        ${curto ? `<div class="hm-curto"><div class="grow"><b>⏱ Sem tempo hoje?</b> <span class="small">Faça a versão curta: ${plural(curto.n, 'questão', 'questões')} do dia e os flashcards. Mantém a sua sequência; o dia continua aberto para amanhã.</span></div>${btn('Fazer o dia curto', 'diaCurto', { d: di.id }, 'sm alt')}</div>` : ''}
         <div class="tks">${bl.map((t, i) => SEM_REGISTRO.includes(t.tipo) ? '' : tarefaCard(a, p, di, t, i, i === at)).join('')}${cartoesDia(a, di)}</div>
         <div class="small hm-dica">Dica: faça na ordem. Se não der para terminar hoje, o plano espera: amanhã você continua de onde parou.</div></section>`
       : `<section class="hm-dia"><div class="alerta ok">Você fez todos os dias da ${etapa.toLowerCase()}. Agora preencha o formulário semanal na aba Mentor.</div></section>`}
     <section class="hm-grid">
       <div class="hm-box" style="--c:#5B3A9E"><div class="hm-bi">🃏</div><div class="grow"><b>Revisão com flashcards</b><div class="small">${rv.total ? `${nRev ? plural(nRev, 'cartão para hoje', 'cartões para hoje') : 'Tudo revisado por hoje ✓'} · ${rv.dominados} de ${rv.total} firmes` : 'Os cartões entram aqui à medida que você estuda a teoria.'}</div></div>${nRev ? btn('Revisar', 'flashIni', { modo: 'hoje' }, 'sm') : ''}</div>
+      <div class="hm-box" style="--c:#C0563B"><div class="hm-bi">📕</div><div class="grow"><b>Caderno de erros</b><div class="small">${nErr ? `${plural(nErr, 'questão para refazer', 'questões para refazer')}` : 'As questões que você errar ficam aqui, com o motivo do erro.'}</div></div>${nErr ? btn('Refazer', 'aba', { k: 'erros' }, 'sm') : ''}</div>
+      <div class="hm-box" style="--c:#2E6F9E"><div class="hm-bi">🔀</div><div class="grow"><b>Revisão misturada</b><div class="small">12 questões de assuntos que você já estudou, sem dizer qual. Treina como na prova.</div></div>${est ? btn('Começar', 'mista', {}, 'sm') : ''}</div>
       <div class="hm-box" style="--c:#B4591A"><div class="hm-bi">🎯</div><div class="grow"><b>Questões extras</b><div class="small">${nEx ? `${plural(nEx, 'questão a mais', 'questões a mais')} para treinar, além das do dia` : 'As questões extras aparecem aqui conforme o mentor acrescenta.'}</div></div>${nEx ? btn('Treinar', 'aba', { k: 'extras' }, 'sm') : ''}</div>
       <div class="hm-box" style="--c:#2E6F9E"><div class="hm-bi">📈</div><div class="grow"><b>Sua evolução</b><div class="small">Dias feitos, acertos por disciplina e cartões revisados.</div></div>${btn('Ver', 'aba', { k: 'evolucao' }, 'sm alt')}</div>
       <div class="hm-box" style="--c:#1E7A4F"><div class="hm-bi">📋</div><div class="grow"><b>Seu edital</b><div class="small">${pct != null ? `${pct}% já estudado · ${pg.n} tópicos` : 'Ainda sem edital cadastrado'}</div></div>${pct != null ? btn('Ver', 'aba', { k: 'edital' }, 'sm alt') : ''}</div>
@@ -208,3 +214,38 @@ Object.assign(FS, {
     if (salvar()) { fechar(); toast(`Lote ${lote}: ${plural(pk.questoes.length, 'questão extra enviada', 'questões extras enviadas')}.`); render() } else { m.quiz = ant; erroForm(f, 'Não foi possível gravar.') }
   }
 });
+
+// ---------- caderno de erros, dia curto e atraso
+function errosDe(a) {
+  const out = [];
+  for (const [aid, mapa] of Object.entries(a.resp || {})) { const au = aulasTodas().find(x => x.id === aid); if (!au) continue; for (const [n, r] of Object.entries(mapa)) if (!r.ok || r.corrigida) out.push({ au, n: +n, r, corrigida: r.ok && !!r.corrigida }) }
+  return out.sort((x, y) => (y.r.em || '').localeCompare(x.r.em || ''));
+}
+function diasParado(a) {
+  const ds = [...new Set([...regsDe(a.id).map(r => r.data), ...Object.values(a.resp || {}).flatMap(o => Object.values(o).map(x => (x.em || '').slice(0, 10)))])].filter(Boolean).sort();
+  if (!ds.length) return 0; let n = 0, d = addD(hoje(), -1); while (d > ds[ds.length - 1]) { n++; d = addD(d, -1) } return n;
+}
+// versão curta: até 10 questões das tarefas de questões do dia, na ordem do PDF, ainda não respondidas
+function curtoDoDia(di) {
+  const a = aluno(R.alunoId), nums = {}; let n = 0;
+  di.tarefas.filter(t => t.estado === 'ativa' && t.tipo === 'questoes' && (t.numeros || []).length).forEach(t => { const aid = aulaIdDe(t), rs = respDe(a, aid); const livres = t.numeros.filter(x => !rs[x]); const k = livres.slice(0, Math.max(0, 10 - n)); if (k.length) { nums[aid] = [...(nums[aid] || []), ...k]; n += k.length } });
+  return n ? { n, nums } : null;
+}
+Object.assign(A, {
+  diaCurto: ds => { const a = aluno(R.alunoId), p = planoVigente(R.alunoId), di = p && p.pub.dias.find(d => d.id === ds.d), c = di && curtoDoDia(di); if (a && c) iniciarMista(a, { nums: c.nums, qtd: 10, titulo: 'Dia curto', depois: 'flash' }) },
+});
+const MOT = k => (MOTIVOS.find(m => m[0] === k) || [k, '❔', 'Sem motivo marcado']);
+TA.erros = function (a) {
+  const es = errosDe(a), abertos = es.filter(x => !x.corrigida), fechados = es.filter(x => x.corrigida);
+  const cont = {}; abertos.forEach(x => cont[x.r.motivo || ''] = (cont[x.r.motivo || ''] || 0) + 1);
+  const porAula = new Map(); abertos.forEach(x => { if (!porAula.has(x.au.id)) porAula.set(x.au.id, { au: x.au, l: [] }); porAula.get(x.au.id).l.push(x) });
+  const dica = { conteudo: 'Volte à teoria do assunto antes de refazer.', esqueci: 'Revise os flashcards: é memória, não entendimento.', confusao: 'Compare os dois conceitos lado a lado no mapa mental.', interpretacao: 'Leia o comando duas vezes e sublinhe o que ele pede.', atencao: 'Faça mais devagar e confira a alternativa antes de responder.', banca: 'Anote a pegadinha: a banca costuma repetir o jeito de cobrar.' };
+  return `<section class="hm-hero ev"><div class="hm-brand"><span>${MARCA}</span> · CADERNO DE ERROS</div><h1 style="margin-top:10px">Errar faz parte. Refazer é o que fixa.</h1>
+      <div class="hm-kpis"><div><b>${abertos.length}</b><span>para refazer</span></div><div><b>${fechados.length}</b><span>já corrigidas</span></div></div></section>
+    ${abertos.length ? `<div class="card"><h3>Por que você errou</h3>${Object.entries(cont).sort((x, y) => y[1] - x[1]).map(([k, n]) => { const [, ic, t] = MOT(k); return `<div class="ev-l"><div class="ev-n"><span>${ic} ${esc(t)}</span><b>${n}</b></div><div class="ev-b"><i style="width:${n / abertos.length * 100}%;background:#C0563B"></i></div>${k && dica[k] ? `<div class="small">${dica[k]}</div>` : ''}</div>` }).join('')}${cont[''] ? '<div class="small" style="margin-top:6px">Dica: ao errar, toque no motivo. Assim o caderno mostra onde está o problema.</div>' : ''}</div>
+      ${[...porAula.values()].map(({ au, l }) => `<div class="card exc"><div class="small">${esc(au.disc)}</div><div class="wt">${esc(au.titulo)}</div><div class="small">${plural(l.length, 'questão para refazer', 'questões para refazer')}</div>
+        <div class="errl">${l.map(x => { const [, ic, t] = MOT(x.r.motivo || ''); return `<span>nº ${x.n} · ${ic} ${esc(t)}</span>` }).join('')}</div>
+        <div class="row">${btn(`Refazer as ${l.length}`, 'quizIni', { aula: au.id, modo: 'erradas', nums: l.map(x => x.n).join(',') })}</div></div>`).join('')}`
+      : `<div class="card"><div class="wd">${fechados.length ? 'Você refez e acertou todas as que tinha errado. 👏' : 'Nenhuma questão errada ainda. Quando errar, ela aparece aqui para você refazer.'}</div></div>`}
+    <div class="row">${btn('‹ Voltar ao início', 'aba', { k: 'hoje' }, 'alt')}</div>`;
+};
