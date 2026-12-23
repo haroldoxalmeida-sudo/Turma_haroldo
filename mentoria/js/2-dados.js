@@ -86,11 +86,11 @@ function progressoTopicos(a, ateData) {
   const previstasRev = {};
   planosLib(a.id).forEach(p => diasDe(p).forEach(di => di.tarefas.forEach(t => { if (t.tipo === 'revisao' && t.estado === 'ativa' && t.topicoId && !(regDaTarefa(t.id) || {}).status?.match(/concluida/)) previstasRev[t.topicoId] = (previstasRev[t.topicoId] || 0) + 1 })));
   // aulas de teoria planejadas por tópico (planos já liberados)
-  const aulasTeoria = {}; planosLib(a.id).forEach(p => diasDe(p).forEach(di => di.tarefas.forEach(t => { if (t.tipo === 'teoria' && t.estado === 'ativa' && t.topicoId) (aulasTeoria[t.topicoId] = aulasTeoria[t.topicoId] || []).push(t.id) })));
+  const aulasTeoria = {}; planosLib(a.id).forEach(p => diasDe(p).forEach(di => di.tarefas.forEach(t => { if (t.tipo === 'teoria' && t.estado === 'ativa') [t.topicoId, ...(t.topicosExtra || [])].filter(Boolean).forEach(tp => (aulasTeoria[tp] = aulasTeoria[tp] || []).push(t.id)) })));
   const lista = topicosBase.map(t => {
     const rs = regs.filter(r => r.topicoId === t.id);
     const teo = rs.filter(r => r.tipo === 'teoria');
-    const aulas = aulasTeoria[t.id] || [], aulasPrev = aulas.length, aulasFeitas = aulas.filter(id => rs.some(r => r.tarefaId === id && r.status === 'concluida')).length;
+    const aulas = aulasTeoria[t.id] || [], aulasPrev = aulas.length, aulasFeitas = aulas.filter(id => regs.some(r => r.tarefaId === id && r.status === 'concluida')).length;   // a aula pode valer para mais de um tópico (topicosExtra)
     const conf = confDe(t);
     const teoria = conf ? 'concluida' : aulasPrev && aulasFeitas === aulasPrev ? 'aulasFeitas' : teo.some(r => r.status !== 'nao') || aulasFeitas ? 'andamento' : 'nao';
     const q = somaQ(rs), qSemNovas = somaQ(rs.filter(r => r.q && r.q.consulta === 'sem' && r.q.origem === 'novas' && r.tipo !== 'diagnostico'));

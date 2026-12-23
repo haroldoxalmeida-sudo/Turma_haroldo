@@ -101,16 +101,17 @@ function placarQuiz(a, m) {
 }
 
 // ---------- tela do aluno
-async function iniciarQuiz(a, aulaId, modo = 'todas') {
+async function iniciarQuiz(a, aulaId, modo = 'todas', nums = null) {
   const au = aulasTodas().find(x => x.id === aulaId), m = au && au.partes.questoes;
   if (!m || !m.quiz) return toast('Esta aula ainda não tem questões interativas.', true);
   toast('Carregando as questões…');
   let d; try { d = await Quiz.get(aulaId, m.quiz.versao) } catch (e) { return toast(e.message, true) }
   const rs = respDe(a, aulaId);
   let lista = d.questoes.map(q => q.numero);
+  if (nums && nums.length) { const tem = new Set(lista); lista = nums.filter(n => tem.has(n)) }   // tarefa do dia: só as questões indicadas
   if (modo === 'erradas') { lista = lista.filter(n => rs[n] && !rs[n].ok); if (!lista.length) return toast('Você não tem questões erradas nesta aula.') }
   const i = modo === 'todas' ? Math.max(0, lista.findIndex(n => !rs[n])) : 0;
-  R.quiz = { aula: aulaId, titulo: au.titulo, d, lista, i, modo, sel: null, refazer: modo === 'erradas', tentar: null, comp: false, sessao: {} };
+  R.quiz = { aula: aulaId, titulo: au.titulo, d, lista, nums, i, modo, sel: null, refazer: modo === 'erradas', tentar: null, comp: false, sessao: {} };
   render(); scrollTo(0, 0);
 }
 function telaQuiz(a) {
@@ -124,7 +125,7 @@ function telaQuiz(a) {
     return `${topo2}<div class="card fim"><div style="font-size:42px">✍️</div><h3>${Q.refazer ? 'Refação concluída!' : 'Questões concluídas!'}</h3>
       <div class="wd">Você acertou <b>${ok}</b> de <b>${vals.length}</b>${vals.length < Q.lista.length ? ` (faltam ${Q.lista.length - vals.length} sem resposta)` : ''}.</div>
       ${err ? `<div class="small" style="margin-top:8px">Refazer as que errou ajuda a fixar o que ainda não entrou.</div>` : ''}
-      <div class="row" style="justify-content:center">${btn('Voltar', 'quizSair', {}, 'navy')}${err ? btn(`Refazer as ${err} que errei`, 'quizIni', { aula: Q.aula, modo: 'erradas' }, 'alt') : ''}</div></div>`;
+      <div class="row" style="justify-content:center">${btn('Voltar', 'quizSair', {}, 'navy')}${err ? btn(`Refazer as ${err} que errei`, 'quizIni', { aula: Q.aula, modo: 'erradas', ...(Q.nums ? { nums: Q.nums.join(',') } : {}) }, 'alt') : ''}</div></div>`;
   }
   const num = Q.lista[Q.i], q = porN.get(num), r = Q.refazer ? Q.sessao[num] : rs[num];
   const resp = r && Q.tentar !== num ? r : null;       // já respondida (e o aluno não pediu para tentar de novo)
@@ -137,7 +138,7 @@ function telaQuiz(a) {
     return `<button type="button" class="qalt ${cls}" data-a="quizSel" data-l="${L}" ${mostrou ? 'disabled' : ''}><i>${L}</i><span>${inl(t)}</span></button>`;
   }).join('');
   const depois = mostrou ? `<div class="qres ${resp.ok ? 'ok' : 'x'}"><b>${resp.ok ? '✓ Você acertou!' : `✗ Você marcou ${resp.r}. A resposta é ${q.gabarito}.`}</b></div>
-      <div class="qbrv"><div class="qbrv-t">⚡ RESPOSTA RÁPIDA</div><div>${inl(q.breve)}</div><div class="qgab"><i>${q.gabarito}</i>Gabarito${q.rever ? `<span>Rever: ${esc(q.rever)}</span>` : ''}</div></div>
+      <div class="qbrv"><div class="qgab cima"><i>${q.gabarito}</i>Gabarito${q.rever ? `<span>Rever: ${esc(q.rever)}</span>` : ''}</div><div class="qbrv-t">⚡ RESPOSTA RÁPIDA</div><div>${inl(q.breve)}</div></div>
       ${q.completo ? (Q.comp ? `<div class="qcomp"><div class="hccom">${q.completo}</div></div>` : `<button type="button" class="qduv" data-a="quizComp"><span>💡</span><div><b>Ainda ficou com dúvida?</b>Veja o comentário completo: o assunto explicado e cada alternativa.</div></button>`) : ''}
       <div class="row qnav">${Q.i > 0 ? btn('‹ Anterior', 'quizIr', { i: Q.i - 1 }, 'alt') : '<span></span>'}${!Q.refazer && !resp.ok ? btn('Tentar de novo', 'quizDeNovo', {}, 'alt sm') : ''}${btn(Q.i + 1 < Q.lista.length ? 'Próxima ›' : 'Ver resultado', 'quizIr', { i: Q.i + 1 }, 'navy')}</div>`
     : `<button type="button" class="btn full big navy" data-a="quizResp" ${marcada ? '' : 'disabled'} style="margin-top:12px">Responder</button>
@@ -165,7 +166,7 @@ const camposQuiz = au => {
 };
 
 Object.assign(A, {
-  quizIni: ds => { const a = aluno(R.alunoId); if (a) iniciarQuiz(a, ds.aula, ds.modo || 'todas') },
+  quizIni: ds => { const a = aluno(R.alunoId); if (a) iniciarQuiz(a, ds.aula, ds.modo || 'todas', ds.nums ? ds.nums.split(',').map(Number).filter(Boolean) : null) },
   quizSel: ds => { if (R.quiz) { R.quiz.sel = ds.l; render() } },
   quizResp: () => {
     const Q = R.quiz, a = aluno(R.alunoId); if (!Q || !a || !Q.sel) return;
