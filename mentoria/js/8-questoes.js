@@ -20,18 +20,32 @@ const Quiz = {
     if (!main) throw new Error('As questões desta aula ainda não foram enviadas.');
     const d = { ...main.dados, imagens: { ...(main.dados.imagens || {}) } };
     for (const r of data) if (r.obj_id.startsWith(QZ_PREFIXO + aulaId + '-i') && r.dados && r.dados.nome) d.imagens[r.dados.nome] = r.dados.url;
+    // questões extras: uma linha por lote (qz-<aula>-xN), com numeração própria a partir de 1001
+    d.questoes = [...d.questoes]; d.textos = { ...(d.textos || {}) };
+    for (const r of data.filter(r => r.obj_id.startsWith(QZ_PREFIXO + aulaId + '-x')).sort((x, y) => x.obj_id.localeCompare(y.obj_id))) {
+      const tem = new Set(d.questoes.map(q => q.numero));
+      (r.dados.questoes || []).forEach(q => { if (!tem.has(q.numero)) d.questoes.push({ ...q, extra: true }) });
+      Object.assign(d.textos, r.dados.textos || {}); Object.assign(d.imagens, r.dados.imagens || {});
+    }
     Quiz.cache.set(k, d); return d;
   },
   async put(aulaId, dados) {
     if (PREVIA) throw new Error('Modo visualização: nada é enviado.');
     const base = QZ_PREFIXO + aulaId, imgs = Object.entries(dados.imagens || {});
     const linha = (obj_id, d) => ({ colecao: 'materiais', obj_id, so_mentor: false, aluno_id: null, dados: d });
-    await Quiz.del(aulaId);
+    await sb.from(TABELA).delete().eq('colecao', 'materiais').eq('so_mentor', false).or(`obj_id.eq.${base},obj_id.like.${base}-i*`);   // as extras (-x) ficam
     const rows = [linha(base, { ...dados, imagens: {} }), ...imgs.map(([nome, url], i) => linha(base + '-i' + (i + 1), { nome, url }))];
     for (const r of rows) {
       const { error } = await sb.from(TABELA).upsert([r], { onConflict: 'colecao,obj_id,so_mentor', returning: 'minimal' });
       if (error) throw new Error('Não foi possível gravar as questões: ' + error.message);
     }
+  },
+  async putExtras(aulaId, lote, dados) {
+    if (PREVIA) throw new Error('Modo visualização: nada é enviado.');
+    const r = { colecao: 'materiais', obj_id: QZ_PREFIXO + aulaId + '-x' + lote, so_mentor: false, aluno_id: null, dados };
+    if (JSON.stringify(dados).length > 900000) throw new Error('Este lote passou de 900 KB: divida em dois lotes.');
+    const { error } = await sb.from(TABELA).upsert([r], { onConflict: 'colecao,obj_id,so_mentor', returning: 'minimal' });
+    if (error) throw new Error('Não foi possível gravar as questões extras: ' + error.message);
   },
   async del(aulaId) { if (!PREVIA) await sb.from(TABELA).delete().eq('colecao', 'materiais').eq('so_mentor', false).like('obj_id', QZ_PREFIXO + aulaId + '%') }
 };
@@ -72,7 +86,7 @@ function lerQuestoes(txt) {
     if (LETRAS.indexOf(gab) < 0 || LETRAS.indexOf(gab) >= alts.length) throw new Error(`Questão ${numero}: gabarito “${gab}” inválido.`);
     if (!String(q.comentario_breve || '').trim()) throw new Error(`Questão ${numero}: falta o comentário breve.`);
     return {
-      numero, assunto: String(q.assunto || ''), origem: String(q.origem || ''), real: !!q.real, enunciado: en, alternativas: alts, gabarito: gab,
+      numero, modulo: String(q.modulo || ''), topicos: Array.isArray(q.topicos) ? q.topicos.map(String) : [], assunto: String(q.assunto || ''), origem: String(q.origem || ''), real: !!q.real, enunciado: en, alternativas: alts, gabarito: gab,
       breve: String(q.comentario_breve), rever: String(q.rever || ''), completo: q.comentario_completo_html ? limparHtml(String(q.comentario_completo_html)) : '',
       texto: q.texto_apoio == null || q.texto_apoio === 'None' ? null : String(q.texto_apoio), imagem: q.imagem ? String(q.imagem) : null
     };
@@ -155,7 +169,7 @@ function telaQuiz(a) {
       <div class="small" style="text-align:center;margin-top:8px">${marcada ? 'Confira e toque em Responder.' : 'Escolha uma alternativa.'}</div>
       <div class="row qnav">${Q.i > 0 ? btn('‹ Anterior', 'quizIr', { i: Q.i - 1 }, 'alt sm') : '<span></span>'}${btn('Pular ›', 'quizIr', { i: Q.i + 1 }, 'alt sm')}</div>`;
   return `${topo2}${barra(feitas, Q.lista.length, 'gold')}<div class="small" style="margin:4px 2px 10px">${feitas} de ${plural(Q.lista.length, 'questão respondida', 'questões respondidas')}</div>
-    ${textoHtml}<div class="card qcard"><div class="qtags"><span class="qn">Questão ${Q.nums ? Q.i + 1 : num}</span>${Q.nums ? `<span>nº ${num} da aula</span>` : ''}<span>${q.real ? esc(q.origem) : 'Inédita'}</span>${q.assunto ? `<span>${esc(q.assunto)}</span>` : ''}</div>
+    ${textoHtml}<div class="card qcard"><div class="qtags"><span class="qn">Questão ${Q.nums ? Q.i + 1 : num}</span>${num >= 1000 ? '<span>extra</span>' : Q.nums ? `<span>nº ${num} da aula</span>` : ''}<span>${q.real ? esc(q.origem) : 'Inédita'}</span>${q.assunto ? `<span>${esc(q.assunto)}</span>` : ''}</div>
     <div class="qen">${enun}</div><div class="qalts">${alts}</div></div>${depois}`;
 }
 

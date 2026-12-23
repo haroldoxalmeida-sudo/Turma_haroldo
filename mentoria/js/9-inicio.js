@@ -43,7 +43,15 @@ function tarefaCard(a, p, di, t, i, atual) {
 // ---------- questões extras: as da aula que não estão nas tarefas do plano (e as que o mentor acrescentar)
 function extrasDe(a) {
   const usadas = {}; tarefasLib(a).forEach(t => { const id = aulaIdDe(t); if (id && t.numeros) (usadas[id] = usadas[id] || new Set()); if (id && t.numeros) t.numeros.forEach(n => usadas[id].add(n)) });
-  return aulasDoAluno(a).map(au => { const q = au.partes.questoes; if (!q || !q.quiz) return null; const nums = Array.from({ length: q.quiz.n }, (_, i) => i + 1).filter(n => !(usadas[au.id] && usadas[au.id].has(n))); const rs = respDe(a, au.id); return { au, nums, feitas: nums.filter(n => rs[n]).length } }).filter(x => x && x.nums.length);
+  return aulasDoAluno(a).map(au => {
+    const q = au.partes.questoes; if (!q || !q.quiz) return null;
+    const nums = Array.from({ length: q.quiz.n }, (_, i) => i + 1).filter(n => !(usadas[au.id] && usadas[au.id].has(n)));
+    // extras do mentor: só as dos módulos que o aluno já estudou
+    const lib = modulosLiberados(a, au), est = PREVIA || progressoAula(a, au).feitas > 0;
+    const ex = (q.quiz.extras || []).filter(x => est && (!lib || !x.mod || lib.has(String(x.mod))));
+    const todas = [...nums, ...ex.map(x => x.n)], rs = respDe(a, au.id);
+    return { au, nums: todas, reais: ex.filter(x => x.real).length, ext: ex.length, feitas: todas.filter(n => rs[n]).length };
+  }).filter(x => x && x.nums.length);
 }
 // sequência de dias seguidos com estudo registrado
 function sequencia(a) {
@@ -115,7 +123,7 @@ TA.hoje = function (a) {
 TA.extras = function (a) {
   const ex = extrasDe(a);
   return `<div class="card"><h3>🎯 Questões extras</h3><div class="wd">Para quem quer treinar mais. Elas não contam como tarefa do dia, mas o seu acerto aparece aqui. As questões das provas reais entram aqui por assunto, conforme o mentor acrescenta.</div></div>
-    ${ex.length ? ex.map(x => `<div class="card exc"><div class="small">${esc(x.au.disc)}</div><div class="wt">${esc(x.au.titulo)}</div><div class="small">${x.feitas} de ${plural(x.nums.length, 'questão extra respondida', 'questões extras respondidas')}</div>${barra(x.feitas, x.nums.length, 'gold')}<div class="row">${btn(x.feitas ? 'Continuar' : 'Treinar agora', 'quizIni', { aula: x.au.id, nums: x.nums.join(',') })}</div></div>`).join('') : '<div class="card"><div class="wd">Ainda não há questões extras para as suas aulas.</div></div>'}
+    ${ex.length ? ex.map(x => `<div class="card exc"><div class="small">${esc(x.au.disc)}</div><div class="wt">${esc(x.au.titulo)}</div><div class="small">${x.feitas} de ${plural(x.nums.length, 'questão extra respondida', 'questões extras respondidas')}${x.reais ? ` · ${plural(x.reais, 'questão de prova real', 'questões de provas reais')}` : ''}</div>${barra(x.feitas, x.nums.length, 'gold')}<div class="row">${btn(x.feitas ? 'Continuar' : 'Treinar agora', 'quizIni', { aula: x.au.id, nums: x.nums.join(',') })}</div></div>`).join('') : '<div class="card"><div class="wd">Ainda não há questões extras para as suas aulas.</div></div>'}
     <div class="row">${btn('‹ Voltar ao início', 'aba', { k: 'hoje' }, 'alt')}</div>`;
 };
 
@@ -171,3 +179,32 @@ TA.evolucao = function (a) {
     ${pg ? `<div class="card"><h3>📋 Edital por disciplina</h3>${discs.map(dc => { const it = pg.lista.filter(x => x.t.disc === dc), v = pctVistoN({ lista: it, n: it.length }); return linha(dc, v, 100, `${fmtPct(v)}%`, '#1E7A4F') }).join('')}<div class="row">${btn('Ver o edital completo', 'aba', { k: 'edital' }, 'sm alt')}</div></div>` : ''}
     <div class="row">${btn('‹ Voltar ao início', 'aba', { k: 'hoje' }, 'alt')}</div>`;
 };
+
+// ---------- mentor: lote de questões extras de uma aula
+Object.assign(A, {
+  extrasForm: ds => {
+    const au = aulasTodas().find(x => x.id === ds.id), ex = (au.partes.questoes.quiz.extras || []), lotes = [...new Set(ex.map(x => x.lote))];
+    sheet(`<h2>Questões extras · ${esc(au.titulo)}</h2><div class="small">Opcionais para o aluno treinar mais. Numere a partir de 1001. Cada questão pode trazer "modulo": ela só aparece depois que o aluno estudar esse módulo.${lotes.length ? ` Já enviados: ${lotes.map(l => 'lote ' + l + ' (' + ex.filter(x => x.lote === l).length + ')').join(', ')}.` : ''}</div>
+      <form class="f" data-f="extras" data-id="${au.id}"><label>Número do lote</label><input name="lote" type="number" min="1" value="${lotes.length ? Math.max(...lotes) + 1 : 1}" required><div class="hint">Mandar de novo o mesmo número substitui aquele lote.</div>
+      <div class="g2"><div><div class="hint">Questões (.json)</div><input type="file" name="quiz" accept="application/json,.json" required></div><div><div class="hint">Textos de apoio (.json, se houver)</div><input type="file" name="quizTxt" accept="application/json,.json"></div></div>
+      <div class="hint" style="margin-top:6px">Imagens (se houver)</div><input type="file" name="quizImg" accept="image/png,image/jpeg,image/webp,image/gif" multiple>
+      <div class="row end"><button class="btn">Enviar lote</button></div></form>`);
+  }
+});
+Object.assign(FS, {
+  async extras(f, v) {
+    const au = aulasTodas().find(x => x.id === f.dataset.id), m = au && au.partes.questoes, lote = +v.lote;
+    if (!m || !m.quiz || !(lote >= 1)) return erroForm(f, 'Escolha a aula e o número do lote.');
+    let pk; try { pk = await pacoteQuestoes(f) } catch (e) { return erroForm(f, e.message) }
+    if (!pk) return erroForm(f, 'Envie o arquivo das questões.');
+    const ruins = pk.questoes.filter(q => q.numero < 1001).map(q => q.numero); if (ruins.length) return erroForm(f, `Numere as extras a partir de 1001 (veja: ${ruins.slice(0, 5).join(', ')}).`);
+    const outros = new Set((m.quiz.extras || []).filter(x => x.lote !== lote).map(x => x.n)), rep = pk.questoes.filter(q => outros.has(q.numero)).map(q => q.numero);
+    if (rep.length) return erroForm(f, `Os números ${rep.join(', ')} já estão em outro lote.`);
+    const bt = f.querySelector('button.btn'); bt.disabled = true; bt.textContent = 'Enviando…';
+    try { await Quiz.putExtras(au.id, lote, pk) } catch (e) { bt.disabled = false; bt.textContent = 'Enviar lote'; return erroForm(f, e.message) }
+    const ant = clone(m.quiz);
+    m.quiz.extras = [...(m.quiz.extras || []).filter(x => x.lote !== lote), ...pk.questoes.map(q => ({ n: q.numero, mod: q.modulo || '', real: !!q.real, lote }))].sort((x, y) => x.n - y.n);
+    m.quiz.versao = agora();
+    if (salvar()) { fechar(); toast(`Lote ${lote}: ${plural(pk.questoes.length, 'questão extra enviada', 'questões extras enviadas')}.`); render() } else { m.quiz = ant; erroForm(f, 'Não foi possível gravar.') }
+  }
+});
