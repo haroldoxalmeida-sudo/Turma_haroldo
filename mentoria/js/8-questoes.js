@@ -11,19 +11,29 @@ const LETRAS = 'ABCDE';
 
 const Quiz = {
   cache: new Map(),
+  // cada imagem vai numa linha própria (qz-<aula>-iN): o banco limita cada linha a 1 MB
   async get(aulaId, versao) {
     const k = aulaId + '|' + (versao || ''), c = Quiz.cache.get(k); if (c) return c;
-    const { data, error } = await sb.from(TABELA).select('dados').eq('colecao', 'materiais').eq('obj_id', QZ_PREFIXO + aulaId).eq('so_mentor', false).maybeSingle();
+    const { data, error } = await sb.from(TABELA).select('obj_id,dados').eq('colecao', 'materiais').eq('so_mentor', false).like('obj_id', QZ_PREFIXO + aulaId + '%');
     if (error) throw new Error('Não foi possível carregar as questões: ' + error.message);
-    if (!data) throw new Error('As questões desta aula ainda não foram enviadas.');
-    Quiz.cache.set(k, data.dados); return data.dados;
+    const main = (data || []).find(r => r.obj_id === QZ_PREFIXO + aulaId);
+    if (!main) throw new Error('As questões desta aula ainda não foram enviadas.');
+    const d = { ...main.dados, imagens: { ...(main.dados.imagens || {}) } };
+    for (const r of data) if (r.obj_id.startsWith(QZ_PREFIXO + aulaId + '-i') && r.dados && r.dados.nome) d.imagens[r.dados.nome] = r.dados.url;
+    Quiz.cache.set(k, d); return d;
   },
   async put(aulaId, dados) {
     if (PREVIA) throw new Error('Modo visualização: nada é enviado.');
-    const { error } = await sb.from(TABELA).upsert([{ colecao: 'materiais', obj_id: QZ_PREFIXO + aulaId, so_mentor: false, aluno_id: null, dados }], { onConflict: 'colecao,obj_id,so_mentor', returning: 'minimal' });
-    if (error) throw new Error('Não foi possível gravar as questões: ' + error.message);
+    const base = QZ_PREFIXO + aulaId, imgs = Object.entries(dados.imagens || {});
+    const linha = (obj_id, d) => ({ colecao: 'materiais', obj_id, so_mentor: false, aluno_id: null, dados: d });
+    await Quiz.del(aulaId);
+    const rows = [linha(base, { ...dados, imagens: {} }), ...imgs.map(([nome, url], i) => linha(base + '-i' + (i + 1), { nome, url }))];
+    for (const r of rows) {
+      const { error } = await sb.from(TABELA).upsert([r], { onConflict: 'colecao,obj_id,so_mentor', returning: 'minimal' });
+      if (error) throw new Error('Não foi possível gravar as questões: ' + error.message);
+    }
   },
-  async del(aulaId) { if (!PREVIA) await sb.from(TABELA).delete().eq('colecao', 'materiais').eq('obj_id', QZ_PREFIXO + aulaId).eq('so_mentor', false) }
+  async del(aulaId) { if (!PREVIA) await sb.from(TABELA).delete().eq('colecao', 'materiais').eq('so_mentor', false).like('obj_id', QZ_PREFIXO + aulaId + '%') }
 };
 
 // ---------- limpeza do HTML (só o que os comentários usam)
@@ -77,7 +87,7 @@ function lerTextos(txt) {
 }
 const lerImagem = f => new Promise((ok, erro) => {
   if (!/^image\/(png|jpe?g|webp|gif)$/.test(f.type)) return erro(new Error(`“${f.name}” não é uma imagem PNG, JPG, WEBP ou GIF.`));
-  if (f.size > 1.5 * 1048576) return erro(new Error(`A imagem “${f.name}” passa de 1,5 MB.`));
+  if (f.size > 700 * 1024) return erro(new Error(`A imagem “${f.name}” passa de 700 KB: diminua antes de enviar.`));
   const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = () => erro(new Error('Não foi possível ler ' + f.name)); r.readAsDataURL(f);
 });
 // Monta o pacote; devolve null se nenhum arquivo de questões foi enviado
