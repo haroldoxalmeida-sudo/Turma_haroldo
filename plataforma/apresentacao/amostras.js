@@ -8,9 +8,9 @@
      local: 'aula',               // 'aula' (pacote por aula) ou 'legislacao'
      tipo: 'Teoria completa',     // Teoria completa, Questões comentadas, Mapa mental, Flashcards ou Legislação
      titulo: 'Sinais vitais',
-     capa: '../amostras/sinais-vitais-capa.jpg',
-     previa: '../amostras/sinais-vitais-pagina.jpg',   // opcional: abre na própria página
-     arquivo: '../amostras/sinais-vitais.pdf',         // opcional: abre o PDF
+     capa: 'amostras/sinais-vitais-capa.jpg',
+     previa: 'amostras/sinais-vitais-pagina.jpg',   // opcional: abre na própria página
+     arquivo: 'amostras/sinais-vitais.pdf',         // opcional: abre o PDF
      botao: 'Ver amostra' } */
 window.AMOSTRAS = [];
 
