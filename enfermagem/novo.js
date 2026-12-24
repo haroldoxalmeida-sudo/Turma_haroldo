@@ -121,7 +121,7 @@
   Aluno.abrirDia = function (sid, d) { if (!NOVO()) return abrirDia0.call(this, sid, d); this.nfS = sid; this.nfE = +d; this.ir('inicio'); setTimeout(() => $('nfDia')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60) };
 
   // ---------- TESTE GRÁTIS, sem cadastro: a mesma tela do aluno, com a Etapa 1 aberta
-  const cargo0 = Demo.renderCargo, feitosD = new Set(); let etD = 1;
+  const cargo0 = Demo.renderCargo, feitosD = new Set();
   Demo.renderCargo = function () {
     const t = (this.trilhas || []).find(x => x.slug === this.cargo);
     if (!t || !Object.values(ASSIN).includes(t.slug)) return cargo0.call(this);
@@ -129,29 +129,48 @@
     if (!history.state?.demoCargo) history.pushState({ demoCargo: t.slug }, '');
     $('ttl').textContent = 'Teste grátis, sem cadastro';
     const its = t.itens || [], c = conta(its), n = c.filter(i => feitosD.has(i.id)).length, pl = t.plano || {}, pct = c.length ? Math.round(n / c.length * 100) : 0;
-    const wa = `https://wa.me/5565996818656?text=${encodeURIComponent(`Oi Haroldo! Testei a Turma de Enfermagem (${t.nome}) e quero assinar.`)}`;
-    const preso = etD === 6 ? 'Simulado da semana' : (pl[etD] || []).join(' + ');
-    el.innerHTML = `<div class="demo nf">
-      <section class="nf-hero"><div class="nf-top"><div class="grow"><div class="nf-k">Teste grátis · ${esc(t.nome)}</div><h1>Semana 1 · <span style="white-space:nowrap">Etapa ${etD}</span> <small>de 6</small></h1><p>É a mesma tela do assinante. A Etapa 1 está toda aberta para você estudar agora.</p></div><div class="nf-ring" style="--p:${pct}"><b>${pct}%</b><span>da Etapa 1</span></div></div></section>
-      <div class="nf-sems">${Object.values(ASSIN).map(sl => (this.trilhas || []).find(x => x.slug === sl)).filter(Boolean).map(x => `<button class="${x === t ? 'on' : ''}" data-nfc="${x.slug}">${esc(x.nome)}</button>`).join('')}</div>
-      <div class="nf-t">Toque numa etapa</div>${trilhaHtml(6, etD, d => d === 1 ? (n === c.length && n ? 'ok' : 'at') : 'lk')}
-      <section class="nf-dia" id="nfDia">${etD === 1 ? `<div class="nf-t" style="margin:0">Estude agora, de graça</div><h2>${esc(arruma(its).map(x => x[0]).join(' + '))}</h2><div class="sm">${n} de ${c.length} tarefas feitas</div><div class="nf-bar"><i style="width:${pct}%"></i></div>${blocos(its, feitosD, 'data-nfd')}<p class="sm">No teste, suas respostas e marcações não ficam salvas.</p>`
-        : `<div class="nf-lock"><h2>${esc(preso)}</h2><p class="sm">Esta etapa abre para quem assina: ${PRECO} por mês, no Pix.</p><a class="wa" href="${wa}" target="_blank" rel="noopener">Quero assinar pelo WhatsApp</a><button class="btn sec2" style="margin-top:10px" data-nfe="1">Voltar para a etapa grátis</button></div>`}</section>
-      <div class="nf-g">${caixa('⏱', 'Simulado curto', '10 questões da Etapa 1, com tempo e resultado por matéria', 'Fazer', 'data-nfsim')}</div>
-      <section class="nf-dia"><h2>O que o assinante recebe</h2><p class="sm" style="margin-top:6px">Língua Portuguesa, Matemática, Informática e os conhecimentos de enfermagem do cargo, com aulas completas, mapas mentais, questões comentadas, questões extras, flashcards, caderno de erros e evolução por disciplina.</p>
-        <a class="wa" href="${wa}" target="_blank" rel="noopener">Quero assinar pelo WhatsApp</a><button class="btn sec2" style="margin-top:10px" data-assinar>Já assinei: criar minha conta</button></section></div>
+    const wa = `https://wa.me/5565996818656?text=${encodeURIComponent(`Oi Haroldo! Testei a Turma de Enfermagem (${t.nome}) e quero assinar por ${PRECO} por mês.`)}`;
+    const ics = { [ASSIN.tecnico]: '🩺', [ASSIN.enfermeiro]: '🏥' }, [reais, cent] = PRECO.replace('R$ ', '').split(',');
+    const valor = `<div class="nd-v"><small>R$</small><b>${reais}</b><span>,${cent}<em>por mês</em></span></div>`;
+    const nomeEt = d => d === 6 ? 'Simulado curto' : (pl[d] || []).join(' + ');
+    // cada disciplina: a aula em destaque e, embaixo, o que vem junto com ela
+    const cartao = i => { const f = feitosD.has(i.id), [ic, nome, bt] = TIPO(i), aula = i.categoria === 'aula'; return `<div class="${aula ? 'nd-au' : 'nd-c'} ${f ? 'ok' : ''}"><button class="nd-ck" data-nfd="${i.id}" aria-label="${f ? 'Desmarcar' : 'Marcar como feito'}: ${esc(nome)}">${f ? '✓' : ''}</button><span class="nd-ic">${ic}</span><div class="grow"><small>${nome}</small>${aula ? `<b>${esc(corta(i.titulo))}</b>` : ''}</div><button class="nf-b" ${abre(i)}>${bt}</button></div>` };
+    const estudo = arruma(its).map(([d, l]) => `<div class="nd-d" style="--c:${corDisc(d)}"><h3>${esc(d)}</h3>${l.filter(i => i.categoria === 'aula').map(cartao).join('')}<div class="nd-cs">${l.filter(i => i.categoria !== 'aula').map(cartao).join('')}</div></div>`).join('');
+    const inclui = [['📖', 'Aulas completas', 'Para ler na tela ou baixar em PDF'], ['🧠', 'Mapas mentais', 'O resumo visual para revisar'], ['🎯', 'Questões de provas reais', 'Comentadas uma a uma'], ['✍️', 'Questões inéditas e extras', 'Para treinar mais'], ['🃏', 'Flashcards', 'Os difíceis voltam antes'], ['📕', 'Caderno de erros', 'Refaça o que errou']];
+    el.innerHTML = `<div class="demo nf nd">
+      <section class="nd-h"><svg viewBox="0 0 400 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 34H96l9-10 9 10h16l7 8 11-38 12 50 9-20h26l10-9 10 9H400"/></svg>
+        <div class="nd-tag">Concursos de enfermagem</div><h1>Estude a Etapa 1 de graça, sem cadastro</h1>
+        <p>Teste como ${esc(t.nome)}: aula, mapa mental, questões e flashcards. Gostou? Assine e libere o resto.</p>
+        <div class="nd-p">${valor}<div class="grow">Assinatura mensal no Pix, com a parte básica e a parte específica.</div></div>
+        <div class="nd-bs"><button class="nf-b" data-nfir>Testar grátis</button><a class="nf-b zap" href="${wa}" target="_blank" rel="noopener">Quero assinar</a></div></section>
+      <h2 class="nd-t">Qual é o seu cargo?</h2>
+      <div class="nd-cg">${Object.values(ASSIN).map(sl => (this.trilhas || []).find(x => x.slug === sl)).filter(Boolean).map(x => `<button class="${x === t ? 'on' : ''}" data-nfc="${x.slug}" aria-pressed="${x === t}"><span>${ics[x.slug]}</span><b>${esc(x.nome)}</b><small>${x === t ? 'Você está testando este' : 'Tocar para testar'}</small></button>`).join('')}</div>
+      <section class="nf-dia" id="nfDia"><div class="nd-top"><div class="grow"><span class="nd-gr">Grátis</span><h2>Etapa 1</h2><div class="sm">${n ? `${n} de ${c.length} tarefas feitas` : 'Comece pela aula e siga a ordem'}</div></div><div class="nd-r" style="--p:${pct}"><b>${pct}%</b></div></div>${estudo}
+        <div class="nd-sim"><span>⏱</span><div class="grow"><b>Simulado curto</b><div class="sm">10 questões com tempo e resultado por matéria</div></div><button class="nf-b" data-nfsim>Fazer</button></div>
+        <p class="sm" style="margin:12px 0 0">No teste, suas respostas e marcações não ficam salvas.</p></section>
+      <h2 class="nd-t">O que você libera ao assinar</h2>
+      <section class="nd-l">${[2, 3, 4, 5, 6].filter(nomeEt).map(d => `<div><i>${d === 6 ? '🏆' : d}</i><div class="grow"><small>Etapa ${d}</small><b>${esc(nomeEt(d))}</b></div><span aria-label="Só para assinantes">🔒</span></div>`).join('')}<p>Depois vem a Semana 2, com saúde do adulto, da mulher e da criança, urgência e saúde mental.</p>
+        <a class="nf-b zap" href="${wa}" target="_blank" rel="noopener">Liberar tudo por ${PRECO} por mês</a></section>
+      <h2 class="nd-t">O que você usa para estudar</h2>
+      <div class="nd-in">${inclui.map(([ic, a, d]) => `<div><span>${ic}</span><b>${a}</b><small>${d}</small></div>`).join('')}</div>
+      <section class="nd-as" id="ndAssina"><h2>Assinatura mensal</h2>${valor}<p>Uma só assinatura: Língua Portuguesa, Matemática, Informática e enfermagem para o seu cargo.</p>
+        <ol><li>Chame o Haroldo no WhatsApp</li><li>Crie a sua conta e faça o Pix de ${PRECO}</li><li>Seu acesso é liberado no mesmo dia</li></ol>
+        <a class="nf-b zap" href="${wa}" target="_blank" rel="noopener">Quero assinar pelo WhatsApp</a><button class="nf-b nd-ln" data-assinar>Já assinei: criar minha conta</button></section></div>
       <div class="dbarra"><div><b>${PRECO}</b><small>por mês, no Pix</small></div><a class="btn" href="${wa}" target="_blank" rel="noopener">Quero assinar</a></div>`;
     this.ligarItens(el);
     const ver = () => this.renderCargo();
     el.querySelectorAll('[data-nfd]').forEach(b => b.onclick = () => { const i = b.dataset.nfd; feitosD.has(i) ? feitosD.delete(i) : feitosD.add(i); ver() });
-    el.querySelectorAll('[data-nfe]').forEach(b => b.onclick = () => { etD = +b.dataset.nfe; ver(); $('nfDia').scrollIntoView({ behavior: 'smooth', block: 'start' }) });
-    el.querySelectorAll('[data-nfc]').forEach(b => b.onclick = () => { this.cargo = b.dataset.nfc; etD = 1; ver() });
+    el.querySelectorAll('[data-nfir]').forEach(b => b.onclick = () => $('nfDia').scrollIntoView({ behavior: 'smooth', block: 'start' }));
+    el.querySelectorAll('[data-nfc]').forEach(b => b.onclick = () => { this.cargo = b.dataset.nfc; feitosD.clear(); ver() });
     el.querySelectorAll('[data-nfsim]').forEach(b => b.onclick = async () => {
       b.disabled = true; const mats = its.filter(i => i.categoria === 'questoes'), dd = new Map(mats.map(i => [i.id, i.disciplina]));
       const { data } = await sb.from('questoes').select('id,material_id').in('material_id', [...dd.keys()]);
       provaCurta((await cheias(sorteia((data || []).map(q => q.id)).slice(0, 14), q => dd.get(q.material_id))).slice(0, 10)); b.disabled = false;
     });
   };
+  // o valor da assinatura de enfermagem aparece igual em toda a área do aluno (renovação, conta e acesso)
+  const iniciar0 = Aluno.iniciar;
+  Aluno.iniciar = function () { cfg = { ...cfg, valor_mensal: PRECO }; return iniciar0.call(this) };
   // link direto do teste: enfermagem/tecnico/ e enfermagem/enfermeiro/
   const quer = ASSIN[new URLSearchParams(location.search).get('cargo')];
   if (quer) Demo.cargo = quer;
