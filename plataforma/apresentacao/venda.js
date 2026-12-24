@@ -9,7 +9,7 @@
   // questão
   $$('.exp').forEach(function (ex) { var op = $('.op', ex), re = $('.re', ex); $$('button', op).forEach(function (b) { b.onclick = function () { var g = op.dataset.g, ok = b.dataset.k === g; $$('button', op).forEach(function (x) { x.disabled = true; if (x.dataset.k === g) x.classList.add('ok') }); if (!ok) b.classList.add('no'); var rs = $('.rs', re); rs.textContent = ok ? 'Você acertou. Veja a mini aula:' : 'Não foi dessa vez. Veja a mini aula:'; rs.classList.toggle('e', !ok); re.hidden = false; re.scrollIntoView({ block: 'nearest' }) } }) });
   // mapa mental ampliado
-  $$('[data-amp]').forEach(function (b) { b.onclick = function () { var dl = $('dialog'), p = document.createElement('img'), f = document.createElement('button'); dl.innerHTML = ''; p.src = b.dataset.amp; p.alt = $('img', b).alt; f.className = 'bt vz fx'; f.textContent = 'Fechar'; f.onclick = function () { dl.close() }; dl.append(f, p); dl.showModal(); dl.scrollTop = 0 } });
+  $$('[data-amp]').forEach(function (b) { b.onclick = function () { var dl = $('dialog'), p = document.createElement('img'), f = document.createElement('button'); dl.innerHTML = ''; p.src = b.dataset.amp; p.alt = $('img', b).alt; f.className = 'bt vz fx'; f.textContent = 'Fechar'; f.onclick = function () { dl.close() }; var z = document.createElement('div'); z.className = 'zm'; z.tabIndex = 0; z.append(p); dl.append(f, z); dl.showModal(); z.scrollTop = 0 } });
   // quantidades confirmadas e amostras do cargo escolhido
   function monta() {
   $$('[data-r] small').forEach(function (x) { x.remove() });
