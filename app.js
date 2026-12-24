@@ -15,6 +15,7 @@ let modo = 'entrar', usuario = null, ehAdmin = false, cfg = {}, trilhas = [], in
 // nome do arquivo que o aluno recebe ao baixar ou salvar em PDF
 const nomeArq = i => ['Haroldo Concurso', i.disciplina, String(i.titulo || 'Material').replace(/:\s*/g, ' - ')].filter(Boolean).join(' - ').replace(/[\\/?*"<>|]+/g, ' ').replace(/\s+/g, ' ').trim();
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const rt = s => esc(s).replace(/&lt;(\/?)(u|i|b)&gt;/g, '<$1$2>'); // enunciado/alternativa: só sublinhado, itálico e negrito da prova original
 const hoje = () => { const d = new Date(); d.setHours(0, 0, 0, 0); return d };
 const dataLocal = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d) };
 const addDias = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x };
@@ -1832,7 +1833,7 @@ const Quiz = {
     const { data: qs, error } = await sb.from('questoes').select('*').eq('material_id', matId).order('ordem');
     if (error || !qs?.length) { $('jCorpo').innerHTML = '<div class="empty"><h3>Não foi possível preparar o PDF.</h3><p>Verifique sua internet e tente de novo.</p></div>'; return }
     const LT = 'ABCDE', gabT = q => q.tipo === 'ce' ? (q.gabarito === 'C' ? 'Certo' : 'Errado') : 'letra ' + q.gabarito;
-    const enun = (q, i) => `<div class="pq"><div class="pqn">Questão ${i + 1}${q.assunto ? ' · ' + esc(q.assunto.split(' · Real: ')[0]) : ''}</div>${q.texto_base ? `<div class="pqt">${q.texto_base.startsWith('<svg') ? q.texto_base : esc(q.texto_base)}</div>` : ''}<div class="pqe">${esc(q.enunciado)}</div>${q.tipo === 'ce' ? '<p>(   ) Certo   (   ) Errado</p>' : `<ol class="palt">${(q.alternativas || []).map((t, k) => `<li><b>${LT[k]})</b> ${esc(t)}</li>`).join('')}</ol>`}</div>`;
+    const enun = (q, i) => `<div class="pq"><div class="pqn">Questão ${i + 1}${q.assunto ? ' · ' + esc(q.assunto.split(' · Real: ')[0]) : ''}</div>${q.texto_base ? `<div class="pqt">${q.texto_base.startsWith('<svg') ? q.texto_base : esc(q.texto_base)}</div>` : ''}<div class="pqe">${rt(q.enunciado)}</div>${q.tipo === 'ce' ? '<p>(   ) Certo   (   ) Errado</p>' : `<ol class="palt">${(q.alternativas || []).map((t, k) => `<li><b>${LT[k]})</b> ${rt(t)}</li>`).join('')}</ol>`}</div>`;
     let h = `<h2>${esc(titulo)}</h2><p>Parte 1: resolva as ${qs.length} questões. Parte 2: confira os comentários. No fim, o gabarito.</p><h2>Parte 1 · Questões para resolver</h2>` + qs.map(enun).join('');
     h += '<h2 class="pbreak">Parte 2 · Questões comentadas</h2>';
     for (const [i, q] of qs.entries()) h += `<div class="pbloco">${enun(q, i)}<div class="qcom"><div class="qct">Comentário</div>${limpaHtml(q.comentario || '')}${await esqHtml(q)}${q.armadilha ? `<div class="qbox arm"><div class="qbt">⚠️ Armadilha</div>${limpaHtml(q.armadilha)}</div>` : ''}<p class="qgab">Gabarito: ${gabT(q)}</p></div></div>`;
@@ -1869,8 +1870,8 @@ const Quiz = {
     $('jCorpo').innerHTML = `<div class="qbar"><div style="width:${Math.round(i / this.fila.length * 100)}%"></div></div>
       <div class="qmeta"><b>Questão ${i + 1}</b><span>de ${this.fila.length}</span>${q.tipo === 'ce' ? '<em class="qtag">Certo ou Errado</em>' : ''}</div>${q.assunto ? `<div class="qtags"><span class="qassunto">${esc(q.assunto.split(' · Real: ')[0])}</span>${q.assunto.includes(' · Real: ') ? `<span class="qreal">⭐ Questão real · ${esc(q.assunto.split(' · Real: ')[1])}</span>` : ''}</div>` : ''}
       ${q.texto_base ? `<details class="qtexto" ${i === 0 || this.fila[i - 1]?.texto_base !== q.texto_base ? 'open' : ''}><summary>📄 Leia o texto</summary><div>${q.texto_base.startsWith('<svg') ? q.texto_base : esc(q.texto_base)}</div></details>` : ''}
-      <div class="qenun">${esc(q.enunciado)}</div>
-      <div class="qops ${q.tipo === 'ce' ? 'ce' : ''}">${ops.map(([L, t]) => `<button class="qop" data-op="${L}">${q.tipo === 'ce' ? '' : `<b class="ql">${L}</b>`}<span>${esc(t)}</span></button>`).join('')}</div>
+      <div class="qenun">${rt(q.enunciado)}</div>
+      <div class="qops ${q.tipo === 'ce' ? 'ce' : ''}">${ops.map(([L, t]) => `<button class="qop" data-op="${L}">${q.tipo === 'ce' ? '' : `<b class="ql">${L}</b>`}<span>${rt(t)}</span></button>`).join('')}</div>
       <div id="qFeed"></div>`;
     $('jCorpo').scrollTop = 0;
     $('jCorpo').querySelectorAll('.qop').forEach(b => b.onclick = () => this.responder(q, b.dataset.op));
@@ -1948,9 +1949,9 @@ const Prova = {
     $('jCorpo').innerHTML = `<div class="pv-top"><span id="pTimer" class="pv-timer"></span><span class="wd">${resp}/${n} respondidas</span><button class="dl alt" id="pMapa">Questões</button></div>
       <div id="pGrade" class="pv-grade hidden">${this.qs.map((x, k) => `<button class="pv-n ${this.st.marc[x.id] ? 'ok' : ''} ${k === i ? 'at' : ''}" data-ir="${k}">${k + 1}</button>`).join('')}</div>
       <div class="qmeta">Questão ${i + 1} de ${n} · ${esc(this.disc(q))}${q.tipo === 'ce' ? ' · <b>Certo ou Errado</b>' : ''}</div>
-      ${q.texto_base ? `<details class="qtexto" ${i === 0 || this.qs[i - 1]?.texto_base !== q.texto_base ? 'open' : ''}><summary>📄 Leia o texto</summary><div>${esc(q.texto_base)}</div></details>` : ''}
-      <div class="qenun">${esc(q.enunciado)}</div>
-      <div class="qops ${q.tipo === 'ce' ? 'ce' : ''}">${ops.map(([L, t]) => `<button class="qop ${marc === L ? 'marc' : ''}" data-op="${L}"><b>${q.tipo === 'ce' ? '' : L + ')'}</b> <span>${esc(t)}</span></button>`).join('')}</div>
+      ${q.texto_base ? `<details class="qtexto" ${i === 0 || this.qs[i - 1]?.texto_base !== q.texto_base ? 'open' : ''}><summary>📄 Leia o texto</summary><div>${q.texto_base.startsWith('<svg') ? q.texto_base : esc(q.texto_base)}</div></details>` : ''}
+      <div class="qenun">${rt(q.enunciado)}</div>
+      <div class="qops ${q.tipo === 'ce' ? 'ce' : ''}">${ops.map(([L, t]) => `<button class="qop ${marc === L ? 'marc' : ''}" data-op="${L}"><b>${q.tipo === 'ce' ? '' : L + ')'}</b> <span>${rt(t)}</span></button>`).join('')}</div>
       <div class="pv-nav"><button class="btn sec2" id="pAnt" ${i ? '' : 'disabled'}>‹ Anterior</button><button class="btn" id="pProx">${i + 1 < n ? 'Próxima ›' : 'Revisar e entregar'}</button></div>
       <button class="btn sec2" id="pEnt" style="margin-top:8px">Entregar o simulado</button>`;
     $('jCorpo').scrollTop = 0; this.relogio(); clearInterval(this.tm); this.tm = setInterval(() => this.relogio(), 1000);
@@ -2013,9 +2014,9 @@ const Prova = {
     const gab = q.tipo === 'ce' ? (q.gabarito === 'C' ? 'Certo' : 'Errado') : 'letra ' + q.gabarito;
     $('jCorpo').innerHTML = `<div class="qbar"><div style="width:${Math.round((i + 1) / n * 100)}%"></div></div>
       <div class="qmeta">Correção · questão ${i + 1} de ${n}${q.assunto ? ' · ' + esc(q.assunto) : ''}</div>
-      ${q.texto_base ? `<details class="qtexto"><summary>📄 Leia o texto</summary><div>${esc(q.texto_base)}</div></details>` : ''}
-      <div class="qenun">${esc(q.enunciado)}</div>
-      <div class="qops ${q.tipo === 'ce' ? 'ce' : ''}">${ops.map(([L, t]) => `<button class="qop ${L === q.gabarito ? 'certa' : L === marc ? 'errada' : ''}" disabled><b>${q.tipo === 'ce' ? '' : L + ')'}</b> <span>${esc(t)}</span></button>`).join('')}</div>
+      ${q.texto_base ? `<details class="qtexto"><summary>📄 Leia o texto</summary><div>${q.texto_base.startsWith('<svg') ? q.texto_base : esc(q.texto_base)}</div></details>` : ''}
+      <div class="qenun">${rt(q.enunciado)}</div>
+      <div class="qops ${q.tipo === 'ce' ? 'ce' : ''}">${ops.map(([L, t]) => `<button class="qop ${L === q.gabarito ? 'certa' : L === marc ? 'errada' : ''}" disabled><b>${q.tipo === 'ce' ? '' : L + ')'}</b> <span>${rt(t)}</span></button>`).join('')}</div>
       <div class="qres ${marc === q.gabarito ? 'ok' : 'no'}">${!marc ? '⬜ Em branco.' : marc === q.gabarito ? '✅ Você acertou.' : '❌ Você marcou ' + (q.tipo === 'ce' ? (marc === 'C' ? 'Certo' : 'Errado') : marc) + '.'}</div>
       <div class="qcom"><div class="qct">Comentário</div>${limpaHtml(q.comentario)}<div class="qesq"></div>
       ${q.como_cobra ? `<div class="qbox cobra"><div class="qbt">🎯 ${q.como_cobra.startsWith('<b>') ? 'Ponto de atenção' : 'Como a banca cobra'}</div>${limpaHtml(q.como_cobra.replace(/^<b>[^<]*<\/b>\s*/, ''))}</div>` : ''}
