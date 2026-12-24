@@ -14,8 +14,15 @@
   function janela(tit, no, classe) { var dl = $('dialog'), t = document.createElement('div'), h = document.createElement('h2'), f = document.createElement('button'), z = document.createElement('div'); dl.innerHTML = ''; t.className = 'jt'; h.textContent = tit; f.className = 'bt vz fx'; f.textContent = 'Fechar'; f.onclick = function () { dl.close() }; z.className = 'zm ' + (classe || ''); z.tabIndex = 0; t.append(h, f); z.append(no); dl.append(t, z); dl.setAttribute('aria-label', tit); dl.showModal(); z.scrollTop = 0; z.scrollLeft = 0 }
   function foto(src, alt) { var p = document.createElement('img'); p.src = src; p.alt = alt; return p }
   // amostra com uma ou mais páginas, uma embaixo da outra
-  function pags(a) { return a.previas || (a.previa ? [a.previa] : []) }
-  function folhas(a) { var l = pags(a), d = document.createElement('div'); d.className = 'fol'; var dc = document.createElement('p'); dc.className = 'fol-f'; dc.textContent = 'Toque na página para ampliar.'; d.append(dc); l.forEach(function (s, i) { var m = foto(s, a.tipo + ', ' + a.titulo + ': página ' + (i + 1) + ' da amostra'); m.loading = i ? 'lazy' : 'eager'; m.onclick = function () { m.classList.toggle('gr') }; d.append(m) }); var p = document.createElement('p'); p.className = 'fol-f'; p.textContent = 'Esta é só uma amostra. O material completo faz parte da assinatura de R$ 49,99 por mês.'; d.append(p); janela(a.tipo + ': ' + a.titulo, d, 'mp') }
+  function pags(a) { return (a.previas || (a.previa ? [a.previa] : [])).map(function (x) { return typeof x === 'string' ? [x] : x }) }
+  function daqui(k) { return (window.AMOSTRAS || []).filter(function (x) { return x.chave === k && (x.cargo === cargo || x.cargo === 'todos') && pags(x).length })[0] }
+  function folhas(a) {
+    var l = pags(a), d = document.createElement('div'); d.className = 'fol';
+    var dc = document.createElement('p'); dc.className = 'fol-f'; dc.textContent = l.length + ' páginas de ' + a.titulo + '. Toque na página para ampliar.'; d.append(dc);
+    l.forEach(function (s, i) { var g = document.createElement('figure'), m = foto(s[0], a.tipo + ', ' + a.titulo + ': página ' + (i + 1) + ' da amostra'), c = document.createElement('figcaption'); if (s[1]) { m.width = s[1]; m.height = s[2] } m.loading = i < 2 ? 'eager' : 'lazy'; m.onclick = function () { m.classList.toggle('gr') }; c.textContent = 'Página ' + (i + 1) + ' de ' + l.length; g.append(c, m); d.append(g) });
+    var f = document.createElement('div'); f.className = 'fol-c'; f.innerHTML = '<p><b>Gostou? Isto é só uma amostra.</b><br>O curso completo está na assinatura de R$ 49,99 por mês.</p>'; var z = document.createElement('a'); z.className = 'bt'; z.href = 'https://wa.me/5565996818656?text=' + encodeURIComponent('Olá! Vi a amostra e quero saber da assinatura de Enfermagem.'); z.target = '_blank'; z.rel = 'noopener'; z.textContent = 'Chamar no WhatsApp'; f.append(z); d.append(f);
+    janela(a.tipo, d, 'fl')
+  }
   function mapa(b) { janela('Mapa mental', foto(b.dataset.amp, $('img', b).alt), 'mp') }
   $$('[data-amp]').forEach(function (b) { b.onclick = function () { mapa(b) } });
   // flashcards de amostra (cartões da plataforma)
@@ -30,25 +37,25 @@
   // recursos embaixo da foto: abrem a amostra na própria tela
   var TP = { teoria: ['Teoria completa', '#aula'], legislacao: ['Legislação', '#legislacao'] };
   $$('[data-r]').forEach(function (b) { b.onclick = function () {
-    var k = b.dataset.r;
+    var k = b.dataset.r, am = daqui(k); if (am) return folhas(am);
     if (k === 'questoes') { var q = QM[cargo].cloneNode(true); janela('Questão comentada', q); ligaQ(q) }
     else if (k === 'mapas') mapa($('.mm[data-c=' + cargo + ']'));
     else if (k === 'flashcards') janela('Flashcards', cartoes());
-    else { var a = (window.AMOSTRAS || []).filter(function (x) { return x.tipo === TP[k][0] && (x.cargo === cargo || x.cargo === 'todos') && (pags(x).length || x.arquivo) })[0]; if (a && pags(a).length) folhas(a); else if (a) window.open(a.arquivo, '_blank', 'noopener'); else $(TP[k][1]).scrollIntoView() }
+    else $(TP[k][1]).scrollIntoView();
   } });
   // quantidades confirmadas e amostras do cargo escolhido
   function monta() {
   $$('[data-r] small').forEach(function (x) { x.remove() });
   var qt = (window.QUANTIDADES || {})[cargo] || {}; $$('[data-r]').forEach(function (l) { var v = qt[l.dataset.r]; if (v) { var s = document.createElement('small'); s.textContent = v; $('span', l).append(s) } });
-  ['teoria', 'legislacao'].forEach(function (k) { var t = (window.AMOSTRAS || []).some(function (x) { return x.tipo === TP[k][0] && (x.cargo === cargo || x.cargo === 'todos') && (pags(x).length || x.arquivo) }); $('[data-r=' + k + '] em').textContent = t ? 'ver amostra' : 'saiba mais' });
+  ['teoria', 'legislacao'].forEach(function (k) { var t = daqui(k); $('[data-r=' + k + '] em').textContent = t ? 'ver amostra' : 'saiba mais' });
   var dl = $('dialog'); dl.onclick = function (e) { if (e.target === dl) dl.close() };
   $$('.ams').forEach(function (c) {
     c.innerHTML = '';
     var l = (window.AMOSTRAS || []).filter(function (a) { return a.local === c.dataset.local && (a.cargo === cargo || a.cargo === 'todos') && a.titulo && (a.arquivo || pags(a).length) });
+    $('#amostras').hidden = !l.length && !dev;
     l.forEach(function (a) {
-      var x = document.createElement('article'), i = document.createElement('img'), d = document.createElement('div'), em = document.createElement('em'), h = document.createElement('h3'); x.className = 'am'; i.src = a.capa || pags(a)[0]; i.alt = ''; i.loading = 'lazy'; i.onerror = function () { x.remove() }; em.textContent = a.tipo; h.textContent = a.titulo; d.append(em, h);
-      var b = document.createElement(a.arquivo ? 'a' : 'button'); b.className = 'bt vz'; b.textContent = a.botao || 'Ver amostra'; if (a.arquivo) { b.href = a.arquivo; b.target = '_blank'; b.rel = 'noopener' } else b.onclick = function () { folhas(a) };
-      d.append(b); x.append(i, d); c.append(x)
+      var x = document.createElement('button'), n = pags(a).length; x.type = 'button'; x.className = 'am'; x.innerHTML = '<span class="lq" aria-hidden="true"></span><span class="tx"><em></em><b></b><span></span><u></u></span>';
+      (a.leque || [pags(a)[0][0]]).forEach(function (s) { var i = foto(s, ''); i.loading = 'lazy'; $('.lq', x).append(i) }); $('em', x).textContent = n + ' páginas'; $('b', x).textContent = a.tipo; $('.tx>span', x).textContent = a.texto || ''; $('u', x).textContent = 'Folhear agora'; x.onclick = function () { folhas(a) }; c.append(x)
     });
     if (dev && !l.length) c.innerHTML = (c.dataset.local === 'aula' ? ['Teoria completa', 'Questões comentadas', 'Mapa mental', 'Flashcards'] : ['Legislação']).map(function (t) { return '<article class="am res"><b>Espaço reservado</b><div><em>' + t + '</em><h3>Título da aula</h3><p style="margin:4px 0 0">Preencher em amostras.js</p></div></article>' }).join('')
   });
