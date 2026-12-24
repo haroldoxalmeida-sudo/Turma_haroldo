@@ -109,3 +109,5 @@ margin:0;font:400 17px/1.6 Archivo,system-ui,sans-serif;color:var(--texto);backg
 @media(min-width:900px){.pv .lks{justify-content:flex-start}.pv .bar{display:flex;left:auto;right:24px;bottom:24px;border:1px solid var(--linha);border-radius:16px;padding:10px 14px;gap:16px}.pv .bar .bt{padding:10px 22px}}
 .pv .pr{font-size:clamp(42px,12.4vw,54px);white-space:nowrap}.pv .tel{white-space:nowrap}
 @media(min-width:1280px){.pv .ft img{object-position:58% 0}}
+
+.pv dialog .fol img{display:block;margin:0 0 14px;border:1px solid #DCE5E0;border-radius:8px;width:100%;cursor:zoom-in}.pv dialog .fol img.gr{width:max(150%,860px);cursor:zoom-out}.pv dialog .fol-f{position:sticky;left:0;width:min(100%,calc(94vw - 28px));margin:6px 0 4px;font-weight:600}
