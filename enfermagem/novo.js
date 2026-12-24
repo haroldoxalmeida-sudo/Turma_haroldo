@@ -40,7 +40,7 @@
     if (!NOVO()) return;
     this.d.extras = [];
     this.d.semanas.forEach(s => {
-      const ex = s.itens.filter(i => !i.dia && i.categoria === 'questoes');
+      const ex = s.itens.filter(i => i.categoria === 'questoes' && (!i.dia || (i.ligado && i.ordem >= 90))); // ligação com ordem 90 ou mais = questão extra
       if (s.aberta) this.d.extras.push(...ex);
       s.itens = s.itens.filter(i => !ex.includes(i)); s.conta = conta(s.itens); s.feitosN = s.conta.filter(i => this.d.feitos.has(i.id)).length;
       s.concluida = s.aberta && s.conta.length > 0 && s.feitosN === s.conta.length;
