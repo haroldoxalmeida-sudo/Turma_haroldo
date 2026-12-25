@@ -1,5 +1,5 @@
 // Telas de entrada do aluno: início, meu estudo (ciclos), questões extras com filtros e menu "Mais"
-import { E, $, $$, esc, rpc, ir, ic, tempo, data, pct, pl, avisar, ocupar, vazio, ORIGEM, reais } from './base.js';
+import { E, $, $$, esc, rpc, ir, ic, tempo, data, pct, pl, avisar, ocupar, vazio, emOrdem, ORIGEM, reais } from './base.js';
 import { S, barra } from './aluno.js';
 import { zap } from './publica.js';
 const pronto = d => !!d.total && d.feitas >= d.total;
@@ -9,7 +9,7 @@ const atalho = ([href, icone, nome, txt]) => `<a class="atalho" href="#/${href}"
 export async function hoje(t) {
   const [tr, ca, ab] = await Promise.all([rpc('trilha', S()), rpc('cartoes_painel', S()), rpc('sessoes_abertas', S())]);
   const prox = proximo(tr), nome = (E.sit.nome || '').split(' ')[0], te = E.sit.estado === 'teste', D = prox && await rpc('dia', { p_dia: prox.id });
-  const at = D ? D.atividades.filter(a => !a.opcional) : [], ag = at.find(a => a.estado !== 'concluida');
+  const at = D ? emOrdem(D.atividades).filter(a => !a.opcional) : [], ag = at.find(a => a.estado !== 'concluida');
   t.innerHTML = `<h1>${nome ? `Olá, ${esc(nome)}` : 'Olá'}</h1>${E.sit.avisos.map(a => `<aside class="recado"><b>${esc(a.titulo)}</b><p>${esc(a.texto)}</p></aside>`).join('')}
   ${prox ? `<section class="hoje-c"><p class="hoje-o">Seu estudo de hoje</p><p class="hoje-n">Ciclo ${prox.c} <i></i> Dia ${prox.numero}</p><h2>${esc(prox.titulo)}</h2><ol>${at.map(a => `<li class="${a.estado === 'concluida' ? 'ok' : a === ag ? 'agora' : ''}">${ic(a.estado === 'concluida' ? 'ok' : a.tipo)}<span>${esc(a.titulo)}</span><em>${tempo(a.minutos)}</em></li>`).join('')}</ol><p class="hoje-t">${prox.feitas} de ${prox.total} atividades concluídas · ${tempo(prox.minutos)} no total</p><a class="bt grande" href="#/dia/${prox.id}">${prox.iniciado ? 'Continuar de onde parei' : 'Começar o dia'}</a></section>`
     : tr.ciclos.some(c => c.dias.some(d => d.livre)) ? `<section class="destaque"><h2>Você concluiu tudo o que está liberado</h2><p>${te ? 'Gostou? Na assinatura você continua do ponto em que parou.' : 'Aproveite para rever seus erros e treinar questões até o próximo ciclo ser liberado.'}</p><a class="bt" href="#/${te ? 'conta' : 'questoes'}">${te ? 'Ver a assinatura' : 'Treinar questões'}</a></section>` : vazio('Nenhum dia liberado ainda', 'Assim que houver um dia publicado, ele aparece aqui.')}
