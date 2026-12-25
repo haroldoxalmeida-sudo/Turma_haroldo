@@ -2,10 +2,10 @@ import { sb, E, $, $$, esc, guarda, erroDe, rpc, ir, ic, avisar, vazio, data } f
 import { paginaArea, paginaAreas, paginaConta, paginaTexto } from './publica.js';
 import * as A from './aluno.js';
 import * as P from './painel.js';
-const ROTAS = { hoje: P.hoje, estudo: P.estudo, dia: A.dia, ler: A.ler, questoes: P.questoes, sessao: A.sessao, simulados: A.simulados, cards: A.cards, revisar: A.revisar, biblioteca: A.biblioteca, desempenho: A.desempenho, conta: A.conta, mais: P.mais };
+const ROTAS = { hoje: P.hoje, estudo: P.estudo, dia: A.dia, ler: A.ler, questoes: P.questoes, sessao: A.sessao, simulados: A.simulados, cards: A.cards, revisar: A.revisar, biblioteca: A.biblioteca, desempenho: A.desempenho, conta: A.conta, mais: P.mais, mapas: P.mapas };
 const MENU = [['hoje', 'Início', 'inicio'], ['estudo', 'Meu estudo', 'estudo'], ['questoes', 'Questões', 'questoes'], ['cards', 'Flashcards', 'cards'], ['mais', 'Mais', 'mais']];
-const LARGO = [['hoje', 'Início'], ['estudo', 'Meu estudo'], ['questoes', 'Questões'], ['cards', 'Flashcards'], ['simulados', 'Simulados'], ['biblioteca', 'Biblioteca'], ['desempenho', 'Desempenho']];
-const GRUPO = { dia: 'estudo', ler: 'estudo', sessao: 'questoes', revisar: 'cards', simulados: 'mais', biblioteca: 'mais', desempenho: 'mais', conta: 'mais' };
+const LARGO = [['hoje', 'Início'], ['estudo', 'Meu estudo'], ['questoes', 'Questões'], ['cards', 'Flashcards'], ['mapas', 'Mapas'], ['simulados', 'Simulados'], ['biblioteca', 'Biblioteca'], ['desempenho', 'Desempenho']];
+const GRUPO = { dia: 'estudo', ler: 'estudo', sessao: 'questoes', revisar: 'cards', simulados: 'mais', mapas: 'mais', biblioteca: 'mais', desempenho: 'mais', conta: 'mais' };
 export const temAcesso = () => ['ativa', 'cancelada_vigente', 'teste'].includes(E.sit?.estado);
 
 export async function situacao() { E.sit = E.usuario && E.slug ? await rpc('minha_situacao', { p_slug: E.slug }).catch(e => { if (/não encontrada/.test(e.message)) return null; throw e }) : null; return E.sit }

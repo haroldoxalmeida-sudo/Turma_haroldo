@@ -1,5 +1,5 @@
 // Telas de entrada do aluno: início, meu estudo (ciclos), questões extras com filtros e menu "Mais"
-import { E, $, $$, esc, rpc, ir, ic, tempo, data, pct, pl, avisar, ocupar, vazio, ORIGEM, } from './base.js';
+import { E, $, $$, esc, rpc, ir, ic, tempo, data, pct, pl, avisar, ocupar, vazio, ORIGEM, reais } from './base.js';
 import { S, barra } from './aluno.js';
 import { zap } from './publica.js';
 const pronto = d => !!d.total && d.feitas >= d.total;
@@ -15,7 +15,7 @@ export async function hoje(t) {
     : tr.ciclos.some(c => c.dias.some(d => d.livre)) ? `<section class="destaque"><h2>Você concluiu tudo o que está liberado</h2><p>${te ? 'Gostou? Na assinatura você continua do ponto em que parou.' : 'Aproveite para rever seus erros e treinar questões até o próximo ciclo ser liberado.'}</p><a class="bt" href="#/${te ? 'conta' : 'questoes'}">${te ? 'Ver a assinatura' : 'Treinar questões'}</a></section>` : vazio('Nenhum dia liberado ainda', 'Assim que houver um dia publicado, ele aparece aqui.')}
   ${tr.ciclos.length ? `<section><div class="tit"><h2>Seus ciclos</h2><a href="#/estudo">Ver todos os dias</a></div><div class="mini-c">${tr.ciclos.map(c => { const f = c.dias.filter(pronto).length, l = c.livre || c.dias.some(d => d.livre); return `<a href="#/estudo/${c.numero}" class="${l ? '' : 'preso'}"><b>Ciclo ${c.numero}</b><span>${l ? `${f} de ${c.dias.length} dias` : te ? 'Na assinatura' : 'Ainda fechado'}</span>${barra(f, c.dias.length)}</a>` }).join('')}</div></section>` : ''}
   ${ab.length ? `<section><h2>Para terminar</h2><ul class="lista">${ab.map(s => `<li><a href="#/sessao/${s.id}">${ic(s.modo === 'simulado' ? 'simulado' : 'questoes')}<div><b>${esc(s.titulo)}</b><span>${s.feitas} de ${s.total} respondidas${s.limite ? `, até ${data(s.limite, 1)}` : ''}</span></div>${ic('vai')}</a></li>`).join('')}</ul></section>` : ''}
-  <section><h2>Treinar e revisar</h2><div class="atalhos">${[['questoes', 'questoes', 'Questões extras', 'Escolha disciplina, banca e assunto'], ['cards', 'cards', 'Flashcards', ca.hoje ? `${pl(ca.hoje, 'cartão', 'cartões')} para hoje` : 'Nada pendente hoje'], ['questoes/erros', 'erros', 'Meus erros', 'Refaça o que errou'], ['simulados', 'simulado', 'Simulados', 'Prova com tempo']].map(atalho).join('')}</div></section>`;
+  <section><h2>Treinar e revisar</h2><div class="atalhos">${[['mapas', 'mapa', 'Mapas mentais', 'Reveja a aula em uma página'], ['questoes', 'questoes', 'Questões extras', 'Escolha disciplina, banca e assunto'], ['cards', 'cards', 'Flashcards', ca.hoje ? `${pl(ca.hoje, 'cartão', 'cartões')} para hoje` : 'Nada pendente hoje'], ['questoes/erros', 'erros', 'Meus erros', 'Refaça o que errou'], ['simulados', 'simulado', 'Simulados', 'Prova com tempo'], ['biblioteca', 'teoria', 'Biblioteca', 'Aulas e legislação']].map(atalho).join('')}</div></section>`;
 }
 
 // ---------- meu estudo: um ciclo por vez ----------
@@ -25,9 +25,12 @@ export async function estudo(t, qual) {
   let at = tr.ciclos.find(c => c.numero === +qual) || tr.ciclos.find(c => c.numero === px?.c) || tr.ciclos[0];
   const aberto = c => c.livre || c.dias.some(d => d.livre), feitos = c => c.dias.filter(pronto).length;
   const est = c => !aberto(c) ? (te ? 'Na assinatura' : 'Fechado') : c.dias.length && feitos(c) === c.dias.length ? 'Concluído' : c.numero === px?.c ? 'Você está aqui' : c.dias.some(d => d.iniciado) ? 'Em andamento' : 'Liberado';
+  // no teste, o convite para assinar aparece logo depois do último dia liberado
+  const soltos = tr.ciclos.flatMap(c => c.dias).filter(d => d.livre), ultimo = soltos.at(-1), of = E.area.oferta;
+  const convite = () => `<li class="assine"><div><b>Do Dia ${ultimo.numero + 1} em diante, só na assinatura</b><p>Você continua do ponto em que parou, com todos os dias, questões e mapas.</p>${of ? `<p class="valor">${reais(of.centavos)} <span>${esc(of.periodicidade)}</span></p>` : ''}<a class="bt grande" href="#/conta">Quero assinar</a></div></li>`;
   const linha = d => { const ok = pronto(d), ag = d.id === px?.id, sim = d.tipo === 'simulado', dz = d.disciplinas || [], cl = ok ? 'ok' : ag ? 'agora' : d.livre ? '' : 'preso';
     const m = `<span class="d-n"><small>Dia</small><b>${d.numero}</b></span><span class="d-t"><b>${esc(d.titulo)}</b><small>${sim ? 'Simulado que fecha o ciclo' : esc(dz.slice(0, 2).join(' + ')) + (dz.length > 2 ? ` e mais ${dz.length - 2}` : '')}</small>${d.livre && d.feitas && !ok ? barra(d.feitas, d.total) : ''}<small class="d-i">${tempo(d.minutos)}${d.livre ? ` · ${d.feitas} de ${d.total} atividades` : ''}</small></span><span class="tag${ag ? ' cheia' : !ok && !(d.livre && d.feitas) ? ' so' : ''}">${ok ? ic('ok') + 'Feito' : ag ? 'Estudar' : d.livre ? (d.feitas ? 'Continuar' : ic('vai')) : ic('cadeado')}</span>`;
-    return `<li class="${cl}${sim ? ' sim-d' : ''}">${d.livre ? `<a href="#/dia/${d.id}">${m}</a>` : `<div>${m}</div>`}</li>` };
+    return `<li class="${cl}${sim ? ' sim-d' : ''}">${d.livre ? `<a href="#/dia/${d.id}">${m}</a>` : te ? `<a href="#/conta" aria-label="Dia ${d.numero}, ${esc(d.titulo)}: disponível na assinatura">${m}</a>` : `<div>${m}</div>`}</li>${te && d.id === ultimo?.id ? convite() : ''}` };
   const pinta = () => { const c = at, f = feitos(c), ab = aberto(c), dz = [...new Set(c.dias.flatMap(d => d.disciplinas || []))];
     t.innerHTML = `<h1>Meu estudo</h1><p class="lide">Escolha o ciclo e siga os dias em ordem. O simulado fecha o ciclo.</p>
     <div class="abas-c" role="tablist" aria-label="Ciclos">${tr.ciclos.map(k => `<button role="tab" id="aba${k.numero}" aria-selected="${k === c}" aria-controls="ciclo" tabindex="${k === c ? 0 : -1}" data-c="${k.numero}" class="${aberto(k) ? '' : 'preso'}"><small>Ciclo</small><b>${k.numero}</b><span>${est(k)}</span></button>`).join('')}</div>
@@ -107,4 +110,11 @@ export async function questoes(t, modo) {
   muda();
 }
 
-export async function mais(t) { t.innerHTML = `<h1>Mais</h1><div class="atalhos">${[['simulados', 'simulado', 'Simulados', 'Prova com tempo e resultado'], ['biblioteca', 'teoria', 'Biblioteca', 'Todas as aulas, mapas e leis'], ['desempenho', 'desempenho', 'Desempenho', 'Acertos por disciplina'], ['conta', 'conta', 'Minha conta', 'Assinatura e senha']].map(atalho).join('')}</div><p><a class="bt claro" target="_blank" rel="noopener" href="${zap('Olá! Preciso de ajuda na plataforma.')}">Pedir ajuda no WhatsApp</a></p>` }
+export async function mais(t) { t.innerHTML = `<h1>Mais</h1><div class="atalhos">${[['mapas', 'mapa', 'Mapas mentais', 'Todos os mapas, por disciplina'], ['cards', 'cards', 'Flashcards', 'Cartões para memorizar'], ['simulados', 'simulado', 'Simulados', 'Prova com tempo e resultado'], ['biblioteca', 'teoria', 'Biblioteca', 'Todas as aulas e leis'], ['desempenho', 'desempenho', 'Desempenho', 'Acertos por disciplina'], ['conta', 'conta', 'Minha conta', 'Assinatura e senha']].map(atalho).join('')}</div><p><a class="bt claro" target="_blank" rel="noopener" href="${zap('Olá! Preciso de ajuda na plataforma.')}">Pedir ajuda no WhatsApp</a></p>` }
+
+// ---------- mapas mentais ----------
+export async function mapas(t) {
+  const l = (await rpc('biblioteca', S())).filter(x => x.tipo === 'mapa'), te = E.sit.estado === 'teste', D = [...new Set(l.map(x => x.disciplina))];
+  if (!l.length) return void (t.innerHTML = `<h1>Mapas mentais</h1>${vazio('Nenhum mapa publicado', 'Assim que houver um mapa, ele aparece aqui.')}`);
+  t.innerHTML = `<h1>Mapas mentais</h1><p class="lide">Toque no mapa para abrir. Tente lembrar o conteúdo antes de ler.</p>${D.map(d => `<section><h2>${esc(d || 'Outros')}</h2><div class="mapas-l">${l.filter(x => x.disciplina === d).map(x => { const n = +(x.titulo.match(/\((\d+) mapas?\)/) || [])[1], nome = x.titulo.replace(/\s*\(\d+ mapas?\)/, '').replace(/\s*\|\s*Mapas mentais$/, ''), m = `<i>${ic(x.livre ? 'mapa' : 'cadeado')}</i><span><b>${esc(nome)}</b><small>${x.ciclo ? `Ciclo ${x.ciclo}` : ''}${n ? ` · ${n} mapas` : ''}${x.livre ? '' : te ? ' · na assinatura' : ' · ainda não liberado'}</small></span>${ic('vai')}`; return x.livre ? `<a href="#/ler/${x.versao_id}">${m}</a>` : te ? `<a class="preso" href="#/conta">${m}</a>` : `<div class="preso">${m}</div>` }).join('')}</div></section>`).join('')}`;
+}
