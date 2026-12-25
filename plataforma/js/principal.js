@@ -1,7 +1,8 @@
 import { sb, E, $, $$, esc, guarda, erroDe, rpc, ir, ic, avisar, vazio, data } from './base.js';
 import { paginaArea, paginaAreas, paginaConta, paginaTexto } from './publica.js';
 import * as A from './aluno.js';
-const ROTAS = { hoje: A.hoje, estudo: A.estudo, dia: A.dia, ler: A.ler, questoes: A.questoes, sessao: A.sessao, simulados: A.simulados, cards: A.cards, revisar: A.revisar, biblioteca: A.biblioteca, desempenho: A.desempenho, conta: A.conta, mais: A.mais };
+import * as P from './painel.js';
+const ROTAS = { hoje: P.hoje, estudo: P.estudo, dia: A.dia, ler: A.ler, questoes: P.questoes, sessao: A.sessao, simulados: A.simulados, cards: A.cards, revisar: A.revisar, biblioteca: A.biblioteca, desempenho: A.desempenho, conta: A.conta, mais: P.mais };
 const MENU = [['hoje', 'Início', 'inicio'], ['estudo', 'Meu estudo', 'estudo'], ['questoes', 'Questões', 'questoes'], ['cards', 'Flashcards', 'cards'], ['mais', 'Mais', 'mais']];
 const LARGO = [['hoje', 'Início'], ['estudo', 'Meu estudo'], ['questoes', 'Questões'], ['cards', 'Flashcards'], ['simulados', 'Simulados'], ['biblioteca', 'Biblioteca'], ['desempenho', 'Desempenho']];
 const GRUPO = { dia: 'estudo', ler: 'estudo', sessao: 'questoes', revisar: 'cards', simulados: 'mais', biblioteca: 'mais', desempenho: 'mais', conta: 'mais' };
