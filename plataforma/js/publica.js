@@ -1,5 +1,5 @@
 import { emOrdem, sb, E, $, $$, esc, reais, tempo, rpc, ir, ic, ocupar, avisar, regua, TIPO, pl, guarda, vazio, data } from './base.js';
-import { situacao, temAcesso } from './principal.js';
+import { situacao, temAcesso, rotear } from './principal.js';
 const ZAP = 'https://wa.me/5565996818656?text=';
 export const zap = t => ZAP + encodeURIComponent(t);
 const oferta = o => o ? `${reais(o.centavos)} ${esc(o.periodicidade)}` : '';
@@ -16,7 +16,7 @@ const acao = () => {
   if (s === 'sem_acesso') return `<button class="bt grande" data-teste>Começar meus ${E.area.teste_horas / 24} dias grátis</button>`;
   return '<a class="bt grande" href="#/conta">Ver como assinar</a>';
 };
-export async function ativarTeste(b) { await ocupar(b, async () => { E.sit = await rpc('ativar_teste', { p_slug: E.slug }); ir('hoje') }) }
+export async function ativarTeste(b) { await ocupar(b, async () => { E.sit = await rpc('ativar_teste', { p_slug: E.slug }); if (/^#\/hoje/.test(location.hash)) await rotear(); else ir('hoje') }) }
 
 export async function paginaArea(t, ancora) {
   const a = E.area, p = a.publico || {}, d = a.teste_horas / 24, x = a.exemplo, N = a.numeros;
@@ -39,7 +39,7 @@ export function paginaTexto(t, q) { const x = E.area?.publico?.[q]; t.innerHTML 
 export function paginaConta(t, r) {
   if (E.usuario && r !== 'nova-senha') return ir(E.slug ? (temAcesso() ? 'hoje' : '') : '');
   const T = { entrar: 'Entrar', criar: 'Criar sua conta', senha: 'Recuperar a senha', 'nova-senha': 'Criar nova senha' };
-  t.innerHTML = `<form class="conta" id="fc"><h1>${T[r]}</h1>${r === 'criar' ? `<p>Depois de criar a conta, você ativa os ${E.area ? E.area.teste_horas / 24 : 3} dias grátis quando quiser começar.</p>` : r === 'senha' ? '<p>Enviaremos um link para o seu e-mail.</p>' : ''}
+  t.innerHTML = `<form class="conta" id="fc"><h1>${T[r]}</h1>${r === 'criar' ? `<p>Depois de criar a conta, você já pode começar os ${E.area ? E.area.teste_horas / 24 : 3} dias grátis. Não pedimos cartão.</p>` : r === 'senha' ? '<p>Enviaremos um link para o seu e-mail.</p>' : ''}
   ${r === 'criar' ? '<label>Nome completo<input name="nome" autocomplete="name" required></label><label>WhatsApp com DDD<input name="whatsapp" type="tel" inputmode="tel" autocomplete="tel" required></label>' : ''}
   ${r !== 'nova-senha' ? '<label>E-mail<input name="email" type="email" autocomplete="username" autocapitalize="none" required></label>' : ''}
   ${r !== 'senha' ? `<label>${r === 'nova-senha' ? 'Nova senha' : 'Senha'}<span class="senha"><input name="senha" type="password" minlength="6" autocomplete="${r === 'entrar' ? 'current-password' : 'new-password'}" required><button type="button" class="lk" id="ver">Mostrar</button></span>${r !== 'entrar' ? '<small>Pelo menos 6 caracteres.</small>' : ''}</label>` : ''}
@@ -50,8 +50,8 @@ export function paginaConta(t, r) {
     const m = x => $('#mc').textContent = x; m('');
     if (r === 'senha') { const { error } = await sb.auth.resetPasswordForEmail(v.email.trim(), { redirectTo: volta }); if (error) throw error; return m('Se este e-mail tiver conta, o link chega em alguns minutos. Veja também a caixa de spam.') }
     if (r === 'nova-senha') { const { error } = await sb.auth.updateUser({ password: v.senha }); if (error) throw error; avisar('Senha alterada.'); return ir('') }
-    if (r === 'criar') { const { data: d, error } = await sb.auth.signUp({ email: v.email.trim(), password: v.senha, options: { data: { nome: v.nome.trim(), whatsapp: v.whatsapp.trim() }, emailRedirectTo: volta } }); if (error) throw error; if (!d.session) return m('Conta criada. Abra o link que enviamos para o seu e-mail e depois entre aqui.'); E.usuario = d.user; await situacao(); return ir('') }
+    if (r === 'criar') { const { data: d, error } = await sb.auth.signUp({ email: v.email.trim(), password: v.senha, options: { data: { nome: v.nome.trim(), whatsapp: v.whatsapp.trim() }, emailRedirectTo: volta } }); if (error) throw error; if (!d.session) return m('Conta criada. Abra o link que enviamos para o seu e-mail e depois entre aqui.'); E.usuario = d.user; await situacao(); return ir(E.slug ? 'hoje' : '') }
     const { data: d, error } = await sb.auth.signInWithPassword({ email: v.email.trim(), password: v.senha }); if (error) throw error;
-    E.usuario = d.user; if (E.slug) await situacao(); const vt = guarda.ler('volta'); guarda.por('volta', ''); ir(vt && !vt.startsWith('entrar') ? vt.replace(/\/$/, '') : temAcesso() ? 'hoje' : '');
+    E.usuario = d.user; if (E.slug) await situacao(); const vt = guarda.ler('volta'); guarda.por('volta', ''); ir(vt && !vt.startsWith('entrar') ? vt.replace(/\/$/, '') : E.slug ? 'hoje' : '');
   }) };
 }

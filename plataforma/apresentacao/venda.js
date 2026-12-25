@@ -1,8 +1,9 @@
 (function () {
   var $ = function (s, r) { return (r || document).querySelector(s) }, $$ = function (s, r) { return [].slice.call((r || document).querySelectorAll(s)) };
   var CG = ['tecnico', 'enfermeiro'], cargo = document.body.dataset.cargo, dev = /[?&]dev=1/.test(location.search);
-  // ações que dependem da próxima etapa (cadastro e entrada do aluno)
-  $$('[data-t]').forEach(function (b) { b.onclick = function (e) { e.preventDefault(); var v = $('.av'); if (v) v.remove(); var d = document.createElement('div'); d.className = 'av'; d.setAttribute('role', 'status'); d.textContent = 'O acesso abre em breve. Se quiser, chame no WhatsApp.'; document.body.append(d); setTimeout(function () { d.remove() }, 3500) } });
+  // botões de cadastro e entrada: levam à plataforma já no cargo escolhido
+  var AREA = { tecnico: 'tecnico-enfermagem', enfermeiro: 'enfermeiro' };
+  function ligaT() { $$('[data-t]').forEach(function (b) { b.href = '../?area=' + AREA[cargo] + '#/' + b.dataset.t }) }
   // abas
   var tb = $$('[role=tab]'); function abre(t, f) { tb.forEach(function (x) { var s = x === t; x.setAttribute('aria-selected', s); x.tabIndex = s ? 0 : -1; $('#' + x.getAttribute('aria-controls')).hidden = !s }); if (f) t.focus() }
   tb.forEach(function (t, i) { t.onclick = function () { abre(t) }; t.onkeydown = function (e) { var n = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0; if (n) abre(tb[(i + n + tb.length) % tb.length], 1) } });
@@ -61,7 +62,7 @@
   });
   }
   // escolha do cargo: vale para a página toda e fica no endereço (?cargo=enfermeiro)
-  function escolhe(k, guarda) { cargo = k; document.body.dataset.cargo = k; $$('[data-e]').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.e === k) }); monta(); if (guarda) { try { var u = new URL(location.href); u.searchParams.set('cargo', k); history.replaceState(null, '', u) } catch (e) { } } }
+  function escolhe(k, guarda) { cargo = k; document.body.dataset.cargo = k; $$('[data-e]').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.e === k) }); ligaT(); monta(); if (guarda) { try { var u = new URL(location.href); u.searchParams.set('cargo', k); history.replaceState(null, '', u) } catch (e) { } } }
   $$('[data-e]').forEach(function (b) { b.onclick = function () { escolhe(b.dataset.e, true) } });
   var ini = new URLSearchParams(location.search).get('cargo'); escolhe(CG.indexOf(ini) >= 0 ? ini : cargo);
   // botão fixo do celular: some na abertura, na oferta e no rodapé
