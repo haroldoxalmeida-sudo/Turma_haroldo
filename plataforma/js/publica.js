@@ -6,7 +6,12 @@ const oferta = o => o ? `${reais(o.centavos)} ${esc(o.periodicidade)}` : '';
 
 export async function paginaAreas(t) {
   const a = await rpc('areas_publicas');
-  t.innerHTML = `<section class="escolha"><h1>Para qual cargo você vai estudar?</h1><p>Cada assinatura tem a própria trilha de estudo, com 3 horas por dia já organizadas.</p><div class="cartoes">${a.map(x => `<a class="cargo" style="--area:${esc(x.publico.cor || '#14243F')}" href="#/area/${x.slug}">${x.publico.imagem ? `<img src="${esc(x.publico.imagem)}" alt="" loading="lazy" style="object-position:${esc(x.publico.imagem_foco || 'center')}">` : ''}<span>${esc(x.publico.area || '')}</span><b>${esc(x.nome)}</b></a>`).join('') || vazio('Nenhuma assinatura aberta agora', 'Volte em breve.')}</div></section>`;
+  const card = x => `<a class="cargo" style="--area:${esc(x.publico.cor || '#14243F')}" href="#/area/${x.slug}">${x.publico.imagem ? `<img src="${esc(x.publico.imagem)}" alt="" loading="lazy" style="object-position:${esc(x.publico.imagem_foco || 'center')}">` : ''}<span>${esc(x.publico.area || '')}</span><b>${esc(x.nome)}</b></a>`;
+  const g = [], ant = guarda.ler('grupo');
+  for (const x of a) { const n = x.publico.area || 'Outras assinaturas'; let k = g.find(y => y.n === n); if (!k) g.push(k = { n, l: [] }); k.l.push(x) }
+  g.sort((p, q) => (q.n === ant) - (p.n === ant));
+  t.innerHTML = `<section class="escolha"><h1>O que você vai estudar?</h1><p>Cada assinatura tem a própria trilha de estudo, com os dias já organizados.</p>${g.map(k => `<h2 class="grupo">${esc(k.n)}</h2>${/policia/i.test(k.n.normalize('NFD').replace(/[\u0300-\u036f]/g, '')) ? '<p class="mudo">Escolha a sua carreira.</p>' : ''}<div class="cartoes">${k.l.map(card).join('')}</div>`).join('') || vazio('Nenhuma assinatura aberta agora', 'Volte em breve.')}</section>`;
+  $$('.cargo', t).forEach((c, i) => c.addEventListener('click', () => guarda.por('grupo', a.find(x => c.getAttribute('href') === '#/area/' + x.slug)?.publico?.area || '')));
 }
 
 const acao = () => {

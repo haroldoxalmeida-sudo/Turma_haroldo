@@ -1,7 +1,7 @@
 /* Amostras da página de venda de Carreiras Policiais (arquivo público: só amostra). */
 window.AMOSTRAS = [
  {
-  "cargo": "pc",
+  "cargo": "todos",
   "local": "aula",
   "chave": "teoria",
   "tipo": "Teoria completa",
@@ -66,7 +66,7 @@ window.AMOSTRAS = [
   ]
  },
  {
-  "cargo": "pc",
+  "cargo": "todos",
   "local": "aula",
   "chave": "questoes",
   "tipo": "Questões comentadas",
@@ -131,7 +131,7 @@ window.AMOSTRAS = [
   ]
  },
  {
-  "cargo": "pc",
+  "cargo": "todos",
   "local": "aula",
   "chave": "mapas",
   "tipo": "Mapas mentais",

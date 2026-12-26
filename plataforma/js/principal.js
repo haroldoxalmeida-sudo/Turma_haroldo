@@ -9,7 +9,7 @@ const GRUPO = { dia: 'estudo', ler: 'estudo', sessao: 'questoes', revisar: 'card
 export const temAcesso = () => ['ativa', 'cancelada_vigente', 'teste'].includes(E.sit?.estado);
 
 export async function situacao() { E.sit = E.usuario && E.slug ? await rpc('minha_situacao', { p_slug: E.slug }).catch(e => { if (/não encontrada/.test(e.message)) return null; throw e }) : null; return E.sit }
-export async function escolherArea(slug) { E.slug = slug; guarda.por('area', slug); E.area = await rpc('publico', { p_slug: slug }); if (!E.area) { E.slug = null; return } const c = E.area.publico?.cor; if (/^#[0-9a-f]{6}$/i.test(c || '')) document.documentElement.style.setProperty('--area', c); }
+export async function escolherArea(slug) { E.slug = slug; guarda.por('area', slug); E.area = await rpc('publico', { p_slug: slug }); if (!E.area) { E.slug = null; return } if (E.area.publico?.area) guarda.por('grupo', E.area.publico.area); const c = E.area.publico?.cor; if (/^#[0-9a-f]{6}$/i.test(c || '')) document.documentElement.style.setProperty('--area', c); }
 
 function moldura(r) {
   const dentro = E.usuario && temAcesso(), at = GRUPO[r] || r;

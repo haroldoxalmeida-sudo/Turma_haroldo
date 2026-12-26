@@ -1,8 +1,8 @@
 (function () {
   var $ = function (s, r) { return (r || document).querySelector(s) }, $$ = function (s, r) { return [].slice.call((r || document).querySelectorAll(s)) };
-  var CG = ['pc'], cargo = document.body.dataset.cargo, dev = /[?&]dev=1/.test(location.search);
+  var CG = ['pc','pp','prf','gm'], cargo = document.body.dataset.cargo, dev = /[?&]dev=1/.test(location.search);
   // botões de cadastro e entrada: levam à plataforma já no cargo escolhido
-  var AREA = { pc: 'policia-civil' };
+  var AREA = { pc: 'policia-civil',  pp: 'policia-penal',  prf: 'prf',  gm: 'guarda-municipal' };
   function ligaT() { $$('[data-t]').forEach(function (b) { b.href = '../?area=' + AREA[cargo] + '#/' + b.dataset.t }) }
   // abas
   var tb = $$('[role=tab]'); function abre(t, f) { tb.forEach(function (x) { var s = x === t; x.setAttribute('aria-selected', s); x.tabIndex = s ? 0 : -1; $('#' + x.getAttribute('aria-controls')).hidden = !s }); if (f) t.focus() }
@@ -39,8 +39,8 @@
   var TP = { teoria: ['Teoria completa', '#aula'], legislacao: ['Legislação', '#legislacao'] };
   $$('[data-r]').forEach(function (b) { b.onclick = function () {
     var k = b.dataset.r, am = daqui(k); if (am) return folhas(am);
-    if (k === 'questoes') { var q = QM[cargo].cloneNode(true); janela('Questão comentada', q); ligaQ(q) }
-    else if (k === 'mapas') mapa($('.mm[data-c=' + cargo + ']'));
+    if (k === 'questoes') { var q = (QM[cargo] || QM.pc).cloneNode(true); janela('Questão comentada', q); ligaQ(q) }
+    else if (k === 'mapas') mapa($('.mm[data-c=' + cargo + ']') || $('.mm[data-c=pc]'));
     else if (k === 'flashcards') janela('Flashcards', cartoes());
     else $(TP[k][1]).scrollIntoView();
   } });
