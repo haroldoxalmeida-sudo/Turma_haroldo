@@ -24,6 +24,8 @@ button{font:inherit;border:0;border-radius:11px;padding:13px 16px;font-weight:80
 .bar .in{max-width:640px;margin:0 auto;display:grid;gap:8px}.bar .r{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .msg{font-size:14px;color:#0f2a5f;font-weight:700;text-align:center}.aviso{background:#fff8e1;border:1px solid #f5d77a;color:#6b5200;border-radius:12px;padding:12px;font-size:14px;margin-bottom:10px}
 .ok{color:#16804a;font-weight:700}
+.conc .dt{display:block;margin-top:3px;color:#1d4596;font-weight:700;font-size:12.5px}.conc .dt.enc{color:#9aa3b5}
+input[type=search]{background:#fff;font-size:16px}
 </style></head><body>
 <header><div class="k">HAROLDO CONCURSO</div><div class="hd"><a id="vt" href="#" style="display:none">‹</a><h1 id="tt">📲 Envio de PDFs</h1></div></header>
 <main id="app"><div class="card">Carregando…</div></main>
@@ -33,6 +35,7 @@ button{font:inherit;border:0;border-radius:11px;padding:13px 16px;font-weight:80
 <script>
 const sb=supabase.createClient('https://ewwuryyxuclzbrmeofhe.supabase.co','sb_publishable_thljmXVSK9bkqDysfUmNgA_DF3orVZS');
 const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const sem=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 const kb=n=>n>1048576?(n/1048576).toFixed(1).replace('.',',')+' MB':Math.round(n/1024)+' KB';
 const BASE=location.origin+location.pathname.replace(/envio\/.*$/,'')+'entrega/?k=';
 const S={kits:[],aberto:{},sel:new Map(),cache:{}};
@@ -57,13 +60,26 @@ function desenhar(){
   let html='';
   if(g===null||g===undefined){
     $('tt').textContent='📲 Envio de PDFs';$('vt').style.display='none';
-    html=avisoApp+'<div class="sec">Concursos</div>'+(grupos.length?grupos.map((gr,n)=>{const ks=S.kits.filter(k=>k.concurso===gr);const np=ks.reduce((a,k)=>a+k.arquivos.length,0);
-      return `<a class="conc" href="#c=${n}"><div class="ic">🏛️</div><div class="tx"><b>${esc(gr)}</b><span>${ks.length} cargo${ks.length>1?'s':''} · ${np} PDFs</span></div><em>›</em></a>`}).join(''):'<div class="card">Nenhum material cadastrado ainda.</div>')+
+    const info=gr=>{const k=S.kits.find(k=>k.concurso===gr)||{};return k;};
+    const hoje=new Date(new Date().toLocaleString('en-US',{timeZone:'America/Cuiaba'}));hoje.setHours(0,0,0,0);
+    const falta=d=>{if(!d)return '';const n=Math.round((new Date(d+'T00:00:00')-hoje)/864e5);return n>1?` · faltam ${n} dias`:n===1?' · é amanhã!':n===0?' · é hoje!':'';};
+    const card=(gr)=>{const n=grupos.indexOf(gr),ks=S.kits.filter(k=>k.concurso===gr),np=ks.reduce((a,k)=>a+k.arquivos.length,0),i=info(gr);
+      return `<a class="conc" href="#c=${n}"><div class="ic">🏛️</div><div class="tx"><b>${esc(gr)}</b><span>${ks.length} cargo${ks.length>1?'s':''} · ${np} PDFs</span>${i.data_label?`<span class="dt${i.encerrado?' enc':''}">📅 ${esc(i.data_label)}${i.encerrado?' · encerrado':falta(i.data_prova)}</span>`:''}</div><em>›</em></a>`};
+    const at=grupos.filter(gr=>!info(gr).encerrado),en=grupos.filter(gr=>info(gr).encerrado);
+    html=avisoApp+'<div class="sec">Concursos abertos</div>'+(at.length?at.map(card).join(''):'<div class="card">Nenhum concurso aberto no momento.</div>')+
+      (en.length?`<div style="text-align:center;margin:14px 0"><button class="l" id="verEnc">${S.verEnc?'Esconder':'Ver'} concursos encerrados (${en.length})</button></div>`+(S.verEnc?'<div class="sec">Encerrados (prova já passou)</div>'+en.map(card).join(''):''):'')+
       `<div style="text-align:center;margin-top:18px"><button class="l" id="sair">Sair da conta</button></div>`;
   } else if(ki===null){
     $('tt').textContent=g;$('vt').style.display='block';$('vt').href='#';
-    const ks=S.kits.map((k,i)=>[k,i]).filter(([k])=>k.concurso===g);const subs=[...new Set(ks.map(([k])=>k.subtitulo||''))];
-    html=avisoApp+subs.map(sb=>`<div class="sec">${esc(sb||'Cargos')}</div>`+ks.filter(([k])=>(k.subtitulo||'')===sb).map(([k,i])=>`<a class="conc cargo" href="#c=${ci}&k=${i}"><div class="ic">${esc((k.titulo.match(/[A-ZÁÉÍÓÚ]/g)||['?']).slice(0,2).join(''))}</div><div class="tx"><b>${esc(k.titulo)}</b><span>${k.arquivos.length} PDFs</span></div><em>›</em></a>`).join('')).join('');
+    const ks=S.kits.map((k,i)=>[k,i]).filter(([k])=>k.concurso===g);
+    const nivel=k=>{const t=k.subtitulo||'';if(/amostra/i.test(t))return 'Amostras';const m=/n[íi]vel\s+(.+)$/i.exec(t);if(m)return 'Nível '+m[1];const p=t.split(' · ');return /professor/i.test(t)?'Professores':(p[0]||'Cargos');};
+    const peso=n=>/Fundamental/i.test(n)?1:/M[ée]dio|T[ée]cnico/i.test(n)?2:/Superior/i.test(n)?3:/Professor/i.test(n)?4:/Amostra/i.test(n)?9:5;
+    const subs=[...new Set(ks.map(([k])=>nivel(k)))].sort((a,b)=>peso(a)-peso(b)||a.localeCompare(b));
+    const i0=ks[0]&&ks[0][0];
+    html=avisoApp+(i0&&i0.data_label?`<div class="aviso" style="background:#eef4ff;border-color:#c9d8fb;color:#0f2a5f">📅 ${esc(i0.data_label)}</div>`:'')+
+      `<input id="busca" type="search" placeholder="🔎 Pesquisar cargo…" autocomplete="off" value="${esc(S.busca||'')}" style="margin:0 0 6px">`+
+      '<div id="lista">'+subs.map(sb=>`<div class="grp"><div class="sec">${esc(sb)}</div>`+ks.filter(([k])=>nivel(k)===sb).map(([k,i])=>`<a class="conc cargo" data-n="${esc(sem(k.titulo))}" href="#c=${ci}&k=${i}"><div class="ic">${esc((k.titulo.match(/[A-ZÁÉÍÓÚ]/g)||['?']).slice(0,2).join(''))}</div><div class="tx"><b>${esc(k.titulo)}</b><span>${k.arquivos.length} PDFs</span></div><em>›</em></a>`).join('')+'</div>').join('')+
+      '<div class="card" id="nada" style="display:none">Nenhum cargo com esse nome.</div></div>';
   } else {
     const kt=S.kits[ki];$('tt').textContent=kt.titulo;$('vt').style.display='block';$('vt').href='#c='+ci;
     const sec=a=>/^⭐|Amostra/.test(a.titulo)?'Amostra grátis (para interessados)':/^EDITAL/i.test(a.titulo)?'Edital':/^Básico/.test(a.titulo)?'Conhecimentos básicos':'Conhecimentos específicos';
@@ -75,6 +91,10 @@ function desenhar(){
     S.kitAtual=ki;
   }
   $('app').innerHTML=html;window.scrollTo(0,0);
+  if($('busca')){const f=()=>{const q=sem($('busca').value);S.busca=$('busca').value;let tot=0;
+      document.querySelectorAll('#lista .grp').forEach(gp=>{let n=0;gp.querySelectorAll('a.conc').forEach(a=>{const ok=!q||a.dataset.n.includes(q);a.style.display=ok?'':'none';if(ok)n++;});gp.style.display=n?'':'none';tot+=n;});
+      $('nada').style.display=tot?'none':'block';};$('busca').oninput=f;f();}
+  if($('verEnc'))$('verEnc').onclick=()=>{S.verEnc=!S.verEnc;desenhar();};
   const prepara=async a=>{const el=()=>document.querySelector(`[data-st="${a.id}"]`);if(!S.cache[a.id]){if(el())el().textContent='preparando…';try{await prep(S.kits[S.kitAtual].chave,a);}catch(e){}}if(el())el().textContent=S.cache[a.id]?'✓ pronto':'erro – toque de novo';barra();};
   const marcar=(j,on)=>{const kt=S.kits[S.kitAtual],a=kt.arquivos[j];if(on){S.sel.set(a.id,{k:kt.chave,a});prepara(a);}else S.sel.delete(a.id);barra();};
   document.querySelectorAll('[data-a]').forEach(cb=>cb.onchange=()=>marcar(+cb.dataset.a,cb.checked));
@@ -82,7 +102,7 @@ function desenhar(){
     kt.arquivos.forEach((a,j)=>{if(!/^⭐/.test(a.titulo))marcar(j,on)});desenhar();};
   if($('sair'))$('sair').onclick=async()=>{await sb.auth.signOut();S.sel.clear();barra();login();};
 }
-window.addEventListener('hashchange',()=>{if(S.kits.length)desenhar();});
+window.addEventListener('hashchange',()=>{if(!/k=/.test(location.hash)&&!/c=/.test(location.hash))S.busca='';if(S.kits.length)desenhar();});
 function alertar(t){$('selmsg').textContent=t;$('bar').style.display='block';}
 $('bArq').onclick=()=>{const itens=[...S.sel.values()];if(!itens.length)return alertar('Marque pelo menos um PDF.');
   if(window.AndroidApp){if(itens.some(x=>!(S.b64&&S.b64[x.a.id])))return alertar('Aguarde aparecer ✓ pronto no PDF.');const r=window.AndroidApp.enviar(JSON.stringify(itens.map(x=>({nome:x.a.nome,b64:S.b64[x.a.id]}))));return alertar(r==='ok'?'Escolha o WhatsApp e o aluno ✓':r);}
